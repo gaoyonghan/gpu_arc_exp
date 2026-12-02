@@ -1,10 +1,7 @@
 {
   "benchmark": "imagenet1k",
   "predictions": "outputs/beit_imagenet_predictions.jsonl",
-  "annotations": {
-    "labels_csv": "/project/dataset/ImageNet-1K/LOC_val_solution.csv",
-    "synset_mapping": "/project/dataset/ImageNet-1K/LOC_synset_mapping.txt"
-  },
+  "ground_truth": "outputs/imagenet1k_ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

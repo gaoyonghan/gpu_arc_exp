@@ -2,17 +2,25 @@ import json
 from pathlib import Path
 
 from src.evaluation.classification_metrics import top_k_accuracy
-from src.evaluation.registry import create_benchmark
+
+
+def _read_jsonl(path):
+    """Yield JSON objects from a newline-delimited JSON file."""
+    with Path(path).open(encoding="utf-8") as source:
+        for line in source:
+            yield json.loads(line)
 
 
 def evaluate(config):
-    benchmark = create_benchmark(config["benchmark"], config["annotations"])
-    targets = benchmark.load_targets()
-    predictions = {}
-    with Path(config["predictions"]).open(encoding="utf-8") as source:
-        for line in source:
-            record = json.loads(line)
-            predictions[record["sample_id"]] = record["predictions"]
+    """Score prediction JSONL against canonical classification GT JSONL."""
+    targets = {
+        record["sample_id"]: record["target"]
+        for record in _read_jsonl(config["ground_truth"])
+    }
+    predictions = {
+        record["sample_id"]: record["predictions"]
+        for record in _read_jsonl(config["predictions"])
+    }
 
     result = {"benchmark": config["benchmark"]}
     for metric in config.get("metrics", ["top1_accuracy", "top5_accuracy"]):

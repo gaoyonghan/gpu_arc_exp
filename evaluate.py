@@ -16,9 +16,13 @@ def main():
     config_path = args.config.resolve()
     config = load_json(config_path)
     project_dir = config_path.parent.parent
-    for key, override in (("predictions", args.predictions), ("output", args.output)):
-        path = override or Path(config[key])
+    for key in ("predictions", "ground_truth"):
+        path = Path(config[key])
         config[key] = str(path if path.is_absolute() else project_dir / path)
+    output_path = args.output or Path(config["output"])
+    config["output"] = str(
+        output_path if output_path.is_absolute() else project_dir / output_path
+    )
     metrics = evaluate(config)
     output = Path(config["output"])
     output.parent.mkdir(parents=True, exist_ok=True)
