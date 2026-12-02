@@ -73,7 +73,7 @@ Run from this directory in the prepared MX environment. These two model checks u
 
 ```bash
 python run_inference.py --config configs/inference.json
-python evaluate.py --config configs/evaluation_imagenet.json
+python evaluate.py --config configs/evaluation.json
 ```
 
 A smoke run is an inference-only override and does not trigger evaluation:
@@ -115,15 +115,22 @@ The model-card URLs and frozen card metadata are retained in the source model fo
 The experiment registry selects the default Anzhc `yolo11l` weight. A different published
 variant is a registry change, not a new inference entrypoint.
 
-Run either model with the same entrypoint:
+Run either model with the same entrypoint and the same user config. The model id can be
+overridden for a run; model-specific weights and adapter options remain in the registry:
 
 ```bash
-python run_inference.py --config configs/inference_ahmed.json --max-images 8
-python run_inference.py --config configs/inference_anzhc.json --max-images 8
+python run_inference.py --config configs/inference.json \
+  --model-id Ahmed9275/Vit-Cifar100 \
+  --image-dir /project/dataset/imagenet1k_val/val --recursive --max-images 8 \
+  --output outputs/ahmed_vit_cifar100_predictions.jsonl
+python run_inference.py --config configs/inference.json \
+  --model-id Anzhc/Race-Classification-FairFace-YOLOv8 \
+  --image-dir /project/dataset/imagenet1k_val/val --recursive --max-images 8 \
+  --output outputs/anzhc_fairface_predictions.jsonl
 ```
 
-The registry paths point to the current MX workspace. The two smoke configs use a small
-subset of the existing ImageNet image tree as generic image input; that checks the
-inference contract only and is not a FairFace or Cifar100 evaluation. When the experiment
-is moved to a new image or machine, update only the registered cache/checkpoint paths and
-the user-selected input directory; the pipeline and model adapters do not change.
+The registry paths point to the current MX workspace. These smoke runs use a small subset
+of the existing ImageNet image tree as generic image input; that checks the inference
+contract only and is not a FairFace or Cifar100 evaluation. When the experiment is moved
+to a new image or machine, update only the registered cache/checkpoint paths and the
+user-selected input directory; the pipeline and model adapters do not change.

@@ -9,12 +9,21 @@ from src.pipeline.classification import run
 def main():
     parser = argparse.ArgumentParser(description="Run task-level image classification inference")
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--model-id", help="Override the model_id from the user config")
+    parser.add_argument("--image-dir", type=Path, help="Override input.image_dir from the user config")
+    parser.add_argument("--recursive", action="store_true", help="Recursively enumerate images")
     parser.add_argument("--max-images", type=int, help="Limit inputs for an inference smoke run")
     parser.add_argument("--output", type=Path, help="Override the prediction output path")
     args = parser.parse_args()
 
     config_path = args.config.resolve()
     config = load_json(config_path)
+    if args.model_id:
+        config["model_id"] = args.model_id
+    if args.image_dir:
+        config["input"]["image_dir"] = str(args.image_dir)
+    if args.recursive:
+        config["input"]["recursive"] = True
     project_dir = config_path.parent.parent
     output = args.output or Path(config["output"]["predictions"])
     if not output.is_absolute():
