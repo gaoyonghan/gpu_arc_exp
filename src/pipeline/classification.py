@@ -3,7 +3,7 @@ from itertools import islice
 from pathlib import Path
 
 from src.data.image_folder import list_images, load_rgb_images, sample_id
-from src.registry import build_classifier, load_model_record
+from src.registry import build_lineage, load_model_record
 from src.runtime import create_backend
 
 
@@ -24,7 +24,7 @@ def run(config, project_dir, output_path, max_images=None):
 
     model_record = load_model_record(config["model_id"], project_dir)
     backend = create_backend(runtime_config)
-    classifier = build_classifier(model_record, backend)
+    lineage = build_lineage(model_record, backend)
 
     image_root = Path(config["input"]["image_dir"])
     paths = list_images(image_root, config["input"].get("recursive", False))
@@ -39,9 +39,7 @@ def run(config, project_dir, output_path, max_images=None):
         for path_batch in _batches(paths, batch_size):
             images = load_rgb_images(path_batch)
             try:
-                inputs = classifier.move_inputs(classifier.preprocess(images), backend)
-                model_output = classifier.forward(inputs)
-                predictions = classifier.decode(model_output, top_k)
+                predictions = lineage.predict_batch(images, top_k)
                 for path, ranked in zip(path_batch, predictions):
                     record = {
                         "sample_id": sample_id(path, image_root),

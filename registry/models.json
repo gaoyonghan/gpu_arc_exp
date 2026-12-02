@@ -7,7 +7,12 @@
       "use_safetensors": true
     },
     "cache_dir": "/project/classification/gaoyonghan/models/microsoft--beit-base-patch16-224/weights",
-    "adapter": "huggingface_image_classification",
+    "components": {
+      "loader": "huggingface_loader",
+      "processor": "huggingface_processor",
+      "predictor": "huggingface_predictor",
+      "decoder": "softmax_topk_decoder"
+    },
     "model_path": "/project/classification/gaoyonghan/models/microsoft--beit-base-patch16-224/weights"
   },
   "Ahmed9275/Vit-Cifar100": {
@@ -19,7 +24,12 @@
       "use_safetensors": false
     },
     "cache_dir": "/project/classification/gaoyonghan/models/Ahmed9275--Vit-Cifar100/weights",
-    "adapter": "huggingface_image_classification",
+    "components": {
+      "loader": "huggingface_loader",
+      "processor": "huggingface_processor",
+      "predictor": "huggingface_predictor",
+      "decoder": "softmax_topk_decoder"
+    },
     "model_path": "/project/classification/gaoyonghan/models/Ahmed9275--Vit-Cifar100/weights"
   },
   "Anzhc/Race-Classification-FairFace-YOLOv8": {
@@ -32,6 +42,11 @@
       "num_classes": 7,
       "variant": "Race-CLS-FairFace_yolo11l.pt"
     },
-    "adapter": "ultralytics_image_classification"
+    "components": {
+      "loader": "ultralytics_loader",
+      "processor": "identity_processor",
+      "predictor": "ultralytics_predictor",
+      "decoder": "ultralytics_probs_topk_decoder"
+    }
   }
 }

@@ -4,14 +4,10 @@ from pathlib import Path
 from src.config import load_json
 
 
-ADAPTERS = {
-    "huggingface_image_classification": (
-        "src.families.huggingface_image_classification",
-        "HuggingFaceImageClassifier",
-    ),
-    "ultralytics_image_classification": (
-        "src.families.ultralytics_image_classification",
-        "UltralyticsImageClassifier",
+LINEAGES = {
+    "single_image_classifier": (
+        "src.lineages.single_image_classifier.pipeline",
+        "SingleImageClassifierLineage",
     ),
 }
 
@@ -24,16 +20,19 @@ def load_model_record(model_id, project_dir):
         raise KeyError(f"Model id is not registered: {model_id}") from error
     if record["task"] != "classification":
         raise ValueError(f"Model {model_id} is registered for unsupported task: {record['task']}")
-    if record.get("lineage") != "single_image_classifier":
-        raise ValueError(f"Model {model_id} is not registered in the supported classification lineage")
+    lineage = record.get("lineage")
+    if lineage not in LINEAGES:
+        raise ValueError(f"Model {model_id} is registered in unsupported lineage: {lineage}")
+    if "components" not in record:
+        raise ValueError(f"Model {model_id} does not declare lineage components")
     record["model_id"] = model_id
     return record
 
 
-def build_classifier(record, backend):
+def build_lineage(record, backend):
     try:
-        module_name, class_name = ADAPTERS[record["adapter"]]
+        module_name, class_name = LINEAGES[record["lineage"]]
     except KeyError as error:
-        raise KeyError(f"No classification adapter registered for: {record['adapter']}") from error
-    adapter_type = getattr(import_module(module_name), class_name)
-    return adapter_type.load(record, backend)
+        raise KeyError(f"No lineage registered for: {record['lineage']}") from error
+    lineage_type = getattr(import_module(module_name), class_name)
+    return lineage_type.from_record(record, backend)

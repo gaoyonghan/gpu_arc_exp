@@ -7,7 +7,7 @@ from src.registry import load_model_record
 
 
 class ModelRegistryTests(unittest.TestCase):
-    def test_two_single_image_classifiers_use_registered_adapters(self):
+    def test_two_models_share_lineage_and_declare_components(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
             (project / "registry").mkdir()
@@ -17,13 +17,23 @@ class ModelRegistryTests(unittest.TestCase):
                         "Ahmed9275/Vit-Cifar100": {
                             "task": "classification",
                             "lineage": "single_image_classifier",
-                            "adapter": "huggingface_image_classification",
+                            "components": {
+                                "loader": "huggingface_loader",
+                                "processor": "huggingface_processor",
+                                "predictor": "huggingface_predictor",
+                                "decoder": "softmax_topk_decoder",
+                            },
                             "cache_dir": "/tmp/ahmed",
                         },
                         "Anzhc/Race-Classification-FairFace-YOLOv8": {
                             "task": "classification",
                             "lineage": "single_image_classifier",
-                            "adapter": "ultralytics_image_classification",
+                            "components": {
+                                "loader": "ultralytics_loader",
+                                "processor": "identity_processor",
+                                "predictor": "ultralytics_predictor",
+                                "decoder": "ultralytics_probs_topk_decoder",
+                            },
                             "weight_path": "/tmp/anzhc.pt",
                         },
                     }
@@ -36,7 +46,15 @@ class ModelRegistryTests(unittest.TestCase):
 
             self.assertEqual(ahmed["lineage"], "single_image_classifier")
             self.assertEqual(anzhc["lineage"], "single_image_classifier")
-            self.assertNotEqual(ahmed["adapter"], anzhc["adapter"])
+            self.assertNotEqual(
+                ahmed["components"]["loader"], anzhc["components"]["loader"]
+            )
+            self.assertEqual(
+                ahmed["components"]["decoder"], "softmax_topk_decoder"
+            )
+            self.assertEqual(
+                anzhc["components"]["decoder"], "ultralytics_probs_topk_decoder"
+            )
 
 
 if __name__ == "__main__":

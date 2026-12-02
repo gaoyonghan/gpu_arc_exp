@@ -1,23 +1,10 @@
 from pathlib import Path
 
-import torch
-
-from src.families.classification import ImageClassifierAdapter
+from src.lineages.single_image_classifier.contracts import Decoder, ModelLoader, Predictor
 
 
-class UltralyticsImageClassifier(ImageClassifierAdapter):
-    """Adapter for Ultralytics classification checkpoints.
-
-    Ultralytics owns image preprocessing and the forward call. The adapter only
-    translates its classification probabilities to the shared prediction format.
-    """
-
-    def __init__(self, model, runtime):
-        self.model = model
-        self.runtime = runtime
-
-    @classmethod
-    def load(cls, model_record, runtime):
+class UltralyticsLoader(ModelLoader):
+    def load(self, model_record, runtime):
         if len(runtime.devices) > 1:
             raise ValueError("Ultralytics classification currently supports one device")
 
@@ -28,31 +15,25 @@ class UltralyticsImageClassifier(ImageClassifierAdapter):
         try:
             from ultralytics import YOLO
         except ImportError as error:
-            raise RuntimeError(
-                "The ultralytics package is required for this model lineage"
-            ) from error
+            raise RuntimeError("The ultralytics package is required for this model lineage") from error
 
-        model = YOLO(str(weight_path))
-        return cls(model, runtime)
+        return YOLO(str(weight_path))
 
-    def preprocess(self, images):
-        # Ultralytics performs resize and normalization inside predict().
-        return images
 
-    def move_inputs(self, inputs, runtime):
-        # PIL images are intentionally left on the host; Ultralytics moves
-        # tensors to the configured device during predict().
-        return inputs
-
-    def forward(self, inputs):
-        return self.model.predict(
+class UltralyticsPredictor(Predictor):
+    def predict(self, model_bundle, inputs, runtime):
+        return model_bundle.predict(
             source=inputs,
-            device=str(self.runtime.device),
+            device=str(runtime.device),
             batch=len(inputs),
             verbose=False,
         )
 
+
+class UltralyticsProbsTopKDecoder(Decoder):
     def decode(self, results, top_k):
+        import torch
+
         predictions = []
         for result in results:
             if result.probs is None:
