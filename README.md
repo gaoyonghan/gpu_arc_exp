@@ -1,6 +1,6 @@
 # Task-based inference architecture experiment
 
-This repository is a small implementation of the proposed inference architecture. The architecture is the subject; BEiT and the other registered models are examples. The goal is to keep one task flow stable while allowing models with different loading, preprocessing, forward, and decoding details to share that flow.
+This repository is a small implementation of the proposed inference architecture. The architecture is the subject; BEiT and the other registered models are examples. The goal is to keep one task flow stable while allowing models with different loading, preprocessing, forward, and postprocessing details to share that flow.
 
 ## Call flow
 
@@ -22,9 +22,9 @@ Classification task pipeline
   ▼
 single_image_classifier lineage
   ├─ loader
-  ├─ processor
+  ├─ preprocessor
   ├─ predictor
-  └─ decoder
+  └─ postprocessor
   ▼
 Runtime backend
   └─ device placement, tensor movement, inference context
@@ -50,9 +50,9 @@ src/
       contracts.py               # component contracts
       components/
         registry.py              # component names → implementations
-        huggingface.py            # HF loader, processor, predictor
+        huggingface.py            # HF loader, preprocessor, predictor
         ultralytics.py            # Ultralytics loader and predictor
-        common.py                 # identity processor and softmax decoder
+        common.py                 # identity preprocessor and top-k postprocessor
   runtime/
     torch_backend.py             # device and Torch-runtime behavior
   evaluation/
@@ -81,14 +81,14 @@ Both Hugging Face models and the Ultralytics checkpoint use the same `single_ima
   "lineage": "single_image_classifier",
   "components": {
     "loader": "huggingface_loader",
-    "processor": "huggingface_processor",
+    "preprocessor": "huggingface_preprocessor",
     "predictor": "huggingface_predictor",
-    "decoder": "softmax_topk_decoder"
+    "postprocessor": "topk_postprocessor"
   }
 }
 ```
 
-The Ultralytics record uses `ultralytics_loader`, `identity_processor`, `ultralytics_predictor`, and `ultralytics_probs_topk_decoder`. The identity processor is intentional: Ultralytics performs image preprocessing inside `predict()`, so the lineage still has the same processor slot without pretending there is a separate transform step.
+The Ultralytics record uses `ultralytics_loader`, `identity_preprocessor`, `ultralytics_predictor`, and `ultralytics_probs_topk_postprocessor`. The identity preprocessor is intentional: Ultralytics performs image preprocessing inside `predict()`, so the lineage still has the same preprocessor slot without pretending there is a separate transform step.
 
 Adding another compatible model normally means adding a registry record and selecting an existing component combination. Add a pipeline for a new task. A different inference order within the same task only needs a new lineage. A small model-specific difference gets a new component rather than a new copy of the whole pipeline.
 
@@ -99,6 +99,8 @@ Inference writes one JSON object per image:
 ```json
 {"sample_id":"ILSVRC2012_val_00000001","model_id":"microsoft/beit-base-patch16-224","predictions":[{"class_id":281,"score":0.72},{"class_id":282,"score":0.08}]}
 ```
+
+`score` is the original model score: a logit for BEiT and ViT, a probability for the Ultralytics classifier. Top-1 and Top-5 accuracy use ranked class IDs only.
 
 Inference does not need ground-truth labels. Ground-truth conversion belongs to the evaluation side, where a benchmark adapter produces canonical `sample_id` and `target` records.
 
@@ -121,6 +123,8 @@ The converter uses the CSV `ImageId` as `sample_id` and assigns class IDs starti
 
 Set `model_id` and `model_path` together in `configs/inference.json`. For Hugging Face, `model_path` points to the local directory containing the model, weights, and image processor configuration. For Ultralytics it points to the `.pt` file. Use a path visible inside the environment running inference.
 
+See the [BEiT model directory example](examples/beit-base-patch16-224/) for the files loaded from `model_path`.
+
 Run from this directory in the prepared environment:
 
 ```bash
@@ -141,8 +145,8 @@ The runtime accepts either `runtime.device` for one GPU or `runtime.devices` for
 
 | Model | Shared lineage | Component-specific behavior |
 |---|---|---|
-| `microsoft/beit-base-patch16-224` | `single_image_classifier` | Hugging Face processor and model loader, logits, softmax top-k |
-| `Ahmed9275/Vit-Cifar100` | `single_image_classifier` | Hugging Face processor and model loader, logits, softmax top-k |
-| `Anzhc/Race-Classification-FairFace-YOLOv8` | `single_image_classifier` | Ultralytics owns preprocessing and forward; decoder reads classification probabilities |
+| `microsoft/beit-base-patch16-224` | `single_image_classifier` | Hugging Face image processor and model loader, top-k from raw logits |
+| `Ahmed9275/Vit-Cifar100` | `single_image_classifier` | Hugging Face image processor and model loader, top-k from raw logits |
+| `Anzhc/Race-Classification-FairFace-YOLOv8` | `single_image_classifier` | Ultralytics owns preprocessing and forward; postprocessor reads classification probabilities |
 
 The registry keeps model metadata. Local paths belong in the user config. It does not generate a separate inference script for each model.

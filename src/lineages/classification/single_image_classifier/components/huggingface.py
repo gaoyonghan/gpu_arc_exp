@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from src.lineages.classification.single_image_classifier.contracts import ModelLoader, Predictor, InputProcessor
+from src.lineages.classification.single_image_classifier.contracts import ModelLoader, Predictor, Preprocessor
 from transformers import AutoImageProcessor, AutoModelForImageClassification
 
 @dataclass
@@ -19,8 +19,8 @@ class HuggingFaceLoader(ModelLoader):
         return HuggingFaceModelBundle(processor=processor, model=model)
 
 
-class HuggingFaceProcessor(InputProcessor):
-    def process(self, images, model_bundle):
+class HuggingFacePreprocessor(Preprocessor):
+    def preprocess(self, images, model_bundle):
         return model_bundle.processor(images=images, return_tensors="pt")
 
 

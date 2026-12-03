@@ -7,9 +7,9 @@
     },
     "components": {
       "loader": "huggingface_loader",
-      "processor": "huggingface_processor",
+      "preprocessor": "huggingface_preprocessor",
       "predictor": "huggingface_predictor",
-      "decoder": "softmax_topk_decoder"
+      "postprocessor": "topk_postprocessor"
     }
   },
   "Ahmed9275/Vit-Cifar100": {
@@ -21,9 +21,9 @@
     },
     "components": {
       "loader": "huggingface_loader",
-      "processor": "huggingface_processor",
+      "preprocessor": "huggingface_preprocessor",
       "predictor": "huggingface_predictor",
-      "decoder": "softmax_topk_decoder"
+      "postprocessor": "topk_postprocessor"
     }
   },
   "Anzhc/Race-Classification-FairFace-YOLOv8": {
@@ -37,9 +37,9 @@
     },
     "components": {
       "loader": "ultralytics_loader",
-      "processor": "identity_processor",
+      "preprocessor": "identity_preprocessor",
       "predictor": "ultralytics_predictor",
-      "decoder": "ultralytics_probs_topk_decoder"
+      "postprocessor": "ultralytics_probs_topk_postprocessor"
     }
   }
 }

@@ -6,9 +6,9 @@ COMPONENTS = {
         "src.lineages.classification.single_image_classifier.components.huggingface",
         "HuggingFaceLoader",
     ),
-    "huggingface_processor": (
+    "huggingface_preprocessor": (
         "src.lineages.classification.single_image_classifier.components.huggingface",
-        "HuggingFaceProcessor",
+        "HuggingFacePreprocessor",
     ),
     "huggingface_predictor": (
         "src.lineages.classification.single_image_classifier.components.huggingface",
@@ -22,17 +22,17 @@ COMPONENTS = {
         "src.lineages.classification.single_image_classifier.components.ultralytics",
         "UltralyticsPredictor",
     ),
-    "identity_processor": (
+    "identity_preprocessor": (
         "src.lineages.classification.single_image_classifier.components.common",
-        "IdentityProcessor",
+        "IdentityPreprocessor",
     ),
-    "softmax_topk_decoder": (
+    "topk_postprocessor": (
         "src.lineages.classification.single_image_classifier.components.common",
-        "SoftmaxTopKDecoder",
+        "TopKPostprocessor",
     ),
-    "ultralytics_probs_topk_decoder": (
+    "ultralytics_probs_topk_postprocessor": (
         "src.lineages.classification.single_image_classifier.components.ultralytics",
-        "UltralyticsProbsTopKDecoder",
+        "UltralyticsProbsTopKPostprocessor",
     ),
 }
 
@@ -50,7 +50,7 @@ def build_components(model_record):
     names = model_record["components"]
     return {
         "loader": build_component(names["loader"]),
-        "processor": build_component(names["processor"]),
+        "preprocessor": build_component(names["preprocessor"]),
         "predictor": build_component(names["predictor"]),
-        "decoder": build_component(names["decoder"]),
+        "postprocessor": build_component(names["postprocessor"]),
     }

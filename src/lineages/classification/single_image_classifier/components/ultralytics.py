@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.lineages.classification.single_image_classifier.contracts import Decoder, ModelLoader, Predictor
+from src.lineages.classification.single_image_classifier.contracts import Postprocessor, ModelLoader, Predictor
 import torch
 
 class UltralyticsLoader(ModelLoader):
@@ -30,8 +30,8 @@ class UltralyticsPredictor(Predictor):
         )
 
 
-class UltralyticsProbsTopKDecoder(Decoder):
-    def decode(self, results, top_k):
+class UltralyticsProbsTopKPostprocessor(Postprocessor):
+    def postprocess(self, results, top_k):
 
         predictions = []
         for result in results:

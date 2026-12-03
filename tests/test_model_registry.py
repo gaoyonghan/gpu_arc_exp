@@ -19,9 +19,9 @@ class ModelRegistryTests(unittest.TestCase):
                             "lineage": "single_image_classifier",
                             "components": {
                                 "loader": "huggingface_loader",
-                                "processor": "huggingface_processor",
+                                "preprocessor": "huggingface_preprocessor",
                                 "predictor": "huggingface_predictor",
-                                "decoder": "softmax_topk_decoder",
+                                "postprocessor": "topk_postprocessor",
                             },
                         },
                         "Anzhc/Race-Classification-FairFace-YOLOv8": {
@@ -29,9 +29,9 @@ class ModelRegistryTests(unittest.TestCase):
                             "lineage": "single_image_classifier",
                             "components": {
                                 "loader": "ultralytics_loader",
-                                "processor": "identity_processor",
+                                "preprocessor": "identity_preprocessor",
                                 "predictor": "ultralytics_predictor",
-                                "decoder": "ultralytics_probs_topk_decoder",
+                                "postprocessor": "ultralytics_probs_topk_postprocessor",
                             },
                         },
                     }
@@ -48,10 +48,10 @@ class ModelRegistryTests(unittest.TestCase):
                 ahmed["components"]["loader"], anzhc["components"]["loader"]
             )
             self.assertEqual(
-                ahmed["components"]["decoder"], "softmax_topk_decoder"
+                ahmed["components"]["postprocessor"], "topk_postprocessor"
             )
             self.assertEqual(
-                anzhc["components"]["decoder"], "ultralytics_probs_topk_decoder"
+                anzhc["components"]["postprocessor"], "ultralytics_probs_topk_postprocessor"
             )
 
 

@@ -6,8 +6,8 @@ class ModelLoader:
         raise NotImplementedError
 
 
-class InputProcessor:
-    def process(self, images, model_bundle):
+class Preprocessor:
+    def preprocess(self, images, model_bundle):
         raise NotImplementedError
 
     def move_inputs(self, inputs, runtime):
@@ -19,6 +19,6 @@ class Predictor:
         raise NotImplementedError
 
 
-class Decoder:
-    def decode(self, model_output, top_k):
+class Postprocessor:
+    def postprocess(self, model_output, top_k):
         raise NotImplementedError

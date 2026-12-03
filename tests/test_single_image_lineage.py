@@ -12,12 +12,12 @@ class RecordingLoader:
         return {"source": model_path}
 
 
-class RecordingProcessor:
+class RecordingPreprocessor:
     def __init__(self, calls):
         self.calls = calls
 
-    def process(self, images, model_bundle):
-        self.calls.append("process")
+    def preprocess(self, images, model_bundle):
+        self.calls.append("preprocess")
         return images
 
     def move_inputs(self, inputs, runtime):
@@ -34,23 +34,31 @@ class RecordingPredictor:
         return {"count": len(inputs)}
 
 
-class RecordingDecoder:
+class RecordingPostprocessor:
     def __init__(self, calls):
         self.calls = calls
 
-    def decode(self, model_output, top_k):
-        self.calls.append(("decode", top_k))
+    def postprocess(self, model_output, top_k):
+        self.calls.append(("postprocess", top_k))
         return [{"count": model_output["count"], "top_k": top_k}]
 
 
 class SingleImageLineageTests(unittest.TestCase):
+    def test_postprocessor_preserves_raw_scores_and_class_order(self):
+        import torch
+
+        from src.lineages.classification.single_image_classifier.components.common import TopKPostprocessor
+
+        ranked = TopKPostprocessor().postprocess(torch.tensor([[-3.0, 4.0, 2.0]]), 2)
+        self.assertEqual(ranked, [[{"class_id": 1, "score": 4.0}, {"class_id": 2, "score": 2.0}]])
+
     def test_lineage_owns_order_and_components_own_steps(self):
         calls = []
         components = {
             "loader": RecordingLoader(calls),
-            "processor": RecordingProcessor(calls),
+            "preprocessor": RecordingPreprocessor(calls),
             "predictor": RecordingPredictor(calls),
-            "decoder": RecordingDecoder(calls),
+            "postprocessor": RecordingPostprocessor(calls),
         }
         model_bundle = components["loader"].load("/models/demo", {}, object())
         lineage = SingleImageClassifierLineage(model_bundle, components, object())
@@ -58,7 +66,7 @@ class SingleImageLineageTests(unittest.TestCase):
         result = lineage.predict_batch(["a", "b"], top_k=3)
 
         self.assertEqual(result, [{"count": 2, "top_k": 3}])
-        self.assertEqual(calls, ["load", "process", "move", "predict", ("decode", 3)])
+        self.assertEqual(calls, ["load", "preprocess", "move", "predict", ("postprocess", 3)])
 
 
 if __name__ == "__main__":

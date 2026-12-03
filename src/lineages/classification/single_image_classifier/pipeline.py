@@ -6,9 +6,9 @@ class SingleImageClassifierLineage:
 
     def __init__(self, model_bundle, components, runtime):
         self.model_bundle = model_bundle
-        self.processor = components["processor"]
+        self.preprocessor = components["preprocessor"]
         self.predictor = components["predictor"]
-        self.decoder = components["decoder"]
+        self.postprocessor = components["postprocessor"]
         self.runtime = runtime
 
     @classmethod
@@ -18,7 +18,7 @@ class SingleImageClassifierLineage:
         return cls(model_bundle, components, runtime)
 
     def predict_batch(self, images, top_k):
-        inputs = self.processor.process(images, self.model_bundle)
-        inputs = self.processor.move_inputs(inputs, self.runtime)
+        inputs = self.preprocessor.preprocess(images, self.model_bundle)
+        inputs = self.preprocessor.move_inputs(inputs, self.runtime)
         model_output = self.predictor.predict(self.model_bundle, inputs, self.runtime)
-        return self.decoder.decode(model_output, top_k)
+        return self.postprocessor.postprocess(model_output, top_k)
