@@ -1,6 +1,6 @@
 import unittest
 
-from src.lineages.single_image_classifier.pipeline import SingleImageClassifierLineage
+from src.lineages.classification.single_image_classifier.pipeline import SingleImageClassifierLineage
 
 
 class RecordingLoader:

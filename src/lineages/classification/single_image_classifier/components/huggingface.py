@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.lineages.single_image_classifier.contracts import ModelLoader, Predictor, InputProcessor
+from src.lineages.classification.single_image_classifier.contracts import ModelLoader, Predictor, InputProcessor
 
 
 @dataclass

@@ -1,4 +1,5 @@
 {
+  "task": "classification",
   "benchmark": "imagenet1k",
   "predictions": "outputs/beit_imagenet_predictions.jsonl",
   "ground_truth": "outputs/imagenet1k_ground_truth.jsonl",

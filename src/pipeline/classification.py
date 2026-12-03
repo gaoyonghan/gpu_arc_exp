@@ -3,7 +3,7 @@ from itertools import islice
 from pathlib import Path
 
 from src.data.image_folder import list_images, load_rgb_images, sample_id
-from src.registry import build_lineage, load_model_record
+from src.registry import build_lineage
 from src.runtime import create_backend
 
 
@@ -13,7 +13,7 @@ def _batches(items, size):
         yield batch
 
 
-def run(config, project_dir, output_path, max_images=None):
+def run(config, model_record, output_path, max_images=None):
     runtime_config = config["runtime"]
     batch_size = int(runtime_config["batch_size"])
     top_k = int(runtime_config.get("top_k", 5))
@@ -22,7 +22,6 @@ def run(config, project_dir, output_path, max_images=None):
     if max_images is not None and max_images < 1:
         raise ValueError("max_images must be positive")
 
-    model_record = load_model_record(config["model_id"], project_dir)
     backend = create_backend(runtime_config)
     lineage = build_lineage(model_record, backend)
 

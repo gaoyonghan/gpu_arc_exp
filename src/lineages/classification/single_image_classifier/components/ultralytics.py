@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from src.lineages.single_image_classifier.contracts import Decoder, ModelLoader, Predictor
+from src.lineages.classification.single_image_classifier.contracts import Decoder, ModelLoader, Predictor
 
 
 class UltralyticsLoader(ModelLoader):

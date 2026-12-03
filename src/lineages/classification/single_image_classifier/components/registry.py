@@ -3,35 +3,35 @@ from importlib import import_module
 
 COMPONENTS = {
     "huggingface_loader": (
-        "src.lineages.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.huggingface",
         "HuggingFaceLoader",
     ),
     "huggingface_processor": (
-        "src.lineages.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.huggingface",
         "HuggingFaceProcessor",
     ),
     "huggingface_predictor": (
-        "src.lineages.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.huggingface",
         "HuggingFacePredictor",
     ),
     "ultralytics_loader": (
-        "src.lineages.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.ultralytics",
         "UltralyticsLoader",
     ),
     "ultralytics_predictor": (
-        "src.lineages.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.ultralytics",
         "UltralyticsPredictor",
     ),
     "identity_processor": (
-        "src.lineages.single_image_classifier.components.common",
+        "src.lineages.classification.single_image_classifier.components.common",
         "IdentityProcessor",
     ),
     "softmax_topk_decoder": (
-        "src.lineages.single_image_classifier.components.common",
+        "src.lineages.classification.single_image_classifier.components.common",
         "SoftmaxTopKDecoder",
     ),
     "ultralytics_probs_topk_decoder": (
-        "src.lineages.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.ultralytics",
         "UltralyticsProbsTopKDecoder",
     ),
 }

@@ -1,4 +1,4 @@
-from src.lineages.single_image_classifier.components.registry import build_components
+from src.lineages.classification.single_image_classifier.components.registry import build_components
 
 
 class SingleImageClassifierLineage:

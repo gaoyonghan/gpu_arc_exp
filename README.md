@@ -1,4 +1,4 @@
-# Classification inference architecture experiment
+# Task-based inference architecture experiment
 
 This repository is a small implementation of the proposed inference architecture. The architecture is the subject; BEiT and the other registered models are examples. The goal is to keep one task flow stable while allowing models with different loading, preprocessing, forward, and decoding details to share that flow.
 
@@ -9,7 +9,8 @@ User inference config
   ├─ model id, input, runtime, output
   ▼
 Model registry
-  ├─ task and lineage
+  ├─ task → inference pipeline (classification or detection)
+  ├─ lineage
   ├─ model source and options
   └─ component composition
   ▼
@@ -42,9 +43,9 @@ registry/
 src/
   pipeline/
     classification.py            # image enumeration, batching, output writing
-    evaluation.py                # canonical GT loading and metric dispatch
+    detection.py                 # detection entry point (not implemented yet)
   lineages/
-    single_image_classifier/
+    classification/single_image_classifier/
       pipeline.py                # fixed lineage order
       contracts.py               # component contracts
       components/
@@ -55,13 +56,17 @@ src/
   runtime/
     torch_backend.py             # device and Torch-runtime behavior
   evaluation/
-    classification_metrics.py    # task metrics
+    classification.py            # canonical GT loading and classification scoring
+    classification_metrics.py    # top-k accuracy
+    detection.py                 # detection scoring entry point (not implemented yet)
     benchmarks/                  # benchmark annotation conversion
 run_inference.py                 # inference entrypoint
 evaluate.py                      # evaluation entrypoint
 ```
 
 The lineage owns the fixed order of the inference steps. Components own one step. The registry composes components for each model. This is a logical split: the common pipeline does not import a model library, and a model component does not enumerate datasets or write output files.
+
+Inference selects the task from the model registry; users do not repeat it in the inference config. Evaluation selects the task from `configs/evaluation.json`, independently of any model. Only classification is implemented. Detection has named entry points, but no registered models, predictions, or AP scoring yet.
 
 ## Registry composition
 
@@ -81,7 +86,7 @@ Both Hugging Face models and the Ultralytics checkpoint use the same `single_ima
 
 The Ultralytics record uses `ultralytics_loader`, `identity_processor`, `ultralytics_predictor`, and `ultralytics_probs_topk_decoder`. The identity processor is intentional: Ultralytics performs image preprocessing inside `predict()`, so the lineage still has the same processor slot without pretending there is a separate transform step.
 
-Adding another compatible model normally means adding a registry record and selecting an existing component combination. A genuinely different task or inference order gets a new lineage and a new task pipeline. A small model-specific difference gets a new component rather than a new copy of the whole pipeline.
+Adding another compatible model normally means adding a registry record and selecting an existing component combination. Add a pipeline for a new task. A different inference order within the same task only needs a new lineage. A small model-specific difference gets a new component rather than a new copy of the whole pipeline.
 
 ## Output contract
 
