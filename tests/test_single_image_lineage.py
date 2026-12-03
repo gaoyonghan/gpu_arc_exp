@@ -7,9 +7,9 @@ class RecordingLoader:
     def __init__(self, calls):
         self.calls = calls
 
-    def load(self, model_record, runtime):
+    def load(self, model_path, options, runtime):
         self.calls.append("load")
-        return {"model_id": model_record["model_id"]}
+        return {"source": model_path}
 
 
 class RecordingProcessor:
@@ -52,7 +52,7 @@ class SingleImageLineageTests(unittest.TestCase):
             "predictor": RecordingPredictor(calls),
             "decoder": RecordingDecoder(calls),
         }
-        model_bundle = components["loader"].load({"model_id": "demo"}, object())
+        model_bundle = components["loader"].load("/models/demo", {}, object())
         lineage = SingleImageClassifierLineage(model_bundle, components, object())
 
         result = lineage.predict_batch(["a", "b"], top_k=3)

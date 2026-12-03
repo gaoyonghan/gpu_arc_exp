@@ -4,11 +4,11 @@ from src.lineages.classification.single_image_classifier.contracts import Decode
 
 
 class UltralyticsLoader(ModelLoader):
-    def load(self, model_record, runtime):
+    def load(self, model_path, options, runtime):
         if len(runtime.devices) > 1:
             raise ValueError("Ultralytics classification currently supports one device")
 
-        weight_path = Path(model_record["weight_path"])
+        weight_path = Path(model_path)
         if not weight_path.is_file():
             raise FileNotFoundError(f"Ultralytics checkpoint not found: {weight_path}")
 

@@ -6,12 +6,12 @@ This repository is a small implementation of the proposed inference architecture
 
 ```text
 User inference config
-  ├─ model id, input, runtime, output
+  ├─ model id, local weights path, input, runtime, output
   ▼
 Model registry
   ├─ task → inference pipeline (classification or detection)
   ├─ lineage
-  ├─ model source and options
+  ├─ loader options
   └─ component composition
   ▼
 Classification task pipeline
@@ -39,7 +39,7 @@ configs/
   inference.json                 # user-selected model, input, runtime, output
   evaluation.json                # prediction and canonical ground-truth inputs
 registry/
-  models.json                    # model → task, lineage, components, weights
+  models.json                    # model → task, lineage, components, loader options
 src/
   pipeline/
     classification.py            # image enumeration, batching, output writing
@@ -115,6 +115,8 @@ The converter uses the CSV `ImageId` as `sample_id` and assigns class IDs starti
 
 ## Run
 
+Set `model_id` and `model_path` together in `configs/inference.json`. For Hugging Face, `model_path` points to the local directory containing the model, weights, and image processor configuration. For Ultralytics it points to the `.pt` file. Use a path visible inside the environment running inference.
+
 Run from this directory in the prepared environment:
 
 ```bash
@@ -139,4 +141,4 @@ The runtime accepts either `runtime.device` for one GPU or `runtime.devices` for
 | `Ahmed9275/Vit-Cifar100` | `single_image_classifier` | Hugging Face processor and model loader, logits, softmax top-k |
 | `Anzhc/Race-Classification-FairFace-YOLOv8` | `single_image_classifier` | Ultralytics owns preprocessing and forward; decoder reads classification probabilities |
 
-The experiment keeps the model-card metadata and local paths in the registry/model records. It does not generate a separate inference script for each model.
+The registry keeps model metadata. Local paths belong in the user config. It does not generate a separate inference script for each model.

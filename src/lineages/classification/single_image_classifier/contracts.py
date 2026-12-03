@@ -2,7 +2,7 @@
 
 
 class ModelLoader:
-    def load(self, model_record, runtime):
+    def load(self, model_path, options, runtime):
         raise NotImplementedError
 
 

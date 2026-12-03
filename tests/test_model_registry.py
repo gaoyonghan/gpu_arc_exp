@@ -23,7 +23,6 @@ class ModelRegistryTests(unittest.TestCase):
                                 "predictor": "huggingface_predictor",
                                 "decoder": "softmax_topk_decoder",
                             },
-                            "cache_dir": "/tmp/ahmed",
                         },
                         "Anzhc/Race-Classification-FairFace-YOLOv8": {
                             "task": "classification",
@@ -34,7 +33,6 @@ class ModelRegistryTests(unittest.TestCase):
                                 "predictor": "ultralytics_predictor",
                                 "decoder": "ultralytics_probs_topk_decoder",
                             },
-                            "weight_path": "/tmp/anzhc.pt",
                         },
                     }
                 ),

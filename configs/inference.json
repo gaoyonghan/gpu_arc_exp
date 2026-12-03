@@ -1,5 +1,6 @@
 {
   "model_id": "microsoft/beit-base-patch16-224",
+  "model_path": "/models/beit-base-patch16-224",
   "input": {
     "image_dir": "/project/dataset/ImageNet-1K/val",
     "recursive": false

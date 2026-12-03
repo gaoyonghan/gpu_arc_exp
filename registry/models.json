@@ -3,40 +3,33 @@
     "task": "classification",
     "lineage": "single_image_classifier",
     "options": {
-      "local_files_only": true,
       "use_safetensors": true
     },
-    "cache_dir": "/project/classification/gaoyonghan/models/microsoft--beit-base-patch16-224/weights",
     "components": {
       "loader": "huggingface_loader",
       "processor": "huggingface_processor",
       "predictor": "huggingface_predictor",
       "decoder": "softmax_topk_decoder"
-    },
-    "model_path": "/project/classification/gaoyonghan/models/microsoft--beit-base-patch16-224/weights"
+    }
   },
   "Ahmed9275/Vit-Cifar100": {
     "task": "classification",
     "lineage": "single_image_classifier",
     "model_card": "https://huggingface.co/Ahmed9275/Vit-Cifar100",
     "options": {
-      "local_files_only": true,
       "use_safetensors": false
     },
-    "cache_dir": "/project/classification/gaoyonghan/models/Ahmed9275--Vit-Cifar100/weights",
     "components": {
       "loader": "huggingface_loader",
       "processor": "huggingface_processor",
       "predictor": "huggingface_predictor",
       "decoder": "softmax_topk_decoder"
-    },
-    "model_path": "/project/classification/gaoyonghan/models/Ahmed9275--Vit-Cifar100/weights"
+    }
   },
   "Anzhc/Race-Classification-FairFace-YOLOv8": {
     "task": "classification",
     "lineage": "single_image_classifier",
     "model_card": "https://huggingface.co/Anzhc/Race-Classification-FairFace-YOLOv8",
-    "weight_path": "/project/classification/gaoyonghan/models/Anzhc--Race-Classification-FairFace-YOLOv8/weights/Anzhc/Race-Classification-FairFace-YOLOv8/Race-CLS-FairFace_yolo11l.pt",
     "options": {
       "dataset": "FairFace",
       "num_classes": 7,

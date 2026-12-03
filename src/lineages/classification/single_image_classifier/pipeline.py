@@ -12,9 +12,9 @@ class SingleImageClassifierLineage:
         self.runtime = runtime
 
     @classmethod
-    def from_record(cls, model_record, runtime):
+    def from_record(cls, model_record, model_path, runtime):
         components = build_components(model_record)
-        model_bundle = components["loader"].load(model_record, runtime)
+        model_bundle = components["loader"].load(model_path, model_record.get("options", {}), runtime)
         return cls(model_bundle, components, runtime)
 
     def predict_batch(self, images, top_k):

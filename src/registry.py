@@ -22,10 +22,10 @@ def load_model_record(model_id, project_dir):
     return record
 
 
-def build_lineage(record, backend):
+def build_lineage(record, model_path, backend):
     try:
         module_name, class_name = LINEAGES[record["lineage"]]
     except KeyError as error:
         raise KeyError(f"No lineage registered for: {record['lineage']}") from error
     lineage_type = getattr(import_module(module_name), class_name)
-    return lineage_type.from_record(record, backend)
+    return lineage_type.from_record(record, model_path, backend)

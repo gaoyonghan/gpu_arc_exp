@@ -23,7 +23,7 @@ def run(config, model_record, output_path, max_images=None):
         raise ValueError("max_images must be positive")
 
     backend = create_backend(runtime_config)
-    lineage = build_lineage(model_record, backend)
+    lineage = build_lineage(model_record, config["model_path"], backend)
 
     image_root = Path(config["input"]["image_dir"])
     paths = list_images(image_root, config["input"].get("recursive", False))
