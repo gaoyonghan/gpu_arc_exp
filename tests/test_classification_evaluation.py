@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.evaluation.benchmarks.imagenet1k import ImageNet1KAdapter
-from src.evaluation.classification_metrics import top_k_accuracy
+from src.evaluation.classification.benchmarks.imagenet1k import ImageNet1KAdapter
+from src.evaluation.classification.metrics import top_k_accuracy
 
 
 class ClassificationEvaluationTests(unittest.TestCase):

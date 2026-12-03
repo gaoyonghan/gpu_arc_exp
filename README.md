@@ -56,10 +56,14 @@ src/
   runtime/
     torch_backend.py             # device and Torch-runtime behavior
   evaluation/
-    classification.py            # canonical GT loading and classification scoring
-    classification_metrics.py    # top-k accuracy
-    detection.py                 # detection scoring entry point (not implemented yet)
-    benchmarks/                  # benchmark annotation conversion
+    registry.py                  # task → evaluation function
+    classification/
+      evaluator.py               # match predictions to canonical ground truth
+      metrics.py                 # top-k accuracy
+      ground_truth.example.jsonl # canonical classification GT example
+      benchmarks/imagenet1k.py   # convert ImageNet annotations to canonical GT
+    detection/
+      evaluator.py               # detection scoring entry point (not implemented yet)
 run_inference.py                 # inference entrypoint
 evaluate.py                      # evaluation entrypoint
 ```
@@ -100,12 +104,12 @@ Inference does not need ground-truth labels. Ground-truth conversion belongs to 
 
 ## Classification ground truth
 
-[The JSONL template](src/evaluation/classification_gt.example.jsonl) uses illustrative labels. Write one record per image. `sample_id` is the image path relative to the inference image directory, without its final extension. `target` is the integer class ID used by the model. If your annotations already follow this format, set `ground_truth` in `configs/evaluation.json` to that file.
+[The JSONL template](src/evaluation/classification/ground_truth.example.jsonl) uses illustrative labels. Write one record per image. `sample_id` is the image path relative to the inference image directory, without its final extension. `target` is the integer class ID used by the model. If your annotations already follow this format, set `ground_truth` in `configs/evaluation.json` to that file.
 
 For ImageNet-1K validation images stored directly in the input directory, convert the original annotations once:
 
 ```bash
-python -m src.evaluation.benchmarks.imagenet1k \
+python -m src.evaluation.classification.benchmarks.imagenet1k \
   --labels-csv /project/dataset/ImageNet-1K/LOC_val_solution.csv \
   --synset-mapping /project/dataset/ImageNet-1K/LOC_synset_mapping.txt \
   --output outputs/imagenet1k_ground_truth.jsonl

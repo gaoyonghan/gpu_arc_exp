@@ -3,10 +3,7 @@ import json
 from pathlib import Path
 
 from src.config import load_json
-from src.evaluation import classification, detection
-
-
-EVALUATORS = {"classification": classification.evaluate, "detection": detection.evaluate}
+from src.evaluation.registry import EVALUATORS
 
 
 def main():

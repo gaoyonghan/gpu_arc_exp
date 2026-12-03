@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from src.evaluation.classification_metrics import top_k_accuracy
+from src.evaluation.classification.metrics import top_k_accuracy
 
 
 def _read_jsonl(path):
