@@ -93,6 +93,21 @@ Inference writes one JSON object per image:
 
 Inference does not need ground-truth labels. Ground-truth conversion belongs to the evaluation side, where a benchmark adapter produces canonical `sample_id` and `target` records.
 
+## Classification ground truth
+
+[The JSONL template](src/evaluation/classification_gt.example.jsonl) uses illustrative labels. Write one record per image. `sample_id` is the image path relative to the inference image directory, without its final extension. `target` is the integer class ID used by the model. If your annotations already follow this format, set `ground_truth` in `configs/evaluation.json` to that file.
+
+For ImageNet-1K validation images stored directly in the input directory, convert the original annotations once:
+
+```bash
+python -m src.evaluation.benchmarks.imagenet1k \
+  --labels-csv /project/dataset/ImageNet-1K/LOC_val_solution.csv \
+  --synset-mapping /project/dataset/ImageNet-1K/LOC_synset_mapping.txt \
+  --output outputs/imagenet1k_ground_truth.jsonl
+```
+
+The converter uses the CSV `ImageId` as `sample_id` and assigns class IDs starting at zero in synset-file order. Use a mapping ordered like the model's output classes. For another dataset, write the same two fields from its own annotations; the evaluator does not call dataset converters.
+
 ## Run
 
 Run from this directory in the prepared environment:
