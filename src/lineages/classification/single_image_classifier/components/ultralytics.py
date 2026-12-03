@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from src.lineages.classification.single_image_classifier.contracts import Decoder, ModelLoader, Predictor
-
+import torch
 
 class UltralyticsLoader(ModelLoader):
     def load(self, model_path, options, runtime):
@@ -32,7 +32,6 @@ class UltralyticsPredictor(Predictor):
 
 class UltralyticsProbsTopKDecoder(Decoder):
     def decode(self, results, top_k):
-        import torch
 
         predictions = []
         for result in results:
