@@ -111,5 +111,19 @@
       "predictor": "huggingface_predictor",
       "postprocessor": "topk_postprocessor"
     }
+  },
+  "fxmarty/resnet-tiny-mnist": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/fxmarty/resnet-tiny-mnist",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "grayscale_normalize_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
   }
 }

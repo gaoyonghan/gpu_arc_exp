@@ -10,6 +10,10 @@ COMPONENTS = {
         "src.lineages.classification.single_image_classifier.components.preprocessors",
         "HuggingFacePreprocessor",
     ),
+    "grayscale_normalize_preprocessor": (
+        "src.lineages.classification.single_image_classifier.components.preprocessors",
+        "GrayscaleNormalizePreprocessor",
+    ),
     "huggingface_predictor": (
         "src.lineages.classification.single_image_classifier.components.predictors",
         "HuggingFacePredictor",
