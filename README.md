@@ -11,7 +11,10 @@
 
 ## Requirement before start
 #环境
-本项目为已经是
+本项目为已经适配的模型提供的环境包镜像，具体模型所需镜像见*********，通过*************拉取。另外新注册的模型可以根据模型卡要求的环境依赖在不同GPU上构建对应的环境。
+
+#benchmark
+为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，具体格式要求见
 ## Registry composition
 
 Both Hugging Face models and the Ultralytics checkpoint use the same `single_image_classifier` lineage. Their registry records differ only in the components needed by their model libraries:
