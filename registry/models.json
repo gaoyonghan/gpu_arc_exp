@@ -41,5 +41,75 @@
       "predictor": "ultralytics_predictor",
       "postprocessor": "ultralytics_probs_topk_postprocessor"
     }
+  },
+  "facebook/deit-small-distilled-patch16-224": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/facebook/deit-small-distilled-patch16-224",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
+  },
+  "microsoft/swin-base-patch4-window12-384": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/microsoft/swin-base-patch4-window12-384",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
+  },
+  "facebook/convnext-base-224": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/facebook/convnext-base-224",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
+  },
+  "google/efficientnet-b3": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/google/efficientnet-b3",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
+  },
+  "apple/mobilevit-x-small": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/apple/mobilevit-x-small",
+    "options": {
+      "use_safetensors": false
+    },
+    "components": {
+      "loader": "huggingface_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
   }
 }
