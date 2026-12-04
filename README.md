@@ -11,11 +11,11 @@
 
 ## Requirement before start
 
-#环境
+# 环境
 
 本项目为已经适配的模型提供的环境包镜像，具体模型所需镜像见*********，通过*************拉取。另外新注册的模型可以根据模型卡要求的环境依赖在不同GPU上构建对应的环境。
 
-#benchmark
+# benchmark
 
 为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl，imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/benchmarks/imagenet1k.py。若使用未注册的benchmark，应先对应该任务的gt格式要求做对应的gt格式转换脚本，然后使用我们的统一评测代码。
 
@@ -29,8 +29,27 @@
 2、填写inference.json
 
 3、运行推理
+
 python run_inference.py --config configs/inference.json
 
+在 `output.predictions` 指定的位置查看结果。
+
+4、填写evaluate.json
+
+5、运行评测
+
+python evaluate.py --config configs/evaluation.json
+
+
+
+## 项目拓展和维护
+
+| 要接入什么 | 从哪里修改 |
+| --- | --- |
+| 新模型 | 在[注册表](registry/models.json)中复用已有谱系和组件。加载或后处理有差异时，补对应组件；推理步骤的组织方式不同时，再新增谱系。 |
+| 新评测集 | 在[对应任务的评测目录](src/evaluation/)提供标注转换脚本，生成该任务的标准标注。推理入口无需读取评测集标签。 |
+| 新任务 | 定义任务的输入、预测和标注格式，实现任务 pipeline 与评测器，并接入推理、评测入口。 |
+| 新 GPU | 先在目标设备的运行环境中验证已有后端。若设备放置或张量操作需要适配，从[运行时](src/runtime/)接入。
 ## Registered examples
 
 | Model | Shared lineage | Component-specific behavior |
@@ -39,4 +58,4 @@ python run_inference.py --config configs/inference.json
 | `Ahmed9275/Vit-Cifar100` | `single_image_classifier` | Hugging Face image processor and model loader, top-k from raw logits |
 | `Anzhc/Race-Classification-FairFace-YOLOv8` | `single_image_classifier` | Ultralytics owns preprocessing and forward; postprocessor reads classification probabilities |
 
-The registry keeps model metadata. Local paths belong in the user config. It does not generate a separate inference script for each model.
+
