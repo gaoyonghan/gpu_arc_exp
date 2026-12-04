@@ -17,75 +17,19 @@
 
 #benchmark
 
-为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl
-## Registry composition
+为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl，imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/benchmarks/imagenet1k.py。若使用未注册的benchmark，应先对应该任务的gt格式要求做对应的gt格式转换脚本，然后使用我们的统一评测代码。
 
-Both Hugging Face models and the Ultralytics checkpoint use the same `single_image_classifier` lineage. Their registry records differ only in the components needed by their model libraries:
 
-```json
-{
-  "lineage": "single_image_classifier",
-  "components": {
-    "loader": "huggingface_loader",
-    "preprocessor": "huggingface_preprocessor",
-    "predictor": "huggingface_predictor",
-    "postprocessor": "topk_postprocessor"
-  }
-}
-```
 
-The Ultralytics record uses `ultralytics_loader`, `identity_preprocessor`, `ultralytics_predictor`, and `ultralytics_probs_topk_postprocessor`. The identity preprocessor is intentional: Ultralytics performs image preprocessing inside `predict()`, so the lineage still has the same preprocessor slot without pretending there is a separate transform step.
 
-Adding another compatible model normally means adding a registry record and selecting an existing component combination. Add a pipeline for a new task. A different inference order within the same task only needs a new lineage. A small model-specific difference gets a new component rather than a new copy of the whole pipeline.
+## Start
 
-## Output contract
+1、环境设置
 
-Inference writes one JSON object per image:
+2、填写inference.json
 
-```json
-{"sample_id":"ILSVRC2012_val_00000001","model_id":"microsoft/beit-base-patch16-224","predictions":[{"class_id":281,"score":0.72},{"class_id":282,"score":0.08}]}
-```
-
-`score` is the original model score: a logit for BEiT and ViT, a probability for the Ultralytics classifier. Top-1 and Top-5 accuracy use ranked class IDs only.
-
-Inference does not need ground-truth labels. Ground-truth conversion belongs to the evaluation side, where a benchmark adapter produces canonical `sample_id` and `target` records.
-
-## Classification ground truth
-
-[The JSONL template](src/evaluation/classification/ground_truth.example.jsonl) uses illustrative labels. Write one record per image. `sample_id` is the image path relative to the inference image directory, without its final extension. `target` is the integer class ID used by the model. If your annotations already follow this format, set `ground_truth` in `configs/evaluation.json` to that file.
-
-For ImageNet-1K validation images stored directly in the input directory, convert the original annotations once:
-
-```bash
-python -m src.evaluation.classification.benchmarks.imagenet1k \
-  --labels-csv /project/dataset/ImageNet-1K/LOC_val_solution.csv \
-  --synset-mapping /project/dataset/ImageNet-1K/LOC_synset_mapping.txt \
-  --output outputs/imagenet1k_ground_truth.jsonl
-```
-
-The converter uses the CSV `ImageId` as `sample_id` and assigns class IDs starting at zero in synset-file order. Use a mapping ordered like the model's output classes. For another dataset, write the same two fields from its own annotations; the evaluator does not call dataset converters.
-
-## Run
-
-Set `model_id` and `model_path` together in `configs/inference.json`. For Hugging Face, `model_path` points to the local directory containing the model, weights, and image processor configuration. For Ultralytics it points to the `.pt` file. Use a path visible inside the environment running inference.
-
-See the [BEiT model directory example](examples/beit-base-patch16-224/) for the files loaded from `model_path`.
-
-Run from this directory in the prepared environment:
-
-```bash
+3、运行推理
 python run_inference.py --config configs/inference.json
-python evaluate.py --config configs/evaluation.json
-```
-
-For an inference-only smoke run:
-
-```bash
-python run_inference.py --config configs/inference.json --max-images 4 \
-  --output outputs/beit_smoke.jsonl
-```
-
-The runtime accepts either `runtime.device` for one GPU or `runtime.devices` for an explicit device list. The first listed device is the primary device for Torch `DataParallel` when the installed backend supports it.
 
 ## Registered examples
 
