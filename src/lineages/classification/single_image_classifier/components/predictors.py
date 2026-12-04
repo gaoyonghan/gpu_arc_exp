@@ -14,3 +14,8 @@ class UltralyticsPredictor(Predictor):
             batch=len(inputs),
             verbose=False,
         )
+
+
+class TimmPredictor(Predictor):
+    def predict(self, model_bundle, inputs, runtime):
+        return model_bundle.model(inputs)

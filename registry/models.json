@@ -125,5 +125,16 @@
       "predictor": "huggingface_predictor",
       "postprocessor": "topk_postprocessor"
     }
+  },
+  "timm/edgenext_small.usi_in1k": {
+    "task": "classification",
+    "lineage": "single_image_classifier",
+    "model_card": "https://huggingface.co/timm/edgenext_small.usi_in1k",
+    "components": {
+      "loader": "timm_loader",
+      "preprocessor": "timm_preprocessor",
+      "predictor": "timm_predictor",
+      "postprocessor": "topk_postprocessor"
+    }
   }
 }

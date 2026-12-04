@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,3 +37,25 @@ class UltralyticsLoader(ModelLoader):
             raise RuntimeError("The ultralytics package is required for this model lineage") from error
 
         return YOLO(str(weight_path))
+
+
+@dataclass
+class TimmModelBundle:
+    model: object
+    transform: object
+
+
+class TimmLoader(ModelLoader):
+    def load(self, model_path, options, runtime):
+        import timm
+        from timm.data import create_transform, resolve_data_config
+
+        root = Path(model_path)
+        config = json.loads((root / "config.json").read_text())
+        model = timm.create_model(
+            config["architecture"], pretrained=True, num_classes=config["num_classes"],
+            pretrained_cfg=config["pretrained_cfg"],
+            pretrained_cfg_overlay={"file": str(root / "model.safetensors")},
+        )
+        transform = create_transform(**resolve_data_config({}, model=model), is_training=False)
+        return TimmModelBundle(runtime.prepare_model(model.eval()), transform)

@@ -26,3 +26,10 @@ class IdentityPreprocessor(Preprocessor):
 
     def move_inputs(self, inputs, runtime):
         return inputs
+
+
+class TimmPreprocessor(Preprocessor):
+    def preprocess(self, images, model_bundle):
+        import torch
+
+        return torch.stack([model_bundle.transform(image) for image in images])

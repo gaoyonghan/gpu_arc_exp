@@ -2,6 +2,18 @@ from importlib import import_module
 
 
 COMPONENTS = {
+    "timm_loader": (
+        "src.lineages.classification.single_image_classifier.components.loaders",
+        "TimmLoader",
+    ),
+    "timm_preprocessor": (
+        "src.lineages.classification.single_image_classifier.components.preprocessors",
+        "TimmPreprocessor",
+    ),
+    "timm_predictor": (
+        "src.lineages.classification.single_image_classifier.components.predictors",
+        "TimmPredictor",
+    ),
     "huggingface_loader": (
         "src.lineages.classification.single_image_classifier.components.loaders",
         "HuggingFaceLoader",
