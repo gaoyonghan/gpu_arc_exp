@@ -11,11 +11,11 @@
 
 ## Requirement before start
 
-### 环境
+### Environment
 
 本项目为已经适配的模型提供的环境包镜像，具体模型所需镜像见*********，通过*************拉取。另外新注册的模型可以根据模型卡要求的环境依赖在不同GPU上构建对应的环境。
 
-### benchmark
+### Benchmark
 
 为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl，imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/benchmarks/imagenet1k.py。若使用未注册的benchmark，应先对应该任务的gt格式要求做对应的gt格式转换脚本，然后使用我们的统一评测代码。
 
@@ -42,7 +42,7 @@ python evaluate.py --config configs/evaluation.json
 
 
 
-## 项目拓展和维护
+## Project Development and Maintenance
 
 | 要接入什么 | 从哪里修改 |
 | --- | --- |
