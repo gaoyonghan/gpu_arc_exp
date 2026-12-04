@@ -1,36 +1,17 @@
-# Task-based inference architecture experiment
+# 国产 GPU 统一推理框架
 
-This repository is a small implementation of the proposed inference architecture. The architecture is the subject; BEiT and the other registered models are examples. The goal is to keep one task flow stable while allowing models with different loading, preprocessing, forward, and postprocessing details to share that flow.
+## 项目概述
 
-## Call flow
+本项目为不同视觉任务在国产GPU生态上提供统一的推理框架和评测框架。选择模型、指定输入数据和运行设备后，框架会根据模型所属的任务调用相应的推理流程，并将预测写入文件。需要评测时，再用该任务的评测入口将预测与真实标注进行比较。
+目前已适配的GPU：
+| 目前已适配的GPU型号 |
+| --- |
+| 沐曦 C500 |
+| 昇腾 910B |
+| S5000 |
+|MLU590|
 
-```text
-User inference config
-  ├─ model id, local weights path, input, runtime, output
-  ▼
-Model registry
-  ├─ task → inference pipeline (classification or detection)
-  ├─ lineage
-  ├─ loader options
-  └─ component composition
-  ▼
-Classification task pipeline
-  ├─ enumerate images
-  ├─ create batches
-  ├─ call the selected lineage
-  └─ write the common prediction JSONL
-  ▼
-single_image_classifier lineage
-  ├─ loader
-  ├─ preprocessor
-  ├─ predictor
-  └─ postprocessor
-  ▼
-Runtime backend
-  └─ device placement, tensor movement, inference context
-```
-
-Evaluation remains a separate command. It reads the prediction JSONL and a canonical ground-truth JSONL, so changing the evaluation benchmark does not change the inference flow.
+目前已适配的任务类型及对应模型，详见[模型注册表
 
 ## Repository structure
 
