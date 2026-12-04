@@ -9,46 +9,9 @@
 
 目前已适配的任务类型及对应模型，详见[模型注册表](https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/registry/models.json)
 
-## Repository structure
-
-```text
-configs/
-  inference.json                 # user-selected model, input, runtime, output
-  evaluation.json                # prediction and canonical ground-truth inputs
-registry/
-  models.json                    # model → task, lineage, components, loader options
-src/
-  pipeline/
-    classification.py            # image enumeration, batching, output writing
-    detection.py                 # detection entry point (not implemented yet)
-  lineages/
-    classification/single_image_classifier/
-      pipeline.py                # fixed lineage order
-      contracts.py               # component contracts
-      components/
-        registry.py              # component names → implementations
-        huggingface.py            # HF loader, preprocessor, predictor
-        ultralytics.py            # Ultralytics loader and predictor
-        common.py                 # identity preprocessor and top-k postprocessor
-  runtime/
-    torch_backend.py             # device and Torch-runtime behavior
-  evaluation/
-    registry.py                  # task → evaluation function
-    classification/
-      evaluator.py               # match predictions to canonical ground truth
-      metrics.py                 # top-k accuracy
-      ground_truth.example.jsonl # canonical classification GT example
-      benchmarks/imagenet1k.py   # convert ImageNet annotations to canonical GT
-    detection/
-      evaluator.py               # detection scoring entry point (not implemented yet)
-run_inference.py                 # inference entrypoint
-evaluate.py                      # evaluation entrypoint
-```
-
-The lineage owns the fixed order of the inference steps. Components own one step. The registry composes components for each model. This is a logical split: the common pipeline does not import a model library, and a model component does not enumerate datasets or write output files.
-
-Inference selects the task from the model registry; users do not repeat it in the inference config. Evaluation selects the task from `configs/evaluation.json`, independently of any model. Only classification is implemented. Detection has named entry points, but no registered models, predictions, or AP scoring yet.
-
+## Requirement before start
+#环境
+本项目为已经是
 ## Registry composition
 
 Both Hugging Face models and the Ultralytics checkpoint use the same `single_image_classifier` lineage. Their registry records differ only in the components needed by their model libraries:
