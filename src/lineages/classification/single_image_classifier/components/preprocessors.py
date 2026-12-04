@@ -1,0 +1,16 @@
+from ..contracts import Preprocessor
+
+
+class HuggingFacePreprocessor(Preprocessor):
+    def preprocess(self, images, model_bundle):
+        return model_bundle.processor(images=images, return_tensors="pt")
+
+
+class IdentityPreprocessor(Preprocessor):
+    """Keep host-side image objects unchanged for libraries that own preprocessing."""
+
+    def preprocess(self, images, model_bundle):
+        return images
+
+    def move_inputs(self, inputs, runtime):
+        return inputs

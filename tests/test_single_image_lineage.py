@@ -47,7 +47,7 @@ class SingleImageLineageTests(unittest.TestCase):
     def test_postprocessor_preserves_raw_scores_and_class_order(self):
         import torch
 
-        from src.lineages.classification.single_image_classifier.components.common import TopKPostprocessor
+        from src.lineages.classification.single_image_classifier.components.postprocessors import TopKPostprocessor
 
         ranked = TopKPostprocessor().postprocess(torch.tensor([[-3.0, 4.0, 2.0]]), 2)
         self.assertEqual(ranked, [[{"class_id": 1, "score": 4.0}, {"class_id": 2, "score": 2.0}]])

@@ -3,35 +3,35 @@ from importlib import import_module
 
 COMPONENTS = {
     "huggingface_loader": (
-        "src.lineages.classification.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.loaders",
         "HuggingFaceLoader",
     ),
     "huggingface_preprocessor": (
-        "src.lineages.classification.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.preprocessors",
         "HuggingFacePreprocessor",
     ),
     "huggingface_predictor": (
-        "src.lineages.classification.single_image_classifier.components.huggingface",
+        "src.lineages.classification.single_image_classifier.components.predictors",
         "HuggingFacePredictor",
     ),
     "ultralytics_loader": (
-        "src.lineages.classification.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.loaders",
         "UltralyticsLoader",
     ),
     "ultralytics_predictor": (
-        "src.lineages.classification.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.predictors",
         "UltralyticsPredictor",
     ),
     "identity_preprocessor": (
-        "src.lineages.classification.single_image_classifier.components.common",
+        "src.lineages.classification.single_image_classifier.components.preprocessors",
         "IdentityPreprocessor",
     ),
     "topk_postprocessor": (
-        "src.lineages.classification.single_image_classifier.components.common",
+        "src.lineages.classification.single_image_classifier.components.postprocessors",
         "TopKPostprocessor",
     ),
     "ultralytics_probs_topk_postprocessor": (
-        "src.lineages.classification.single_image_classifier.components.ultralytics",
+        "src.lineages.classification.single_image_classifier.components.postprocessors",
         "UltralyticsProbsTopKPostprocessor",
     ),
 }
