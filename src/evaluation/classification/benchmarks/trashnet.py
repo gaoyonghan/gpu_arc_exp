@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from ._records import write_gt
+from ..ground_truth import write_gt
 
 
 # Manifest order and model output order are different.

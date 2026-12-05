@@ -2,27 +2,14 @@
 
 import argparse
 import csv
-import json
 from pathlib import Path
 
 from PIL import Image
 
-from ._records import write_gt
+from ..ground_truth import write_gt
 
 
-VOTE_COLUMNS = ('neutral', 'happiness', 'surprise', 'sadness', 'anger', 'disgust', 'fear', 'contempt', 'unknown', 'NF')
-
-
-def majority(votes):
-    counts = {name: int(votes[name]) for name in VOTE_COLUMNS if int(votes[name]) > 1}
-    if counts:
-        name = max(counts, key=counts.get)
-        if name not in ('unknown', 'NF') and 2 * counts[name] > sum(counts.values()):
-            return name
-    return None
-
-
-def fer_targets(csv_path, split, class_map, votes_path=None, image_dir=None):
+def fer_targets(csv_path, split, class_map, votes_path=None, image_dir=None, vote_label=None):
     votes = []
     if votes_path:
         with votes_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -33,7 +20,7 @@ def fer_targets(csv_path, split, class_map, votes_path=None, image_dir=None):
                 continue
             if votes_path and votes[index]['Usage'] != split:
                 raise ValueError(f"FER2013 and FER+ split mismatch at row {index}")
-            label = majority(votes[index]) if votes_path else row['emotion']
+            label = vote_label(votes[index]) if votes_path else row['emotion']
             if label is None:
                 continue
             target = class_map[label] if class_map is not None else int(label)
@@ -52,15 +39,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--csv', type=Path, required=True)
     parser.add_argument('--split', default='PrivateTest')
-    parser.add_argument('--votes', type=Path, help='FER+ fer2013new.csv')
-    parser.add_argument('--class-map', type=Path, help='FER labels or vote names to model IDs; null excludes a class')
+    parser.add_argument('--happy-sad', action='store_true', help='Keep happiness (0) and sadness (1)')
     parser.add_argument('--export-images', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if args.votes and not args.class_map:
-        parser.error('--votes needs a --class-map from vote names to model IDs')
-    mapping = json.loads(args.class_map.read_text()) if args.class_map else None
-    write_gt(fer_targets(args.csv, args.split, mapping, args.votes, args.export_images), args.output)
+    labels = {"0": None, "1": None, "2": None, "3": 0, "4": 1, "5": None, "6": None} if args.happy_sad else None
+    write_gt(fer_targets(args.csv, args.split, labels, image_dir=args.export_images), args.output)
 
 
 if __name__ == '__main__':

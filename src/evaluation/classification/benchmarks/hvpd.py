@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from ._records import write_gt
+from ..ground_truth import write_gt
 
 
 def chart_targets(archive, image_dir=None):
