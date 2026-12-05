@@ -1608,14 +1608,702 @@
   "facebook/detr-resnet-50": {
     "task": "detection",
     "lineage": "query_box_detection",
-    "options": {
-      "use_pretrained_backbone": false
-    },
     "components": {
       "loader": "hf_detector",
       "preprocessor": "hf_pixels",
       "predictor": "hf_queries",
       "postprocessor": "hf_query_boxes"
+    },
+    "options": {
+      "use_pretrained_backbone": false
+    }
+  },
+  "microsoft/table-transformer-detection": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {
+      "use_pretrained_backbone": false
+    }
+  },
+  "hustvl/yolos-tiny": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "foduucom/stockmarket-pattern-detection-yolov8": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "Ultralytics/YOLOv8": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "Ultralytics/YOLO11": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "Anzhc/Anzhcs_YOLOs": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300,
+      "retina_masks": true
+    }
+  },
+  "foduucom/stockmarket-future-prediction": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "valentinafevu/yolos-fashionpedia": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "facebook/detr-resnet-101": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "foduucom/table-detection-and-extraction": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "Ultralytics/YOLO26": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "hustvl/yolos-small": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "tech4humans/yolov8s-signature-detector": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "TahaDouaji/detr-doc-table-detection": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "keremberke/yolov5m-license-plate": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov5"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.6,
+      "max_det": 300
+    }
+  },
+  "Aryn/deformable-detr-DocLayNet": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {
+      "decode": {
+        "top_k": 100
+      }
+    }
+  },
+  "kadirnar/Yolov10": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov10"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "ultralyticsplus/yolov8s": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "nvidia/nemotron-page-elements-v3": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "package": "nemotron_page_elements_v3",
+      "config": "page_element_v3",
+      "decoder": "postprocess_preds_page_element",
+      "native_threshold": "thresholds_per_class"
+    },
+    "components": {
+      "loader": "nemotron"
+    }
+  },
+  "jameslahm/yoloe": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yoloe"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 1000
+    }
+  },
+  "AdamCodd/YOLOv11n-face-detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 3000
+    }
+  },
+  "allenai/WildDet3D": {
+    "task": "detection",
+    "lineage": "wilddet3d_2d",
+    "options": {}
+  },
+  "nickmuchi/yolos-small-finetuned-license-plate-detection": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "jameslahm/yolov10x": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov10"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "yainage90/fashion-object-detection": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "morsetechlab/yolov11-license-plate-detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "foduucom/plant-leaf-detection-and-classification": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "PekingU/rtdetr_r50vd": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "nvidia/nemotron-table-structure-v1": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "package": "nemotron_table_structure_v1",
+      "config": "table_structure_v1",
+      "decoder": "postprocess_preds_table_structure",
+      "native_threshold": "threshold"
+    },
+    "components": {
+      "loader": "nemotron"
+    }
+  },
+  "PaddlePaddle/PP-DocLayoutV3_safetensors": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {
+      "processor": {
+        "use_fast": true
+      }
+    }
+  },
+  "unity/inference-engine-yolo": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "qihoo360/360LayoutAnalysis": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "cmarkea/detr-layout-detection": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {
+      "processor": {},
+      "model_type": "detr_segmentation"
+    }
+  },
+  "PekingU/rtdetr_v2_r50vd": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "hustvl/yolos-base": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "keremberke/yolov5n-license-plate": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov5"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "TommyNgx/YOLOv10-Fire-and-Smoke-Detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "foduucom/thermal-image-object-detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "nvidia/nemotron-graphic-elements-v1": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "package": "nemotron_graphic_elements_v1",
+      "config": "graphic_element_v1",
+      "decoder": "postprocess_preds_graphic_element",
+      "native_threshold": "threshold"
+    },
+    "components": {
+      "loader": "nemotron"
+    }
+  },
+  "jameslahm/yolov10n": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov10"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "SenseTime/deformable-detr": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "keremberke/yolov8s-table-extraction": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "Xenova/detr-resnet-50": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "weight": "onnx/model.onnx"
+    },
+    "components": {
+      "loader": "onnx_detr"
+    }
+  },
+  "foduucom/product-detection-in-shelf-yolov8": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 1000
+    }
+  },
+  "iitolstykh/YOLO-Face-Person-Detector": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "facebook/detr-resnet-101-dc5": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "jozhang97/deta-swin-large": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "kittendev/YOLOv8m-smoke-detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "atalaydenknalbant/Yolov13": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "keremberke/yolov5n-construction-safety": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "yolov5"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.6,
+      "max_det": 300,
+      "half": true
+    }
+  },
+  "keremberke/yolov8m-protective-equipment-detection": {
+    "task": "detection",
+    "lineage": "native_box_detection",
+    "components": {
+      "loader": "ultralytics"
+    },
+    "options": {
+      "imgsz": 640,
+      "iou": 0.7,
+      "max_det": 300
+    }
+  },
+  "PekingU/rtdetr_r101vd_coco_o365": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "components": {
+      "loader": "hf_detector",
+      "preprocessor": "hf_pixels",
+      "predictor": "hf_queries",
+      "postprocessor": "hf_query_boxes"
+    },
+    "options": {}
+  },
+  "IDEA-Research/grounding-dino-base": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "family": "grounding_dino",
+      "max_detections": 300
+    },
+    "components": {
+      "loader": "text_detector"
+    }
+  },
+  "google/owlvit-base-patch32": {
+    "task": "detection",
+    "lineage": "shared_image_template_boxes",
+    "options": {
+      "family": "owl",
+      "max_detections": 300
+    }
+  },
+  "google/owlv2-base-patch16-ensemble": {
+    "task": "detection",
+    "lineage": "shared_image_template_boxes",
+    "options": {
+      "family": "owl",
+      "max_detections": 300
+    }
+  },
+  "IDEA-Research/grounding-dino-tiny": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "family": "grounding_dino",
+      "max_detections": 300
+    },
+    "components": {
+      "loader": "text_detector"
+    }
+  },
+  "google/owlv2-large-patch14-ensemble": {
+    "task": "detection",
+    "lineage": "shared_image_template_boxes",
+    "options": {
+      "family": "owl",
+      "max_detections": 300
+    }
+  },
+  "omlab/omdet-turbo-swin-tiny-hf": {
+    "task": "detection",
+    "lineage": "query_box_detection",
+    "options": {
+      "family": "omdet",
+      "max_detections": 300
+    },
+    "components": {
+      "loader": "text_detector"
+    }
+  },
+  "google/owlv2-base-patch16": {
+    "task": "detection",
+    "lineage": "shared_image_template_boxes",
+    "options": {
+      "family": "owl",
+      "max_detections": 300
+    }
+  },
+  "google/owlvit-large-patch14": {
+    "task": "detection",
+    "lineage": "shared_image_template_boxes",
+    "options": {
+      "family": "owl",
+      "max_detections": 300
     }
   }
 }
