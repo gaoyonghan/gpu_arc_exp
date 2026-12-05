@@ -26,7 +26,7 @@ class NativeBoxDetectionLineage:
         loader = record.get('components', {}).get('loader', 'ultralytics')
         if loader == 'yoloe':
             from .yoloe import load_prompt_free
-            return cls(load_prompt_free(model_path, record['request']['source_dir'], device, options['max_det']), options, device)
+            return load_prompt_free(model_path, record['request']['source_dir'], device, options)
         if loader == 'yolov5':
             from yolov5 import load
             from contextlib import ExitStack

@@ -3,14 +3,14 @@ import sys
 from unittest.mock import patch
 
 
-def load_prompt_free(weight_path, source_dir, device, max_detections):
+def load_prompt_free(weight_path, source_dir, device, options):
     root = Path(source_dir).resolve()
     sys.path.insert(0, str(root))
     import mobileclip
     import torch
     from ultralytics import YOLOE
     from ultralytics.nn.modules.head import YOLOEDetect
-    from ultralytics.models.yolo.detect import DetectionPredictor
+    from .ultra_rect import UltraRectBoxes
 
     weights = Path(weight_path)
     vocab_names = [row.strip() for row in (root / 'tools/ram_tag_list.txt').read_text().splitlines() if row.strip()]
@@ -26,10 +26,20 @@ def load_prompt_free(weight_path, source_dir, device, max_detections):
         model.set_vocab(vocab, names=vocab_names)
         head = model.model.model[-1]
         head.is_fused = True
-        head.max_det = max_detections
+        head.max_det = options["max_det"]
         head.__class__ = YOLOEDetect
         model.model.fuse()
-    def predict(**kwargs):
-        head.conf = kwargs['conf']
-        return model.predict(predictor=DetectionPredictor, **kwargs)
-    return predict
+    class PromptFreeBoxes(UltraRectBoxes):
+        def order_inputs(self, records, inputs):
+            return records
+
+        def batch_shape(self, images):
+            return [self.size, self.size]
+
+        def predict_batch(self, images, threshold):
+            head.conf = threshold
+            return super().predict_batch(images, threshold)
+
+    predictor = PromptFreeBoxes(model.model, torch.device(device), options, 'yoloe')
+    predictor.decoder.is_lvis = False  # Frame output uses zero-based vocabulary indices.
+    return predictor
