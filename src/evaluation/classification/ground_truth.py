@@ -32,7 +32,7 @@ def write_gt(rows, output):
     return len(seen)
 
 
-def parquet_targets(shards, columns, class_maps, image_column, image_dir):
+def parquet_targets(shards, columns, image_column, image_dir):
     import pyarrow.parquet as pq
     from PIL import Image
 
@@ -43,10 +43,15 @@ def parquet_targets(shards, columns, class_maps, image_column, image_dir):
             for row in batch.to_pylist():
                 image_id = f"{shard.stem}/{index}"
                 index += 1
-                labels = {name: class_maps[name][row[name]] if name in class_maps else row[name] for name in columns}
+                labels = {name: int(row[name]) if isinstance(row[name], bool) else row[name] for name in columns}
                 if image_dir:
                     entry = row[image_column]
-                    source = BytesIO(entry["bytes"]) if entry.get("bytes") is not None else shard.parent / entry["path"]
+                    if isinstance(entry, bytes):
+                        source = BytesIO(entry)
+                    elif entry["bytes"] is not None:
+                        source = BytesIO(entry["bytes"])
+                    else:
+                        source = shard.parent / entry["path"]
                     target_path = image_dir / (image_id + ".png")
                     target_path.parent.mkdir(parents=True, exist_ok=True)
                     with Image.open(source) as image:
@@ -62,8 +67,10 @@ def parquet_parser(description):
     return parser
 
 
-def convert_parquet(args, columns=('label',), class_maps=None, image_column='image'):
-    rows = parquet_targets(args.shards, list(columns), class_maps or {}, image_column, args.export_images)
+def convert_parquet(args, columns=('label',), image_column='image', label_ids=None):
+    rows = parquet_targets(args.shards, list(columns), image_column, args.export_images)
+    if label_ids is not None:
+        rows = ((image_id, label_ids[label]) for image_id, label in rows)
     write_gt(rows, args.output)
 
 
@@ -74,3 +81,29 @@ def folder_targets(root, class_ids):
         if folder is None:
             raise ValueError(f"No class directory in {relative}")
         yield sample_id(image, root), class_ids[folder]
+
+
+def convert_class_folders(description, class_names):
+    """Use the same class order for the full release and any selection of its images."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--image-dir", type=Path, required=True, help="Root used for inference")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    class_ids = {name: index for index, name in enumerate(class_names)}
+    write_gt(folder_targets(args.image_dir, class_ids), args.output)
+
+
+def convert_synset_folders(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--image-dir", type=Path, required=True, help="Extracted image tree with WNID folders")
+    parser.add_argument("--synsets", type=Path, required=True, help="Full ordered WNID list for this release, one WNID per line")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    write_gt(synset_targets(args.image_dir, args.synsets), args.output)
+
+
+def synset_targets(image_dir, synsets):
+    names = [line.split()[0] for line in synsets.read_text().splitlines() if line.strip()]
+    if len(names) != len(set(names)):
+        raise ValueError("Duplicate WNID in the class list")
+    return folder_targets(image_dir, {name: i for i, name in enumerate(names)})

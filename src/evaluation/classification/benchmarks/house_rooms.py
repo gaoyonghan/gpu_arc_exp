@@ -1,20 +1,13 @@
-"""Convert House Room Dataset folder names to the room classifier label IDs."""
+"""Convert house rooms class directories to classification GT."""
 
-import argparse
-from pathlib import Path
-
-from ..ground_truth import folder_targets, write_gt
+from ..ground_truth import convert_class_folders
 
 
-CLASS_IDS = {'Bathroom': 2, 'Bedroom': 3, 'Dinning': 4, 'Kitchen': 5, 'Livingroom': 6}
+CLASS_NAMES = ('Bathroom', 'Bedroom', 'Dinning', 'Kitchen', 'Livingroom')
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image-dir", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    write_gt(folder_targets(args.image_dir, CLASS_IDS), args.output)
+    convert_class_folders(__doc__, CLASS_NAMES)
 
 
 if __name__ == "__main__":

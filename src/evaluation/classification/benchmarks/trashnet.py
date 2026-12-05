@@ -6,9 +6,7 @@ from pathlib import Path
 from ..ground_truth import write_gt
 
 
-# Manifest order and model output order are different.
 CLASSES = ('glass', 'paper', 'cardboard', 'plastic', 'metal', 'trash')
-MODEL_IDS = (1, 3, 0, 4, 2, 5)
 
 
 def trash_targets(manifest):
@@ -18,7 +16,7 @@ def trash_targets(manifest):
             class_id = int(label) - 1
             if not 0 <= class_id < len(CLASSES):
                 raise ValueError(f"Unexpected TrashNet label {label} for {filename}")
-            yield (Path(CLASSES[class_id]) / filename).with_suffix('').as_posix(), MODEL_IDS[class_id]
+            yield (Path(CLASSES[class_id]) / filename).with_suffix('').as_posix(), class_id
 
 
 def main():

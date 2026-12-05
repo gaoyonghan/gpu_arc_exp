@@ -19,7 +19,7 @@ def majority(votes):
     return None
 
 
-CLASS_IDS = {'anger': 0, 'contempt': 1, 'disgust': 2, 'fear': 3, 'happiness': 4, 'neutral': 5, 'sadness': 6, 'surprise': 7}
+CLASS_IDS = {name: index for index, name in enumerate(VOTE_COLUMNS[:8])}
 
 
 def main():
