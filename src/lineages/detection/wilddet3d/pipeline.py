@@ -1,11 +1,45 @@
 """WildDet3D native RGB/text prediction with the pinned MX configuration."""
 import json
 import sys
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 import torch
+
+
+@contextmanager
+def cached_prompt_features(predictor, text_features):
+    """Reuse the native image/geometry features for prompt groups of one image."""
+    model = predictor.wilddet3d
+    backbone = model.sam3.backbone
+    native_text = backbone.forward_text
+
+    def encode_text(texts, device):
+        key = tuple(texts)
+        if key not in text_features:
+            text_features[key] = native_text(texts, device=device)
+        return text_features[key]
+
+    def once(function):
+        result = None
+
+        def encode(*args, **kwargs):
+            nonlocal result
+            if result is None:
+                result = function(*args, **kwargs)
+            return result
+
+        return encode
+
+    with ExitStack() as patches:
+        patches.enter_context(patch.object(backbone, 'forward_text', encode_text))
+        patches.enter_context(patch.object(backbone, 'forward_image', once(backbone.forward_image)))
+        geometry = model.geometry_backend
+        if geometry is not None:
+            patches.enter_context(patch.object(geometry, 'forward', once(geometry.forward)))
+        yield
 
 
 class WildDet3DBoxes:
@@ -46,6 +80,8 @@ class WildDet3DBoxes:
         instance.model = WildDet3DPredictor(model, score_threshold=0, score_3d_threshold=0).to(backend.device).eval()
         instance.device = backend.device
         instance.categories = categories
+        instance.cache_features = request.get('cache_prompt_features', False)
+        instance.text_features = {}
         instance.prompt_batch_size = request.get('prompt_batch_size', len(categories))
         if not isinstance(instance.prompt_batch_size, int) or instance.prompt_batch_size < 1:
             raise ValueError('request.prompt_batch_size must be a positive integer')
@@ -64,11 +100,14 @@ class WildDet3DBoxes:
                           input_hw=[data['input_hw']], original_hw=[data['original_hw']],
                           padding=[data['padding']], return_predicted_intrinsics=True)
             detections = []
-            for start in range(0, len(self.categories), self.prompt_batch_size):
-                prompts = self.categories[start:start + self.prompt_batch_size]
-                boxes, _, _, scores, _, labels, *_ = self.model(**inputs, input_texts=prompts)
-                for box, score, label in zip(boxes[0].tolist(), scores[0].tolist(), labels[0].tolist(), strict=True):
-                    if score >= threshold:
-                        detections.append({'bbox_xyxy': box, 'score': score, 'class_id': start + label})
+            with ExitStack() as features:
+                if self.cache_features:
+                    features.enter_context(cached_prompt_features(self.model, self.text_features))
+                for start in range(0, len(self.categories), self.prompt_batch_size):
+                    prompts = self.categories[start:start + self.prompt_batch_size]
+                    boxes, _, _, scores, _, labels, *_ = self.model(**inputs, input_texts=prompts)
+                    for box, score, label in zip(boxes[0].tolist(), scores[0].tolist(), labels[0].tolist(), strict=True):
+                        if score >= threshold:
+                            detections.append({'bbox_xyxy': box, 'score': score, 'class_id': start + label})
             results.append(detections)
         return results
