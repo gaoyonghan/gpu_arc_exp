@@ -5,6 +5,10 @@ from src.config import load_json
 
 
 LINEAGES = {
+    "query_box_detection": (
+        "src.lineages.detection.query_box_detection.pipeline",
+        "QueryBoxDetectionLineage",
+    ),
     "shared_encoder_multi_head": (
         "src.lineages.classification.shared_encoder_multi_head.pipeline",
         "SharedEncoderMultiHeadLineage",

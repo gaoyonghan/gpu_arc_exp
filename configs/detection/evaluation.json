@@ -1,0 +1,11 @@
+{
+  "task": "detection",
+  "benchmark": "coco2017_val",
+  "predictions": "outputs/detr_predictions.jsonl",
+  "ground_truth": "/datasets/coco/annotations/instances_val2017.json",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/detr_metrics.json"
+}

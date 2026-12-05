@@ -1,0 +1,17 @@
+{
+  "model_id": "facebook/detr-resnet-50",
+  "model_path": "/models/detr-resnet-50",
+  "input": {
+    "image_dir": "/datasets/coco/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "cuda:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/detr_predictions.jsonl"
+  }
+}
