@@ -150,34 +150,24 @@
   },
   "Bombek1/ai-image-detector-siglip-dinov2": {
     "task": "classification",
-    "lineage": "dual_branch_feature_fusion",
-    "checkpoint": "pytorch_model.pt",
-    "checkpoint_reader": "prefixed_model_state_dict",
-    "autocast_dtype": "bfloat16",
+    "lineage": "direct_score_classification",
+    "options": {
+      "model_source_sha256": "0cba4289f750608eb50c42944c7eb4cdbe96cc340f92a6acd059345776d79f70"
+    },
     "components": {
-      "left": {
-        "encoder": "siglip_lora_pooled",
-        "preprocessor": "siglip_pixels",
-        "weights_prefix": "siglip"
-      },
-      "right": {
-        "encoder": "timm_qkv_lora",
-        "preprocessor": "imagenet_square",
-        "weights_prefix": "dinov2"
-      },
-      "fusion": "concatenate",
-      "head": "binary_mlp",
-      "head_weights_prefix": "classifier",
+      "loader": "bombek_loader",
+      "preprocessor": "ensemble_pixels",
+      "predictor": "ensemble_logits",
       "postprocessor": "binary_probability"
     }
   },
   "syntheticbot/clip-face-attribute-classifier": {
     "task": "classification",
-    "lineage": "shared_encoder_multi_head",
+    "lineage": "direct_score_classification",
     "components": {
-      "loader": "clip_linear_heads",
-      "preprocessor": "clip_pixels",
-      "predictor": "pooled_feature_heads",
+      "loader": "clip_attribute_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "attribute_scores",
       "postprocessor": "per_head_topk"
     }
   },

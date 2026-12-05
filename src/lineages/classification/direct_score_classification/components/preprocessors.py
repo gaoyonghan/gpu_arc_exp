@@ -86,3 +86,11 @@ class BicubicImageNetCrop(Preprocessor):
         transform = ResNet50_Weights.IMAGENET1K_V1.transforms(interpolation=InterpolationMode.BICUBIC)
         pixels = torch.stack([transform(image) for image in images])
         return BatchFeature({"pixel_values": pixels})
+
+
+class EnsemblePixels(Preprocessor):
+    def preprocess(self, images, model_bundle):
+        return BatchFeature({
+            'siglip_pixels': model_bundle.processor(images=images, return_tensors='pt').pixel_values,
+            'dinov2_pixels': torch.stack([model_bundle.transform(image) for image in images]),
+        })

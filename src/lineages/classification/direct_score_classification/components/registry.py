@@ -2,6 +2,34 @@ from importlib import import_module
 
 
 COMPONENTS = {
+    "bombek_loader": (
+        "src.lineages.classification.direct_score_classification.components.bombek",
+        "BombekLoader",
+    ),
+    "clip_attribute_loader": (
+        "src.lineages.classification.direct_score_classification.components.clip_attributes",
+        "ClipAttributeLoader",
+    ),
+    "ensemble_pixels": (
+        "src.lineages.classification.direct_score_classification.components.preprocessors",
+        "EnsemblePixels",
+    ),
+    "ensemble_logits": (
+        "src.lineages.classification.direct_score_classification.components.predictors",
+        "EnsembleLogitsPredictor",
+    ),
+    "attribute_scores": (
+        "src.lineages.classification.direct_score_classification.components.predictors",
+        "AttributeScoresPredictor",
+    ),
+    "binary_probability": (
+        "src.lineages.classification.direct_score_classification.components.postprocessors",
+        "BinaryProbabilityPostprocessor",
+    ),
+    "per_head_topk": (
+        "src.lineages.classification.direct_score_classification.components.postprocessors",
+        "PerHeadTopKPostprocessor",
+    ),
     "bicubic_imagenet_crop": (
         "src.lineages.classification.direct_score_classification.components.preprocessors",
         "BicubicImageNetCrop",
