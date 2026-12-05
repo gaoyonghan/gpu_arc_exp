@@ -2,8 +2,11 @@ import hashlib
 import json
 from collections import OrderedDict
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 
+import numpy as np
 import timm
 import torch
 import transformers
@@ -219,3 +222,87 @@ class VitHybridLoader(ModelLoader):
         processor = transformers.ViTHybridImageProcessor.from_pretrained(model_path, local_files_only=True)
         model = transformers.ViTHybridForImageClassification.from_pretrained(model_path, local_files_only=True)
         return HuggingFaceModelBundle(processor, runtime.prepare_model(model.eval()))
+
+
+class MultiTaskClipVisionModel(torch.nn.Module):
+    """Vision classifier defined in the syntheticbot model card."""
+
+    def __init__(self, config, num_labels):
+        super().__init__()
+        self.vision_model = transformers.CLIPVisionModel(config)
+        self.age_head = torch.nn.Linear(config.hidden_size, num_labels['age'])
+        self.gender_head = torch.nn.Linear(config.hidden_size, num_labels['gender'])
+        self.race_head = torch.nn.Linear(config.hidden_size, num_labels['race'])
+
+    def forward(self, pixel_values):
+        pooled = self.vision_model(pixel_values=pixel_values).pooler_output
+        return {'age': self.age_head(pooled), 'gender': self.gender_head(pooled), 'race': self.race_head(pooled)}
+
+
+class ClipAttributeLoader(ModelLoader):
+    def load(self, model_path, options, runtime):
+        root = Path(model_path)
+        state = load_file(str(root / 'model.safetensors'))
+        sizes = {name: state[f'{name}_head.weight'].shape[0] for name in ('age', 'gender', 'race')}
+        model = MultiTaskClipVisionModel(transformers.CLIPVisionConfig.from_pretrained(root, local_files_only=True), sizes)
+        model.load_state_dict(state)
+        processor = transformers.CLIPImageProcessor.from_pretrained(root, local_files_only=True)
+        return HuggingFaceModelBundle(processor, runtime.prepare_model(model.eval()))
+
+
+@dataclass
+class EnsembleBundle:
+    model: torch.nn.Module
+    processor: object
+    transform: object
+
+
+def snapshot_model(path, expected_hash):
+    source = path.read_bytes()
+    if hashlib.sha256(source).hexdigest() != expected_hash:
+        raise ValueError(f"Unrecognized Bombek model implementation: {path}")
+    native = ModuleType('bombek_snapshot')
+    exec(compile(source, str(path), 'exec'), native.__dict__)
+    return native
+
+
+class BombekLoader(ModelLoader):
+    def load(self, model_path, options, runtime):
+        root = Path(model_path)
+        peft = import_module('peft')
+        native = snapshot_model(root / 'model.py', options['model_source_sha256'])
+        config = json.loads((root / 'config.json').read_text())
+        vision = json.loads((root / 'siglip_config.json').read_text())['vision_config']
+        lora = config['lora']
+
+        class OfflineEnsemble(native.EnsembleAIDetector):
+            # Keep the author's forward; the checkpoint already contains both backbones.
+            def __init__(self):
+                torch.nn.Module.__init__(self)
+                siglip = transformers.SiglipVisionModel(transformers.SiglipVisionConfig.from_dict(vision)).to(torch.bfloat16)
+                self.siglip = peft.get_peft_model(siglip, peft.LoraConfig(
+                    r=lora['rank'], lora_alpha=lora['alpha'], lora_dropout=lora['dropout'],
+                    target_modules=lora['siglip_target_modules']))
+                self.dinov2 = timm.create_model(config['backbone_dinov2'], pretrained=False,
+                                                num_classes=0, img_size=config['image_size'])
+                for block in self.dinov2.blocks:
+                    block.attn.qkv = native.LoRALinear(block.attn.qkv, lora['rank'], lora['alpha'], lora['dropout'])
+                self.classifier = native.ClassificationHead(config['combined_dim'], config['classifier_hidden_dim'],
+                                                            config['classifier_dropout'])
+
+        model = OfflineEnsemble()
+        scalar_types = [(np.core.multiarray.scalar, 'numpy._core.multiarray.scalar'), np.dtype, type(np.dtype('float64'))]
+        with torch.serialization.safe_globals(scalar_types):
+            state = torch.load(root / 'pytorch_model.pt', map_location='cpu', weights_only=True)['model_state_dict']
+        # Older Transformers checkpoints include an extra vision_model prefix.
+        expected = set(model.state_dict())
+        prefix = 'siglip.base_model.model.vision_model.'
+        for key in list(state):
+            if key not in expected and key.startswith(prefix):
+                target = 'siglip.base_model.model.' + key[len(prefix):]
+                if target in expected and target not in state:
+                    state[target] = state.pop(key)
+        model.load_state_dict(state)
+        settings = json.loads((root / 'siglip_preprocessor_config.json').read_text())
+        return EnsembleBundle(runtime.prepare_model(model.eval()), transformers.SiglipImageProcessor.from_dict(settings),
+                              native.create_transforms(config['image_size']))
