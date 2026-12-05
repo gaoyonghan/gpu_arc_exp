@@ -2207,7 +2207,8 @@
       "imgsz": 640,
       "iou": 0.6,
       "max_det": 300,
-      "half": true
+      "half": true,
+      "rectangular_validation": true
     }
   },
   "keremberke/yolov8m-protective-equipment-detection": {

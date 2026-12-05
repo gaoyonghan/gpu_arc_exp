@@ -25,6 +25,8 @@ def run(config, model_record, output_path, max_images=None):
         selected = inputs.records[:max_images]
         if not selected:
             raise ValueError('No images in input')
+        if hasattr(lineage, 'order_inputs'):
+            selected = lineage.order_inputs(selected, inputs)
         resources.enter_context(backend.inference_context())
         output = resources.enter_context(output_path.open('w', encoding='utf-8'))
         for start in range(0, len(selected), batch_size):

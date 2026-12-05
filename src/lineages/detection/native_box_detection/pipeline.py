@@ -40,6 +40,9 @@ class NativeBoxDetectionLineage:
                     for name in ('attempt_download_from_hub', 'attempt_donwload_from_hub'):
                         if hasattr(module, name):
                             stack.enter_context(patch.object(module, name, return_value=None))
+                if options.get("rectangular_validation"):
+                    from .yolov5_rect import YoloV5RectBoxes
+                    return YoloV5RectBoxes(weights, backend.device, options)
                 model = load(str(weights), device=device)
             model.iou = options['iou']
             model.max_det = options['max_det']
