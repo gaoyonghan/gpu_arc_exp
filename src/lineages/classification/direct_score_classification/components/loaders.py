@@ -18,7 +18,6 @@ from torchvision.models import ResNet50_Weights, resnet18
 from transformers import AutoConfig, AutoImageProcessor, AutoModelForImageClassification, ViTImageProcessor
 
 from ..contracts import ModelLoader
-from .clip_attributes import MultiTaskClipVisionModel
 
 try:
     import h5py
@@ -223,6 +222,21 @@ class VitHybridLoader(ModelLoader):
         processor = transformers.ViTHybridImageProcessor.from_pretrained(model_path, local_files_only=True)
         model = transformers.ViTHybridForImageClassification.from_pretrained(model_path, local_files_only=True)
         return HuggingFaceModelBundle(processor, runtime.prepare_model(model.eval()))
+
+
+class MultiTaskClipVisionModel(torch.nn.Module):
+    """Vision classifier defined in the syntheticbot model card."""
+
+    def __init__(self, config, num_labels):
+        super().__init__()
+        self.vision_model = transformers.CLIPVisionModel(config)
+        self.age_head = torch.nn.Linear(config.hidden_size, num_labels['age'])
+        self.gender_head = torch.nn.Linear(config.hidden_size, num_labels['gender'])
+        self.race_head = torch.nn.Linear(config.hidden_size, num_labels['race'])
+
+    def forward(self, pixel_values):
+        pooled = self.vision_model(pixel_values=pixel_values).pooler_output
+        return {'age': self.age_head(pooled), 'gender': self.gender_head(pooled), 'race': self.race_head(pooled)}
 
 
 class ClipAttributeLoader(ModelLoader):
