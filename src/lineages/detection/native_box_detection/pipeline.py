@@ -57,6 +57,9 @@ class NativeBoxDetectionLineage:
         else:
             from ultralytics import YOLO
             model = YOLO(str(model_path))
+        if options.get('rectangular_validation'):
+            from .ultra_rect import UltraRectBoxes
+            return UltraRectBoxes(model.model, backend.device, options, loader)
         return cls(model.predict, options, device)
 
     def predict_batch(self, images, threshold):

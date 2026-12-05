@@ -1661,6 +1661,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1673,6 +1674,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1732,6 +1734,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1790,6 +1793,8 @@
       "loader": "yolov5"
     },
     "options": {
+      "rectangular_validation": true,
+      "resize_rounding": "ceil",
       "imgsz": 640,
       "iou": 0.6,
       "max_det": 300
@@ -1817,6 +1822,7 @@
       "loader": "yolov10"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1829,6 +1835,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1894,6 +1901,7 @@
       "loader": "yolov10"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1917,6 +1925,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -1929,6 +1938,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -2052,6 +2062,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
@@ -2064,6 +2075,7 @@
       "loader": "ultralytics"
     },
     "options": {
+      "rectangular_validation": true,
       "imgsz": 640,
       "iou": 0.7,
       "max_det": 300
