@@ -1916,7 +1916,11 @@
       "predictor": "hf_queries",
       "postprocessor": "hf_query_boxes"
     },
-    "options": {}
+    "options": {
+      "prepare": {
+        "remove_pixel_mask": true
+      }
+    }
   },
   "morsetechlab/yolov11-license-plate-detection": {
     "task": "detection",

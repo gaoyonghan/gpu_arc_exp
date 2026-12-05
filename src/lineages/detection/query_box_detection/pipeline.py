@@ -61,8 +61,10 @@ class HuggingFaceBoxes:
     def from_record(cls, record, model_path, backend):
         parts = record["components"]
         processor, model = LOADERS[parts["loader"]](model_path, record.get("options", {}), backend)
-        return cls(processor, model, backend, PREPROCESSORS[parts["preprocessor"]],
-                   PREDICTORS[parts["predictor"]], partial(POSTPROCESSORS[parts["postprocessor"]], **record.get("options", {}).get("decode", {})))
+        options = record.get("options", {})
+        preprocess = partial(PREPROCESSORS[parts["preprocessor"]], **options.get("prepare", {}))
+        return cls(processor, model, backend, preprocess, PREDICTORS[parts["predictor"]],
+                   partial(POSTPROCESSORS[parts["postprocessor"]], **options.get("decode", {})))
 
     def prepare(self, images):
         original_sizes = [(image.height, image.width) for image in images]
