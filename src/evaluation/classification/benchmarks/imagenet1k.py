@@ -1,7 +1,8 @@
 import argparse
 import csv
-import json
 from pathlib import Path
+
+from ..ground_truth import synset_targets, write_gt
 
 
 class ImageNet1KAdapter:
@@ -29,17 +30,20 @@ class ImageNet1KAdapter:
 
 def main():
     parser = argparse.ArgumentParser(description="Convert ImageNet-1K validation labels to classification GT JSONL.")
-    parser.add_argument("--labels-csv", required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--labels-csv", type=Path)
+    source.add_argument("--image-dir", type=Path, help="Image tree organised by WNID")
     parser.add_argument("--synset-mapping", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
-    adapter = ImageNet1KAdapter({"labels_csv": args.labels_csv, "synset_mapping": args.synset_mapping})
-    targets = adapter.load_targets()
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", encoding="utf-8") as output:
-        for sample_id, target in targets.items():
-            output.write(json.dumps({"sample_id": sample_id, "target": target}) + "\n")
+    if args.image_dir:
+        rows = synset_targets(args.image_dir, args.synset_mapping)
+    else:
+        adapter = ImageNet1KAdapter({"labels_csv": args.labels_csv, "synset_mapping": args.synset_mapping})
+        rows = adapter.load_targets().items()
+    write_gt(rows, args.output)
+
 
 
 if __name__ == "__main__":
