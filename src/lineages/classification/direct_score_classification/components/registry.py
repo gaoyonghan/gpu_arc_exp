@@ -83,6 +83,10 @@ COMPONENTS = {
         "src.lineages.classification.direct_score_classification.components.predictors",
         "TensorPredictor",
     ),
+    "spider_loader": (
+        "src.lineages.classification.direct_score_classification.components.loaders",
+        "SpiderLoader",
+    ),
     "huggingface_loader": (
         "src.lineages.classification.direct_score_classification.components.loaders",
         "HuggingFaceLoader",

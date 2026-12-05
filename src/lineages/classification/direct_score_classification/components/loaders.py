@@ -7,6 +7,7 @@ from pathlib import Path
 import timm
 import torch
 import transformers
+from safetensors.torch import load_file
 from timm.data import create_transform, resolve_data_config
 from timm.data.constants import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
 from torchvision import transforms
@@ -43,6 +44,17 @@ class HuggingFaceLoader(ModelLoader):
         model = runtime.prepare_model(model)
         model.eval()
         return HuggingFaceModelBundle(processor=processor, model=model)
+
+
+class SpiderLoader(ModelLoader):
+    """Load the checkpoint into the SPIDER architecture defined in the local snapshot."""
+
+    def load(self, model_path, options, runtime):
+        processor = AutoImageProcessor.from_pretrained(model_path, local_files_only=True)
+        config = AutoConfig.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+        model = transformers.AutoModel.from_config(config, trust_remote_code=True)
+        model.load_state_dict(load_file(str(Path(model_path) / "model.safetensors")), strict=True)
+        return HuggingFaceModelBundle(processor=processor, model=runtime.prepare_model(model.eval()))
 
 
 class UltralyticsLoader(ModelLoader):

@@ -1592,5 +1592,17 @@
       "predictor": "huggingface_predictor",
       "postprocessor": "topk_postprocessor"
     }
+  },
+  "histai/SPIDER-colorectal-model": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "options": {},
+    "components": {
+      "loader": "spider_loader",
+      "preprocessor": "huggingface_preprocessor",
+      "predictor": "huggingface_predictor",
+      "postprocessor": "topk_postprocessor"
+    },
+    "model_card": "https://huggingface.co/histai/SPIDER-colorectal-model"
   }
 }
