@@ -29,6 +29,7 @@ def main():
     if args.model_id:
         config["model_id"] = args.model_id
     if args.image_dir:
+        config["input"].pop("image_manifest", None)
         config["input"]["image_dir"] = str(args.image_dir)
     if args.recursive:
         config["input"]["recursive"] = True
