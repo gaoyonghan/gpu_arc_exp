@@ -13,6 +13,10 @@ def evaluate(config):
     if "yoloe_source_dir" in config:
         from .yoloe_categories import category_mapping
         mapping = category_mapping(config["yoloe_source_dir"])
+        if 'mapping_output' in config:
+            saved = Path(config['mapping_output'])
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            saved.write_text(json.dumps(mapping, sort_keys=True), encoding='utf-8')
     if mapping is not None:
         mapping = {int(label): int(category) for label, category in mapping.items()}
         if not set(mapping.values()) <= set(gt.cats):
