@@ -16,7 +16,7 @@ class ModelRegistryTests(unittest.TestCase):
                     {
                         "Ahmed9275/Vit-Cifar100": {
                             "task": "classification",
-                            "lineage": "single_image_classifier",
+                            "lineage": "direct_score_classification",
                             "components": {
                                 "loader": "huggingface_loader",
                                 "preprocessor": "huggingface_preprocessor",
@@ -26,7 +26,7 @@ class ModelRegistryTests(unittest.TestCase):
                         },
                         "Anzhc/Race-Classification-FairFace-YOLOv8": {
                             "task": "classification",
-                            "lineage": "single_image_classifier",
+                            "lineage": "direct_score_classification",
                             "components": {
                                 "loader": "ultralytics_loader",
                                 "preprocessor": "identity_preprocessor",
@@ -42,8 +42,8 @@ class ModelRegistryTests(unittest.TestCase):
             ahmed = load_model_record("Ahmed9275/Vit-Cifar100", project)
             anzhc = load_model_record("Anzhc/Race-Classification-FairFace-YOLOv8", project)
 
-            self.assertEqual(ahmed["lineage"], "single_image_classifier")
-            self.assertEqual(anzhc["lineage"], "single_image_classifier")
+            self.assertEqual(ahmed["lineage"], "direct_score_classification")
+            self.assertEqual(anzhc["lineage"], "direct_score_classification")
             self.assertNotEqual(
                 ahmed["components"]["loader"], anzhc["components"]["loader"]
             )

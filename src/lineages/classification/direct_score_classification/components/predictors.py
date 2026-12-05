@@ -16,6 +16,11 @@ class UltralyticsPredictor(Predictor):
         )
 
 
-class TimmPredictor(Predictor):
+class TensorPredictor(Predictor):
     def predict(self, model_bundle, inputs, runtime):
         return model_bundle.model(inputs)
+
+
+class MappingLogitsPredictor(Predictor):
+    def predict(self, model_bundle, inputs, runtime):
+        return model_bundle.model(inputs)["logits"]

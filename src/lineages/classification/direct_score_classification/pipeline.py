@@ -1,9 +1,7 @@
-from src.lineages.classification.single_image_classifier.components.registry import build_components
+from .components.registry import build_components
 
 
-class SingleImageClassifierLineage:
-    """Fixed single-image classification flow assembled from registered components."""
-
+class DirectScoreClassificationLineage:
     def __init__(self, model_bundle, components, runtime):
         self.model_bundle = model_bundle
         self.preprocessor = components["preprocessor"]

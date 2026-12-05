@@ -35,3 +35,10 @@ class UltralyticsProbsTopKPostprocessor(Postprocessor):
                 ]
             )
         return predictions
+
+
+class ReversedBinaryTopK(TopKPostprocessor):
+    """The author's class 0 is score column 1, and class 1 is column 0."""
+
+    def postprocess(self, class_scores, top_k):
+        return super().postprocess(class_scores.flip(-1), top_k)

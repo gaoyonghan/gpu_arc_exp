@@ -5,9 +5,17 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "single_image_classifier": (
-        "src.lineages.classification.single_image_classifier.pipeline",
-        "SingleImageClassifierLineage",
+    "shared_encoder_multi_head": (
+        "src.lineages.classification.shared_encoder_multi_head.pipeline",
+        "SharedEncoderMultiHeadLineage",
+    ),
+    "dual_branch_feature_fusion": (
+        "src.lineages.classification.dual_branch_feature_fusion.pipeline",
+        "DualBranchFeatureFusionLineage",
+    ),
+    "direct_score_classification": (
+        "src.lineages.classification.direct_score_classification.pipeline",
+        "DirectScoreClassificationLineage",
     ),
 }
 

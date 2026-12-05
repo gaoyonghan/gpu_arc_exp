@@ -1,6 +1,6 @@
 import unittest
 
-from src.lineages.classification.single_image_classifier.pipeline import SingleImageClassifierLineage
+from src.lineages.classification.direct_score_classification.pipeline import DirectScoreClassificationLineage
 
 
 class RecordingLoader:
@@ -43,11 +43,11 @@ class RecordingPostprocessor:
         return [{"count": model_output["count"], "top_k": top_k}]
 
 
-class SingleImageLineageTests(unittest.TestCase):
+class DirectScoreLineageTests(unittest.TestCase):
     def test_postprocessor_preserves_raw_scores_and_class_order(self):
         import torch
 
-        from src.lineages.classification.single_image_classifier.components.postprocessors import TopKPostprocessor
+        from src.lineages.classification.direct_score_classification.components.postprocessors import TopKPostprocessor
 
         ranked = TopKPostprocessor().postprocess(torch.tensor([[-3.0, 4.0, 2.0]]), 2)
         self.assertEqual(ranked, [[{"class_id": 1, "score": 4.0}, {"class_id": 2, "score": 2.0}]])
@@ -61,7 +61,7 @@ class SingleImageLineageTests(unittest.TestCase):
             "postprocessor": RecordingPostprocessor(calls),
         }
         model_bundle = components["loader"].load("/models/demo", {}, object())
-        lineage = SingleImageClassifierLineage(model_bundle, components, object())
+        lineage = DirectScoreClassificationLineage(model_bundle, components, object())
 
         result = lineage.predict_batch(["a", "b"], top_k=3)
 
