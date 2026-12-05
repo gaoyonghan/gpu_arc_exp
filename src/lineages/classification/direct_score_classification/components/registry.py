@@ -3,11 +3,11 @@ from importlib import import_module
 
 COMPONENTS = {
     "bombek_loader": (
-        "src.lineages.classification.direct_score_classification.components.bombek",
+        "src.lineages.classification.direct_score_classification.components.loaders",
         "BombekLoader",
     ),
     "clip_attribute_loader": (
-        "src.lineages.classification.direct_score_classification.components.clip_attributes",
+        "src.lineages.classification.direct_score_classification.components.loaders",
         "ClipAttributeLoader",
     ),
     "ensemble_pixels": (
