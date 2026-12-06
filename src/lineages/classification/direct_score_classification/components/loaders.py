@@ -3,7 +3,7 @@ import json
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
-
+import h5py
 import timm
 import torch
 import transformers
@@ -17,7 +17,6 @@ from transformers import AutoConfig, AutoImageProcessor, AutoModelForImageClassi
 from ..contracts import ModelLoader
 
 try:
-    import h5py
 except ModuleNotFoundError as error:
     if error.name != "h5py":
         raise
