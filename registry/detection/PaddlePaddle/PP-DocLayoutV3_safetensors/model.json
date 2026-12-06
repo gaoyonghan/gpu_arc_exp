@@ -1,0 +1,40 @@
+{
+  "components": {
+    "loader": "configured_hf_queries",
+    "predictor": "forward"
+  },
+  "preprocess": [
+    {
+      "type": "chw_uint8"
+    },
+    {
+      "type": "resize_tensor",
+      "size": [
+        800,
+        800
+      ],
+      "antialias": false,
+      "interpolation": "bicubic"
+    },
+    {
+      "type": "rescale",
+      "factor": 0.00392156862745098,
+      "divisor": 255
+    }
+  ],
+  "pixel_mask": false,
+  "postprocess": {
+    "scores_field": "logits",
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "sigmoid"
+      }
+    ],
+    "boxes_field": "pred_boxes",
+    "box_format": "cxcywh",
+    "select": "topk_pairs",
+    "reading_order_field": "order_logits",
+    "inclusive_threshold": true
+  }
+}

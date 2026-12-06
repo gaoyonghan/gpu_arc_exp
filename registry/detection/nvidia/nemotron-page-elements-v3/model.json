@@ -1,0 +1,12 @@
+{
+  "options": {
+    "package": "nemotron_page_elements_v3",
+    "config": "page_element_v3"
+  },
+  "components": {
+    "loader": "nemotron"
+  },
+  "postprocess": {
+    "score_threshold": "thresholds_per_class"
+  }
+}

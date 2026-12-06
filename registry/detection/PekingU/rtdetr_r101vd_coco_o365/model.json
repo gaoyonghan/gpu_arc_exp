@@ -1,0 +1,39 @@
+{
+  "components": {
+    "loader": "configured_hf_queries",
+    "predictor": "forward"
+  },
+  "options": {},
+  "preprocess": [
+    {
+      "type": "resize_image",
+      "interpolation": "bilinear",
+      "size": [
+        640,
+        640
+      ]
+    },
+    {
+      "type": "rescale",
+      "factor": 0.00392156862745098
+    },
+    {
+      "type": "layout",
+      "source": "HWC",
+      "target": "CHW"
+    }
+  ],
+  "postprocess": {
+    "scores_field": "logits",
+    "boxes_field": "pred_boxes",
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "sigmoid"
+      }
+    ],
+    "select": "topk_pairs",
+    "box_format": "cxcywh"
+  },
+  "pixel_mask": false
+}

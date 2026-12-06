@@ -1,0 +1,49 @@
+{
+  "components": {
+    "loader": "text_detector",
+    "predictor": "forward"
+  },
+  "preprocess": [
+    {
+      "type": "resize_image",
+      "size": [
+        640,
+        640
+      ],
+      "interpolation": "bilinear"
+    },
+    {
+      "type": "normalize",
+      "mean": [
+        123.675,
+        116.28,
+        103.53
+      ],
+      "std": [
+        58.395,
+        57.12,
+        57.375
+      ]
+    },
+    {
+      "type": "layout"
+    }
+  ],
+  "pixel_mask": false,
+  "text": {
+    "type": "task_and_classes",
+    "tokenizer": {
+      "return_token_type_ids": false,
+      "max_length": 77,
+      "padding": "max_length",
+      "truncation": true
+    }
+  },
+  "postprocess": {
+    "scores_field": "decoder_class_logits",
+    "boxes_field": "decoder_coord_logits",
+    "top_k": 300,
+    "sorted": false,
+    "nms_iou": 0.5
+  }
+}

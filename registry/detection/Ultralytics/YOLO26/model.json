@@ -1,0 +1,25 @@
+{
+  "components": {
+    "loader": "ultralytics"
+  },
+  "options": {
+    "imgsz": 640,
+    "iou": 0.7,
+    "max_det": 300
+  },
+  "box_recipe": {
+    "preprocess": {
+      "size": 640,
+      "geometry": "letterbox",
+      "auto_stride": true,
+      "round_inverse_pad": true
+    },
+    "postprocess": {
+      "head": "end_to_end",
+      "multi_label": false,
+      "iou": 0.7,
+      "max_det": 300,
+      "round_export": false
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "options": {
+    "weight": "onnx/model.onnx"
+  },
+  "components": {
+    "loader": "onnx_detr",
+    "predictor": "run_graph"
+  },
+  "preprocess": [
+    {
+      "type": "resize_image",
+      "shortest_edge": 800,
+      "longest_edge": 1333,
+      "interpolation": "bilinear"
+    },
+    {
+      "type": "rescale",
+      "factor": 0.00392156862745098
+    },
+    {
+      "type": "normalize",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    {
+      "type": "layout",
+      "source": "HWC",
+      "target": "CHW"
+    }
+  ],
+  "fixed_inputs": {
+    "pixel_mask": {
+      "shape": [
+        1,
+        64,
+        64
+      ],
+      "dtype": "int64"
+    }
+  },
+  "postprocess": {
+    "scores_output": {
+      "rank": 3,
+      "last_dim": 4,
+      "equal": false
+    },
+    "boxes_output": {
+      "rank": 3,
+      "last_dim": 4
+    },
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "softmax"
+      },
+      {
+        "type": "drop_background",
+        "index": -1
+      }
+    ],
+    "select": "best_per_query",
+    "box_format": "cxcywh",
+    "inclusive_threshold": true
+  }
+}

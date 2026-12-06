@@ -1,0 +1,24 @@
+{
+  "options": {
+    "package": "nemotron_table_structure_v1",
+    "config": "table_structure_v1"
+  },
+  "components": {
+    "loader": "nemotron"
+  },
+  "postprocess": {
+    "score_threshold": "threshold",
+    "reading_order": {
+      "column": [
+        [
+          0,
+          true
+        ],
+        [
+          1,
+          true
+        ]
+      ]
+    }
+  }
+}

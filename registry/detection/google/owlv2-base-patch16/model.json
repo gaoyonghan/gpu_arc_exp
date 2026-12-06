@@ -1,0 +1,58 @@
+{
+  "options": {
+    "family": "owl",
+    "max_detections": 300
+  },
+  "preprocess": [
+    {
+      "type": "chw_float"
+    },
+    {
+      "type": "rescale",
+      "factor": 1,
+      "divisor": 255
+    },
+    {
+      "type": "resize_to_canvas",
+      "canvas": [
+        960,
+        960
+      ],
+      "interpolation": "bilinear"
+    },
+    {
+      "type": "pad_to_canvas",
+      "canvas": [
+        960,
+        960
+      ]
+    },
+    {
+      "type": "normalize",
+      "axis": 0,
+      "mean": [
+        0.48145466,
+        0.4578275,
+        0.40821073
+      ],
+      "std": [
+        0.26862954,
+        0.26130258,
+        0.27577711
+      ]
+    }
+  ],
+  "postprocess": {
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "sigmoid"
+      }
+    ],
+    "select": "topk_pairs",
+    "unpad": {
+      "epsilon": 1e-06
+    },
+    "inclusive_threshold": true
+  }
+}

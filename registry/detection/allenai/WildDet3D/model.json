@@ -1,0 +1,42 @@
+{
+  "weights": {
+    "key": "state_dict",
+    "prefix": "model.",
+    "mmap": true
+  },
+  "preprocess": {
+    "canvas": [
+      1008,
+      1008
+    ],
+    "rounding": "half_down",
+    "resize": {
+      "backend": "torch",
+      "interpolation": "bilinear",
+      "antialias": false
+    },
+    "normalize": {
+      "axis": 0,
+      "mean": [
+        123.675,
+        116.28,
+        103.53
+      ],
+      "std": [
+        58.395,
+        57.12,
+        57.375
+      ]
+    },
+    "padding": {
+      "center": true,
+      "value": 0
+    }
+  },
+  "components": {
+    "predictor": "forward"
+  },
+  "postprocess": {
+    "inclusive_threshold": true
+  }
+}

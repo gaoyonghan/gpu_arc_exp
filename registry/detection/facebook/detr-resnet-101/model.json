@@ -1,0 +1,54 @@
+{
+  "components": {
+    "loader": "configured_hf_queries",
+    "predictor": "forward"
+  },
+  "options": {},
+  "preprocess": [
+    {
+      "type": "resize_image",
+      "interpolation": "bilinear",
+      "longest_edge": 1333,
+      "shortest_edge": 800
+    },
+    {
+      "type": "rescale",
+      "factor": 0.00392156862745098
+    },
+    {
+      "type": "normalize",
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    {
+      "type": "layout",
+      "source": "HWC",
+      "target": "CHW"
+    }
+  ],
+  "postprocess": {
+    "scores_field": "logits",
+    "boxes_field": "pred_boxes",
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "softmax"
+      },
+      {
+        "type": "drop_background",
+        "index": -1
+      }
+    ],
+    "select": "best_per_query",
+    "box_format": "cxcywh"
+  },
+  "pixel_mask": true
+}

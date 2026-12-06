@@ -1,0 +1,14 @@
+{
+  "components": {
+    "loader": "onnx_yolo"
+  },
+  "box_recipe": {
+    "postprocess": {
+      "head": "class_scores",
+      "multi_label": false,
+      "iou": 0.7,
+      "max_det": 300,
+      "round_export": false
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "pubtables_detection",
+  "ground_truth": "/data/pubtables/annotations.json",
+  "predictions": "outputs/predictions.jsonl",
+  "category_mapping": {
+    "0": 1,
+    "1": 2
+  },
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/metrics.json"
+}

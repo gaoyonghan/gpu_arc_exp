@@ -1,0 +1,25 @@
+{
+  "components": {
+    "loader": "ultralytics"
+  },
+  "options": {
+    "rectangular_validation": true,
+    "imgsz": 640,
+    "iou": 0.7,
+    "max_det": 300
+  },
+  "box_recipe": {
+    "preprocess": {
+      "size": 640,
+      "geometry": "validation_rect",
+      "downsample": "bilinear"
+    },
+    "postprocess": {
+      "head": "end_to_end",
+      "multi_label": true,
+      "iou": 0.7,
+      "max_det": 300,
+      "round_export": true
+    }
+  }
+}

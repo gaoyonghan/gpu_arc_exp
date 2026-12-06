@@ -1,0 +1,34 @@
+{
+  "options": {
+    "package": "nemotron_graphic_elements_v1",
+    "config": "graphic_element_v1"
+  },
+  "components": {
+    "loader": "nemotron"
+  },
+  "postprocess": {
+    "score_threshold": "threshold",
+    "reading_order": {
+      "ylabel": [
+        [
+          1,
+          false
+        ],
+        [
+          0,
+          true
+        ]
+      ],
+      "y_title": [
+        [
+          0,
+          true
+        ],
+        [
+          1,
+          false
+        ]
+      ]
+    }
+  }
+}

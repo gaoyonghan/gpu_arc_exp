@@ -1,0 +1,26 @@
+{
+  "components": {
+    "loader": "yoloe"
+  },
+  "options": {
+    "imgsz": 640,
+    "iou": 0.7,
+    "max_det": 1000
+  },
+  "box_recipe": {
+    "preprocess": {
+      "size": 640,
+      "geometry": "validation_square",
+      "auto_stride": false,
+      "round_inverse_pad": false,
+      "downsample": "bilinear"
+    },
+    "postprocess": {
+      "head": "class_scores",
+      "multi_label": true,
+      "iou": 0.7,
+      "max_det": 1000,
+      "round_export": true
+    }
+  }
+}
