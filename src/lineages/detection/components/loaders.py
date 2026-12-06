@@ -1,6 +1,9 @@
 """Local loading primitives. Factories are callables supplied by the owning lineage."""
 from hashlib import sha256
 from pathlib import Path
+import torch
+import onnxruntime as ort
+
 
 
 def build_model(factory, *args, **kwargs):
@@ -20,7 +23,6 @@ def read_checkpoint(path, *, mmap=False):
     if path.suffix == '.safetensors':
         from safetensors.torch import load_file
         return load_file(str(path), device='cpu')
-    import torch
     return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
 
 
@@ -68,7 +70,6 @@ def prepare_module(model, runtime, *, dtype=None):
 
 def open_onnx_session(path, providers, *, required_provider=None):
     """Use caller-ordered ORT providers and options (including device_id)."""
-    import onnxruntime as ort
     if not providers:
         raise ValueError('Specify at least one execution provider')
     session = ort.InferenceSession(str(Path(path).resolve(strict=True)), providers=providers)
