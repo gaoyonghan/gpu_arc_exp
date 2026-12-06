@@ -1,12 +1,13 @@
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from unittest.mock import patch
+from yolov5.models import common
+from yolov5.utils import downloads
+from yolov5 import load
 
 
 @contextmanager
 def local_yolov5_weights(model_path):
-    from yolov5.models import common
-    from yolov5.utils import downloads
 
     weights = Path(model_path).resolve(strict=True)
     # Some yolov5-pip versions contact the Hub even for existing local weights.
@@ -25,7 +26,6 @@ class YoloV5Boxes:
 
     @classmethod
     def from_weights(cls, weights, device, options):
-        from yolov5 import load
 
         model = load(str(weights), device=str(device))
         model.iou = options["iou"]
