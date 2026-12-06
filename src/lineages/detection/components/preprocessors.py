@@ -6,7 +6,7 @@ backend and order; it may keep using a native processor for the same steps.
 
 from dataclasses import dataclass
 import math
-
+import torch
 import numpy as np
 from PIL import Image, ImageOps
 
@@ -16,6 +16,15 @@ from ..query_box_detection.components.text_operations import (
     dino_label,
 )
 from ..shared_image_template_boxes.operations import batches, canonicalize_label
+import cv2
+
+from torchvision.transforms.functional import (
+            resize as tv_resize,
+            InterpolationMode,
+        )
+import torch.nn.functional as F
+from .registry import apply_steps
+
 
 
 @dataclass(frozen=True)
@@ -83,7 +92,6 @@ def resize(image, hw, *, backend="pil", interpolation="bilinear", antialias=Fals
     if backend == "pil":
         return image.resize((w, h), Image.Resampling[interpolation.upper()])
     if backend == "cv2":
-        import cv2
 
         mode = {
             "bilinear": cv2.INTER_LINEAR,
@@ -92,10 +100,6 @@ def resize(image, hw, *, backend="pil", interpolation="bilinear", antialias=Fals
         }[interpolation]
         return cv2.resize(image, (w, h), interpolation=mode)
     if backend == "torchvision":
-        from torchvision.transforms.functional import (
-            resize as tv_resize,
-            InterpolationMode,
-        )
 
         return tv_resize(
             image,
@@ -104,7 +108,6 @@ def resize(image, hw, *, backend="pil", interpolation="bilinear", antialias=Fals
             antialias=antialias,
         )
     if backend == "torch":
-        import torch.nn.functional as F
 
         return F.interpolate(
             image[None],
@@ -191,7 +194,6 @@ def stack(images, *, backend="torch", dtype=None, device=None):
         )
     if backend != "torch":
         raise ValueError(f"Unsupported stack backend: {backend}")
-    import torch
 
     if isinstance(images[0], torch.Tensor):
         out = torch.stack(images)
@@ -225,7 +227,6 @@ def normalize(image, mean, std, *, axis=-1, fused_factor=None):
 
 
 def chw_uint8(image):
-    import torch
     return layout(torch.from_numpy(np.array(image, dtype=np.uint8, copy=True)))
 
 
@@ -235,7 +236,6 @@ def resize_tensor(image, *, interpolation, antialias, **geometry):
 
 
 def batch_pixels(images, steps, pixel_mask):
-    from .registry import apply_steps
     pixels = [apply_steps(image, steps) for image in images]
     if not pixel_mask:
         return {"pixel_values": stack(pixels)}
