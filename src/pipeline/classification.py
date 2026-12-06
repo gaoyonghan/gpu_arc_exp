@@ -39,7 +39,7 @@ def run(config, model_record, output_path, max_images=None):
             images = load_rgb_images(path_batch)
             try:
                 predictions = lineage.predict_batch(images, top_k)
-                for path, ranked in zip(path_batch, predictions):
+                for path, ranked in zip(path_batch, predictions, strict=True):
                     record = {
                         "sample_id": sample_id(path, image_root),
                         "model_id": config["model_id"],

@@ -1,0 +1,81 @@
+{
+  "checkpoint": {
+    "type": "verified_module",
+    "file": ".",
+    "module_key": "model",
+    "sha256": "409860807160319828dfc1d5db76b5ad9745621b53134e3a3081017dff278e22"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "reverse_channels",
+        "kwargs": {
+          "axis": -1
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "shortest_edge": 224
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "reverse_channels",
+        "kwargs": {
+          "axis": 0
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": 0
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}
