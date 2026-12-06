@@ -6,7 +6,12 @@ infer a detector family, reorder candidates implicitly, or consult ground truth.
 from collections.abc import Mapping
 
 import numpy as np
+import torch
+from torchvision.ops import box_convert
+from torchvision.ops import clip_boxes_to_image
+from torchvision.ops import batched_nms, nms
 
+import numpy as np
 
 def select_output(output, key):
     """Gather a named field or positional output without processing its value."""
@@ -36,7 +41,6 @@ def drop_background(scores, *, index=-1):
     """Remove a score column; class IDs index the remaining vocabulary."""
     if isinstance(scores, np.ndarray):
         return np.delete(scores, index, axis=-1)
-    import torch
     index = range(scores.shape[-1])[index]
     return torch.cat((scores[..., :index], scores[..., index + 1:]), dim=-1)
 
@@ -84,7 +88,6 @@ def convert_boxes(boxes, *, source, target):
     if isinstance(boxes, np.ndarray) and (source, target) == ("cxcywh", "xyxy"):
         center, half = boxes[..., :2], boxes[..., 2:] / 2
         return np.concatenate((center - half, center + half), axis=-1)
-    from torchvision.ops import box_convert
     return box_convert(boxes, in_fmt=source, out_fmt=target)
 
 
@@ -96,7 +99,6 @@ def scale_normalized(boxes, original_hw):
 
 
 def clip_xyxy(boxes, original_hw):
-    from torchvision.ops import clip_boxes_to_image
     return clip_boxes_to_image(boxes, original_hw)
 
 
@@ -118,7 +120,6 @@ def unpad_square_cxcywh(boxes, original_hw, *, epsilon=1e-6):
 
 def class_nms(boxes, scores, labels, iou_threshold, *, agnostic=False, max_wh=None, nms_fn=None):
     """Keep indices via publisher fixed offsets (YOLO) or torchvision batched NMS."""
-    from torchvision.ops import batched_nms, nms
     if max_wh is None:
         return batched_nms(boxes, scores, labels*0 if agnostic else labels, iou_threshold)
     offsets = labels.to(boxes)[:, None] * (0 if agnostic else max_wh)
@@ -155,7 +156,6 @@ def project_token_scores(token_probabilities, positive_map):
 
 def reading_order_ranks(pair_logits):
     """Pairwise reading-order logits [Q,Q] -> inverse rank per query [Q]."""
-    import torch
     p = pair_logits.sigmoid()
     votes = p.triu(diagonal=1).sum(dim=0) + (1-p.T).tril(diagonal=-1).sum(dim=0)
     order = votes.argsort()
@@ -239,7 +239,6 @@ def reorder_groups(boxes, labels, names, rules, *, decimals=2):
     Input host arrays; subtract the minimum within each group before rounding.
     Rule examples: {'column': ((0, True),(1, True))}; default y then x.
     """
-    import numpy as np
     order = []
     for i,name in enumerate(names):
         rows = np.flatnonzero(labels == i)
@@ -255,7 +254,6 @@ def reorder_groups(boxes, labels, names, rules, *, decimals=2):
 
 def index_thresholds(labels, names, thresholds):
     """Read a publisher-provided per-class threshold keyed by display name."""
-    import torch
     return torch.as_tensor([thresholds[names[int(label)]] for label in labels],
                            device=labels.device, dtype=torch.float64)
 
