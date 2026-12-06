@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
-
+import h5py
 import numpy as np
 import timm
 import torch
@@ -20,7 +20,6 @@ from transformers import AutoConfig, AutoImageProcessor, AutoModelForImageClassi
 from ..contracts import ModelLoader
 
 try:
-    import h5py
 except ModuleNotFoundError as error:
     if error.name != "h5py":
         raise
