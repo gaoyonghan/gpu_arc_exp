@@ -6,11 +6,10 @@ from yolov5.models.common import DetectMultiBackend
 from ...components import loaders, postprocessors as post, preprocessors as pre
 from ...components.predictors import forward
 from .rectangular import RectangularBatches
-
+from yolov5.models.common import Bottleneck, C3, Concat, Conv, SPPF
+from yolov5.models.yolo import Detect, DetectionModel
 
 def load_rect_detector(weights, device, recipe):
-    from yolov5.models.common import Bottleneck, C3, Concat, Conv, SPPF
-    from yolov5.models.yolo import Detect, DetectionModel
 
     nn = torch.nn
     modules = [set, nn.SiLU, nn.BatchNorm2d, nn.ModuleList, nn.Sequential, nn.Conv2d,
