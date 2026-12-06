@@ -9,6 +9,7 @@ import torch
 from ultralytics.nn.autobackend import AutoBackend
 
 from .rectangular import RectangularBatches
+from ultralytics.models.yolov10.val import YOLOv10DetectionValidator
 
 try:
     from ultralytics.data.augment import LetterBox
@@ -34,7 +35,6 @@ class UltraRectBoxes(RectangularBatches):
         self.size = options['imgsz']
         variant = DetectionValidator
         if loader == 'yolov10':
-            from ultralytics.models.yolov10.val import YOLOv10DetectionValidator
             variant = YOLOv10DetectionValidator
         # Only the publisher's postprocessor and exporter are used. They need
         # neither a dataset nor the evaluation constructor's output directory.
