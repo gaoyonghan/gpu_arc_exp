@@ -5,8 +5,8 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "shared_image_template_boxes": ("src.lineages.detection.text_boxes.pipeline", "SharedImageTemplateBoxes"),
-    "wilddet3d_2d": ("src.lineages.detection.wilddet3d.pipeline", "WildDet3DBoxes"),
+    "shared_image_template_boxes": ("src.lineages.detection.shared_image_template_boxes.pipeline", "SharedImageTemplateBoxes"),
+    "wilddet3d_2d": ("src.lineages.detection.wilddet3d_2d.pipeline", "WildDet3DBoxes"),
 
     "native_box_detection": (
         "src.lineages.detection.native_box_detection.pipeline",

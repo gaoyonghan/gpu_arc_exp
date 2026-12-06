@@ -16,9 +16,9 @@ POSTPROCESSORS = {"hf_query_boxes": decode_query_boxes}
 
 
 COMPONENT_SETS = {
-    "nemotron": ("nemotron_boxes.pipeline", "NemotronBoxes"),
-    "onnx_detr": ("onnx_boxes.pipeline", "OnnxDetrBoxes"),
-    "text_detector": ("text_boxes.pipeline", "TextBoxDetection"),
+    "nemotron": ("nemotron_boxes", "NemotronBoxes"),
+    "onnx_detr": ("onnx_boxes", "OnnxDetrBoxes"),
+    "text_detector": ("text_detector", "TextBoxDetection"),
 }
 
 
@@ -32,7 +32,7 @@ class QueryBoxDetectionLineage:
         name = record['components']['loader']
         if name in COMPONENT_SETS:
             module, factory = COMPONENT_SETS[name]
-            impl = getattr(import_module('src.lineages.detection.' + module), factory)
+            impl = getattr(import_module(f'.components.{module}', __package__), factory)
             components = impl.from_record(record, model_path, backend)
             return cls(components, single_image=name in ('nemotron', 'onnx_detr'))
         return cls(HuggingFaceBoxes.from_record(record, model_path, backend))
