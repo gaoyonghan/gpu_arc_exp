@@ -1,0 +1,13 @@
+{
+  "task": "segmentation",
+  "benchmark": "cityscapes",
+  "predictions": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/predictions.jsonl",
+  "ground_truth": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/ground_truth.jsonl",
+  "metrics": [
+    "mIoU",
+    "Mask AP@[.50:.95]",
+    "AP50",
+    "AP75"
+  ],
+  "output": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/results.json"
+}

@@ -1,0 +1,16 @@
+{
+  "model_id": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
+  "model_path": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024",
+  "input": {
+    "image_dir": "../../dataset/Cityscapes/leftImg8bit_trainvaltest/leftImg8bit/val",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "cuda:0",
+    "batch_size": 1
+  },
+  "output": {
+    "predictions": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/predictions.jsonl"
+  }
+}
