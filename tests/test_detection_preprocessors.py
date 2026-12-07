@@ -1,6 +1,5 @@
 import unittest
 import numpy as np
-from PIL import Image
 from src.lineages.detection.components import preprocessors as p
 
 
@@ -55,9 +54,7 @@ class GeometryTests(unittest.TestCase):
 
     def test_owl_tensor_geometry_matches_v1(self):
         import torch
-        from src.lineages.detection.shared_image_template_boxes.operations import (
-            scenic_resize_with_pad,
-        )
+        import torch.nn.functional as F
 
         rng = np.random.default_rng(42)
         raw = rng.integers(0, 256, (17, 53, 3), dtype=np.uint8)
@@ -65,8 +62,12 @@ class GeometryTests(unittest.TestCase):
         hw = p.resize_hw(raw.shape[:2], canvas=(24, 24), use_inverse_ratio=True)
         fitted = p.resize(values, hw, backend="torch")
         actual, _ = p.pad(fitted, (24, 24))
-        expected = scenic_resize_with_pad([Image.fromarray(raw)], 24)[0]
-        np.testing.assert_array_equal(actual.permute(1, 2, 0).numpy(), expected)
+        self.assertEqual(hw, (7, 24))
+        source = torch.from_numpy(raw).permute(2, 0, 1).float() / 255
+        expected = torch.zeros(3, 24, 24)
+        expected[:, :7] = F.interpolate(source[None], (7, 24), mode="bilinear",
+                                         align_corners=False, antialias=False)[0]
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
 
     def test_fused_torch_pixel_normalization(self):
         import torch

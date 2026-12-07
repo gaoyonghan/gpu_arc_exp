@@ -10,10 +10,7 @@ from ..components import loaders, postprocessors as post, preprocessors as pre
 from ..components.registry import resolve
 
 import torch
-from configs.base.model import get_wilddet3d_cfg, get_wilddet3d_hyperparams_cfg
-from mdm.model.v2 import MDMModel
-from vis4d.config import class_config, instantiate_classes
-from wilddet3d.inference import WildDet3DPredictor
+
 
 @contextmanager
 def cached_prompt_features(predictor, text_features):
@@ -72,6 +69,10 @@ class WildDet3DBoxes:
         source = Path(request['source_dir']).resolve()
         for path in (source, source / 'third_party/sam3', source / 'third_party/lingbot_depth'):
             sys.path.insert(0, str(path))
+        from configs.base.model import get_wilddet3d_cfg, get_wilddet3d_hyperparams_cfg
+        from mdm.model.v2 import MDMModel
+        from vis4d.config import class_config, instantiate_classes
+        from wilddet3d.inference import WildDet3DPredictor
 
         categories = request['categories']
         if not categories or not all(isinstance(name, str) and name.strip() for name in categories):

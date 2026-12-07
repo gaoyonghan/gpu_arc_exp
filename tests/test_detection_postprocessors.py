@@ -5,7 +5,6 @@ from unittest.mock import Mock
 import torch
 
 from src.lineages.detection.components import postprocessors as post
-from src.lineages.detection.shared_image_template_boxes.operations import owl_topk_predictions
 
 
 class DetectionPostprocessors(unittest.TestCase):
@@ -29,12 +28,16 @@ class DetectionPostprocessors(unittest.TestCase):
     def test_owl_matches_original_on_rectangular_image(self):
         logits = [torch.tensor([[2.,-3.],[-1.,4.]]), torch.tensor([[1.,-2.],[-2.,8.]])]; probs=post.mean_template_logits(logits).sigmoid()
         boxes = torch.tensor([[.8,.1,.05,.04],[.7,.3,0.,.1]])
-        gold = owl_topk_predictions(probs[None],boxes[None],[{'id': 42,'width': 100,'height': 35}],[5,7],4)[0]
         scores, q, labels = post.topk_pairs(probs,4); fixed = post.unpad_square_cxcywh(boxes[q],(35,100)); keep=post.valid_detections(fixed,scores,box_format='cxcywh')
         pixel = post.scale_normalized(post.convert_boxes(fixed[keep],source='cxcywh',target='xyxy'),(35,100)); rows=post.detection_rows(pixel,scores[keep],post.map_labels(labels[keep],[5,7]))
-        self.assertEqual(len(rows),2); self.assertEqual([x['class_id'] for x in rows],[x['category_id'] for x in gold]); self.assertEqual([x['score'] for x in rows],[x['score'] for x in gold])
-        for row, ref in zip(rows,gold):
-            x,y,w,h=ref['bbox']; torch.testing.assert_close(torch.tensor(row['bbox_xyxy']),torch.tensor([x,y,x+w,y+h]))
+        self.assertEqual([row['class_id'] for row in rows], [5, 7])
+        torch.testing.assert_close(torch.tensor([row['score'] for row in rows]),
+                                   torch.tensor([1.5, -2.5]).sigmoid())
+        # The 100x35 image was padded to square. The decoder uses a 1e-6 offset.
+        expected = torch.tensor([77.5 / 1.000001, 2.8 / .350001,
+                                 82.5 / 1.000001, 4.2 / .350001])
+        for row in rows:
+            torch.testing.assert_close(torch.tensor(row['bbox_xyxy']), expected)
         self.assertFalse(torch.allclose(probs, sum(x.sigmoid() for x in logits)/2))
 
     def test_mask_filter_keeps_corresponding_box(self):

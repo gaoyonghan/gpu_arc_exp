@@ -4,7 +4,6 @@ from importlib import import_module
 
 COMPONENT_SETS = {
     "configured_hf_queries": ("configured_boxes", "ConfiguredQueryBoxes"),
-    "hf_detector": ("huggingface_boxes", "HuggingFaceBoxes"),
     "nemotron": ("nemotron_boxes", "NemotronBoxes"),
     "onnx_detr": ("onnx_boxes", "OnnxDetrBoxes"),
     "text_detector": ("text_detector", "TextBoxDetection"),

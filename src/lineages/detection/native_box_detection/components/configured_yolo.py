@@ -3,8 +3,6 @@ import numpy as np
 import torch
 
 from ...components import postprocessors as post, preprocessors as pre
-from ultralytics.utils.ops import v10postprocess
-from ultralytics.utils.ops import crop_mask, scale_masks
 
 
 def prepare_images(images, model, recipe):
@@ -54,6 +52,7 @@ def decode_boxes(output, geometry, threshold, recipe):
         output = output[0]
     if head == 'one_to_one' and output.shape[-1] != 6:
         # The installed YOLOv10 head can return raw per-class scores or decoded boxes.
+        from ultralytics.utils.ops import v10postprocess
         candidates = output.transpose(-1, -2)
         boxes, scores, labels = v10postprocess(candidates, recipe['max_det'], candidates.shape[-1] - 4)
         boxes = post.convert_boxes(boxes, source='cxcywh', target='xyxy')
@@ -84,6 +83,7 @@ def decode_boxes(output, geometry, threshold, recipe):
             boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
         boxes = post.clip_xyxy(post.undo_letterbox(boxes, gain, pad), hw)
         if prototypes is not None and len(boxes):
+            from ultralytics.utils.ops import crop_mask, scale_masks
 
             logits = post.project_masks(rows[idx[keep], end:], prototypes[image_index])
             masks = post.native_mask_geometry(logits, boxes, hw, scale_masks=scale_masks, crop_masks=crop_mask)

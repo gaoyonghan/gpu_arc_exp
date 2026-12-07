@@ -1,9 +1,8 @@
 """Local loading primitives. Factories are callables supplied by the owning lineage."""
 from hashlib import sha256
 from pathlib import Path
-import torch
-import onnxruntime as ort
 
+import torch
 
 
 def build_model(factory, *args, **kwargs):
@@ -70,6 +69,7 @@ def prepare_module(model, runtime, *, dtype=None):
 
 def open_onnx_session(path, providers, *, required_provider=None):
     """Use caller-ordered ORT providers and options (including device_id)."""
+    import onnxruntime as ort
     if not providers:
         raise ValueError('Specify at least one execution provider')
     session = ort.InferenceSession(str(Path(path).resolve(strict=True)), providers=providers)

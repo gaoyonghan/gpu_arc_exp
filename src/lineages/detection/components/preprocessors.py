@@ -16,15 +16,10 @@ from ..query_box_detection.components.text_operations import (
     dino_label,
 )
 from ..shared_image_template_boxes.operations import batches, canonicalize_label
-import cv2
 
-from torchvision.transforms.functional import (
-            resize as tv_resize,
-            InterpolationMode,
-        )
+from torchvision.transforms.functional import InterpolationMode, resize as tv_resize
 import torch.nn.functional as F
 from .registry import apply_steps
-
 
 
 @dataclass(frozen=True)
@@ -92,6 +87,7 @@ def resize(image, hw, *, backend="pil", interpolation="bilinear", antialias=Fals
     if backend == "pil":
         return image.resize((w, h), Image.Resampling[interpolation.upper()])
     if backend == "cv2":
+        import cv2
 
         mode = {
             "bilinear": cv2.INTER_LINEAR,

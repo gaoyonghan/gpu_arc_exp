@@ -8,7 +8,7 @@ from .operations import prepare_owl_queries, score_templates
 class SharedImageTemplateBoxes(TextDetectorBase):
     def __init__(self, record, model_path, backend):
         super().__init__(record, model_path, backend)
-        self.queries = prepare_owl_queries(self.processor, self.model, self.categories, self.device)
+        self.queries = prepare_owl_queries(self.tokenizer, self.model, self.categories, self.device)
         self.image_steps = configured_steps('preprocess', record['preprocess'])
         config = record['postprocess']
         self.score_steps = configured_steps('postprocess', config['score_steps'])

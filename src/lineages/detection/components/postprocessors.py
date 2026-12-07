@@ -7,11 +7,7 @@ from collections.abc import Mapping
 
 import numpy as np
 import torch
-from torchvision.ops import box_convert
-from torchvision.ops import clip_boxes_to_image
-from torchvision.ops import batched_nms, nms
-
-import numpy as np
+from torchvision.ops import batched_nms, box_convert, clip_boxes_to_image, nms
 
 def select_output(output, key):
     """Gather a named field or positional output without processing its value."""

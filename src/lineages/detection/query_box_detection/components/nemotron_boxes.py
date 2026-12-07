@@ -11,9 +11,6 @@ from ...components.predictors import forward
 from numpy.core.multiarray import scalar
 
 
-
-
-
 class NemotronBoxes:
     def __init__(self, model, config, device, recipe):
         self.model = model

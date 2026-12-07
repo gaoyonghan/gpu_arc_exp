@@ -1,14 +1,15 @@
 from pathlib import Path
 import sys
 from unittest.mock import patch
-import mobileclip
-import torch
-from ultralytics import YOLOE
-from ultralytics.nn.modules.head import YOLOEDetect
+
 
 def load_prompt_free(weight_path, source_dir, device, options):
     root = Path(source_dir).resolve()
     sys.path.insert(0, str(root))
+    import mobileclip
+    import torch
+    from ultralytics import YOLOE
+    from ultralytics.nn.modules.head import YOLOEDetect
 
     weights = Path(weight_path)
     vocab_names = [row.strip() for row in (root / 'tools/ram_tag_list.txt').read_text().splitlines() if row.strip()]
