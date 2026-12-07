@@ -1,0 +1,14 @@
+{
+  "task": "matching",
+  "benchmark": "hpatches",
+  "run_dir": "outputs/ETH-CVG_lightglue_disk-smoke",
+  "predictions": "predictions.jsonl",
+  "ground_truth": "/assets/dataset/hpatches-sequences-release",
+  "metrics": [
+    "homography_auc",
+    "homography_success_rate",
+    "matching_precision_macro",
+    "matching_precision_micro"
+  ],
+  "output": "metrics.json"
+}
