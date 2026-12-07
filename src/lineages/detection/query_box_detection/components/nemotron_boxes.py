@@ -8,6 +8,10 @@ import torch
 
 from ...components import loaders, postprocessors as post, preprocessors as pre
 from ...components.predictors import forward
+from numpy.core.multiarray import scalar
+
+
+
 
 
 class NemotronBoxes:
@@ -27,7 +31,6 @@ class NemotronBoxes:
         config = import_module(f"{package}.{options['config']}").Exp()
         config.device = str(backend.device)
         # Publisher checkpoints include a NumPy float64 training statistic.
-        from numpy.core.multiarray import scalar
         with torch.serialization.safe_globals([scalar, np.dtype, type(np.dtype('float64'))]):
             state = loaders.read_checkpoint(root / package / 'weights.pth')
         model = loaders.bind_state_dict(config.get_model(), state['model'])
