@@ -1,0 +1,17 @@
+{
+  "model_id": "Intel/dpt-large",
+  "model_path": "assets/models/Intel/dpt-large",
+  "input": {
+    "image_dir": "assets/datasets/NYUv2",
+    "image_list": "assets/datasets/NYUv2/images.txt"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "cuda:0",
+    "batch_size": 1,
+    "warmup_batches": 1
+  },
+  "output": {
+    "predictions": "outputs/dpt-large/predictions.jsonl"
+  }
+}

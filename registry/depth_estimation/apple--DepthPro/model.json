@@ -1,0 +1,36 @@
+{
+  "prediction_type": "metric_depth",
+  "loader": {
+    "type": "depth_pro",
+    "checkpoint": "depth_pro.pt"
+  },
+  "preprocess": [
+    {
+      "type": "rgb_chw_float",
+      "divisor": 255
+    },
+    {
+      "type": "torch_normalize",
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "call": {
+    "type": "depth_pro",
+    "batch_mode": "single"
+  },
+  "postprocess": [
+    {
+      "type": "field",
+      "name": "depth"
+    }
+  ]
+}

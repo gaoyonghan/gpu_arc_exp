@@ -1,0 +1,112 @@
+{
+  "Intel/dpt-large": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/Intel--dpt-large/model.json",
+    "lineage": "single_image_depth"
+  },
+  "LiheYoung/depth-anything-small-hf": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/LiheYoung--depth-anything-small-hf/model.json",
+    "lineage": "single_image_depth"
+  },
+  "prs-eth/marigold-depth-lcm-v1-0": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/prs-eth--marigold-depth-lcm-v1-0/model.json",
+    "lineage": "single_image_depth"
+  },
+  "Intel/dpt-hybrid-midas": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/Intel--dpt-hybrid-midas/model.json",
+    "lineage": "single_image_depth"
+  },
+  "LiheYoung/depth-anything-large-hf": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/LiheYoung--depth-anything-large-hf/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/Depth-Anything-V2-Large-hf": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Large-hf/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/Depth-Anything-V2-Small-hf": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Small-hf/model.json",
+    "lineage": "single_image_depth"
+  },
+  "prs-eth/marigold-depth-v1-0": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/prs-eth--marigold-depth-v1-0/model.json",
+    "lineage": "single_image_depth"
+  },
+  "prs-eth/marigold-depth-v1-1": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/prs-eth--marigold-depth-v1-1/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/Depth-Anything-V2-Small": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Small/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/Depth-Anything-V2-Base": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Base/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/Depth-Anything-V2-Large": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Large/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/DA3-SMALL": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--DA3-SMALL/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/DA3NESTED-GIANT-LARGE": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--DA3NESTED-GIANT-LARGE/model.json",
+    "lineage": "single_image_depth"
+  },
+  "depth-anything/DA3NESTED-GIANT-LARGE-1.1": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/depth-anything--DA3NESTED-GIANT-LARGE-1.1/model.json",
+    "lineage": "single_image_depth"
+  },
+  "apple/DepthPro-hf": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/apple--DepthPro-hf/model.json",
+    "lineage": "single_image_depth"
+  },
+  "vinvino02/glpn-nyu": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/vinvino02--glpn-nyu/model.json",
+    "lineage": "single_image_depth"
+  },
+  "Intel/zoedepth-nyu-kitti": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/Intel--zoedepth-nyu-kitti/model.json",
+    "lineage": "single_image_depth"
+  },
+  "apple/DepthPro": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/apple--DepthPro/model.json",
+    "lineage": "single_image_depth"
+  },
+  "LiheYoung/depth_anything_vitl14": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/LiheYoung--depth_anything_vitl14/model.json",
+    "lineage": "single_image_depth"
+  },
+  "jingheya/lotus-depth-g-v1-0": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/jingheya--lotus-depth-g-v1-0/model.json",
+    "lineage": "single_image_depth"
+  },
+  "tencent/DepthCrafter": {
+    "task": "depth_estimation",
+    "recipe": "depth_estimation/tencent--DepthCrafter/model.json",
+    "lineage": "single_image_depth"
+  }
+}

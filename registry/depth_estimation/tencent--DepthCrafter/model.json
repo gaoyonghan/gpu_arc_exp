@@ -1,0 +1,45 @@
+{
+  "prediction_type": "relative_inverse_depth",
+  "loader": {
+    "type": "depthcrafter",
+    "base_model": "assets/models/stabilityai/stable-video-diffusion-img2vid-xt"
+  },
+  "preprocess": [
+    {
+      "type": "pil_grid",
+      "limit": 1024,
+      "multiple": 64
+    },
+    {
+      "type": "frame_sequence",
+      "divisor": 255
+    }
+  ],
+  "call": {
+    "type": "depthcrafter",
+    "batch_mode": "single",
+    "seed": 42,
+    "num_inference_steps": 5
+  },
+  "postprocess": [
+    {
+      "type": "attribute",
+      "name": "frames"
+    },
+    {
+      "type": "batch_item",
+      "index": 0
+    },
+    {
+      "type": "batch_item",
+      "index": 0
+    },
+    {
+      "type": "channel_mean"
+    },
+    {
+      "type": "pil_resize",
+      "mode": "bilinear"
+    }
+  ]
+}

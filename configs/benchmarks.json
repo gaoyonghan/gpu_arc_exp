@@ -1,0 +1,13 @@
+{
+  "datasets": {
+    "nyuv2_test": {"image_dir": "assets/datasets/NYUv2", "ground_truth": "assets/datasets/NYUv2/ground_truth.jsonl"},
+    "diode_val": {"image_dir": "assets/datasets/DIODE/val", "ground_truth": "assets/datasets/DIODE/ground_truth.jsonl"}
+  },
+  "runtime": {"backend": "torch", "device": "cuda:0", "batch_size": 4, "warmup_batches": 1},
+  "metrics": ["abs_rel", "delta1"],
+  "jobs": [
+    {"model_id": "Intel/dpt-large", "benchmark": "nyuv2_test"},
+    {"model_id": "Intel/dpt-large", "benchmark": "diode_val"}
+  ],
+  "output": "outputs/benchmark-run"
+}

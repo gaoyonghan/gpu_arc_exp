@@ -1,0 +1,62 @@
+{
+  "prediction_type": "metric_depth",
+  "loader": {
+    "type": "hf_depth"
+  },
+  "preprocess": [
+    {
+      "type": "rgb_tensor"
+    },
+    {
+      "type": "normalize",
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "factor": 0.00392156862745098
+    },
+    {
+      "type": "resize",
+      "size": [
+        1536,
+        1536
+      ],
+      "multiple": 1,
+      "keep_aspect": false,
+      "mode": "bilinear",
+      "align_corners": false,
+      "antialias": false
+    }
+  ],
+  "call": {
+    "type": "tensor_forward",
+    "batch_mode": "single",
+    "input_name": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "sample_field",
+      "name": "predicted_depth"
+    },
+    {
+      "type": "scale_by_fov",
+      "field": "field_of_view"
+    },
+    {
+      "type": "resize_to_rgb",
+      "mode": "bilinear",
+      "align_corners": false
+    },
+    {
+      "type": "inverse",
+      "minimum": 0.0001,
+      "maximum": 10000.0
+    }
+  ]
+}
