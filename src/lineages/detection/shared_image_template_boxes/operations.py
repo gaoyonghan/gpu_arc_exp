@@ -1,6 +1,10 @@
 import math
 import re
 from typing import Any, Iterable, Sequence
+import torch
+import torch.nn.functional as functional
+import numpy as np
+
 
 
 PROMPT_TEMPLATES = (
@@ -28,7 +32,7 @@ def canonicalize_label(value: str) -> str:
 
 
 def prepare_owl_queries(processor, model, categories, device, chunk_size=256):
-    import torch
+
 
     backbone = model.owlv2 if hasattr(model, "owlv2") else model.owlvit
     ensemble = []
@@ -58,9 +62,7 @@ def prepare_owl_queries(processor, model, categories, device, chunk_size=256):
 
 def scenic_resize_with_pad(images, target_size):
     """PyTorch equivalent of Scenic ResizeWithPad(size, pad_value=0.0)."""
-    import numpy as np
-    import torch
-    import torch.nn.functional as functional
+  
 
     padded = []
     for image in images:
@@ -84,7 +86,7 @@ def scenic_resize_with_pad(images, target_size):
 
 def owl_topk_predictions(probabilities, pred_boxes, records, category_ids, max_detections):
     """Match Scenic: global top-k, unpad cxcywh, then convert to LVIS xywh."""
-    import torch
+    
 
     result = []
     probabilities = probabilities.float()
@@ -125,7 +127,7 @@ def owl_topk_predictions(probabilities, pred_boxes, records, category_ids, max_d
 
 
 def infer_owl_batch(processor, model, query_ensemble, images, records, category_ids, dtype, device, max_detections):
-    import torch
+  
 
     size = processor.image_processor.size
     if isinstance(size, (list, tuple)):
@@ -149,7 +151,7 @@ def infer_owl_batch(processor, model, query_ensemble, images, records, category_
 
 def score_templates(model, query_ensemble, pixel_values):
     """Encode each image once; accumulate template logits without stacking them."""
-    import torch
+   
 
     with torch.inference_mode():
         feature_map, _ = model.image_embedder(pixel_values)
