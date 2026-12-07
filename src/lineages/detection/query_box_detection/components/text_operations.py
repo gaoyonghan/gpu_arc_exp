@@ -1,6 +1,6 @@
 import math
 from typing import Any, Sequence
-
+import torch
 
 def dino_label(value: str) -> str:
     return " ".join(value.replace("_", " ").replace("(", " ").replace(")", " ").split()).lower()
@@ -23,7 +23,6 @@ def build_grounding_caption(categories: Sequence[dict[str, Any]]):
 
 
 def grounding_positive_map(tokenizer, caption, spans, width, device):
-    import torch
 
     encoded = tokenizer(
         caption,
@@ -46,7 +45,6 @@ def grounding_positive_map(tokenizer, caption, spans, width, device):
 
 
 def move_inputs(inputs, device, dtype):
-    import torch
 
     moved = {}
     for key, value in inputs.items():
@@ -79,7 +77,7 @@ def xyxy_predictions(image_id, boxes, scores, labels, category_ids, width, heigh
 
 
 def topk_xyxy(probabilities, pred_boxes, records, category_ids, max_detections):
-    import torch
+  
 
     result = []
     probabilities = probabilities.float()
@@ -111,7 +109,7 @@ def decode_dino(processor, outputs, records, caption, spans, category_ids, max_d
 
 
 def decode_omdet(processor, outputs, records, labels, postprocess_labels, category_ids, max_detections):
-    import torch
+    
 
     target_sizes = [(record["height"], record["width"]) for record in records]
     results = processor.post_process_grounded_object_detection(
