@@ -1,13 +1,13 @@
 import torch
 
-from ...components import postprocessors as post
-from ...components import preprocessors as pre
-from ...components.loaders import load_pretrained_local
-from ...components.registry import configured_steps, resolve
-from .text_operations import grounding_positive_map
+from ..components import postprocessors as post
+from ..components import preprocessors as pre
+from ..components.loaders import build_transformers_config, build_weighted_network, load_pretrained_local
+from ..components.registry import configured_steps, resolve
+from ..components.text_operations import grounding_positive_map
 
 
-class TextBoxDetection:
+class PromptConditionedDetection:
     @classmethod
     def from_record(cls, record, model_path, backend):
         return cls(record, model_path, backend)
@@ -22,7 +22,9 @@ class TextBoxDetection:
         self.device = backend.device
         self.dtype = getattr(torch, request.get('dtype', 'float32'))
         self.tokenizer = load_pretrained_local(AutoTokenizer, model_path)
-        model = load_pretrained_local(AutoModelForZeroShotObjectDetection, model_path, torch_dtype=self.dtype)
+        model = build_weighted_network(AutoModelForZeroShotObjectDetection,
+                                       build_transformers_config(record['network']), model_path,
+                                       record['weights'], dtype=self.dtype)
         self.model = model.to(self.device).eval()
         self.image_steps = configured_steps('preprocess', record['preprocess'])
         self.pixel_mask = record['pixel_mask']
@@ -74,3 +76,8 @@ class TextBoxDetection:
             keep = post.valid_detections(corners, values) & (values >= threshold)
             result.append(post.detection_rows(corners[keep].tolist(), values[keep].tolist(), labels[keep].tolist()))
         return result
+
+    def predict_batch(self, images, threshold):
+        inputs, context = self.prepare(images)
+        outputs = self.forward(inputs)
+        return self.decode(outputs, context, threshold)

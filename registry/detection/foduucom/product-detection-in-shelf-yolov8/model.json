@@ -1,27 +1,27 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "ultralytics"
+    "loader": "ultralytics",
+    "preprocessor": "yolo_pixels"
   },
   "options": {
     "imgsz": 640,
     "iou": 0.7,
     "max_det": 1000
   },
-  "box_recipe": {
-    "preprocess": {
-      "size": 640,
-      "geometry": "letterbox",
-      "auto_stride": true,
-      "round_inverse_pad": false
-    },
-    "postprocess": {
-      "head": "class_scores",
-      "multi_label": false,
-      "iou": 0.7,
-      "max_det": 1000,
-      "round_export": false,
-      "integer_coordinates": true
-    }
+  "checkpoint_format": "ultralytics_v8_legacy",
+  "preprocess": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": false
   },
-  "checkpoint_format": "ultralytics_v8_legacy"
+  "postprocess": {
+    "head": "class_scores",
+    "multi_label": false,
+    "iou": 0.7,
+    "max_det": 1000,
+    "round_export": false,
+    "integer_coordinates": true
+  }
 }

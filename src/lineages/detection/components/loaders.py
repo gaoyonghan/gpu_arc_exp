@@ -1,8 +1,11 @@
 """Local loading primitives. Factories are callables supplied by the owning lineage."""
 from hashlib import sha256
+from importlib.util import find_spec
 from pathlib import Path
 
-import torch
+# ONNX-only environments execute the NumPy operations without installing PyTorch.
+if find_spec("torch") is not None:
+    import torch
 
 
 def build_model(factory, *args, **kwargs):
@@ -16,6 +19,14 @@ def load_pretrained_local(factory, path, **options):
     return factory.from_pretrained(str(path), local_files_only=True, **options)
 
 
+def build_transformers_config(parameters):
+    from transformers import AutoConfig
+
+    options = dict(parameters)
+    model_type = options.pop('model_type')
+    return AutoConfig.for_model(model_type, **options)
+
+
 def read_checkpoint(path, *, mmap=False):
     """Read tensors on CPU; never fall back to executing a serialized module."""
     path = Path(path)
@@ -23,6 +34,19 @@ def read_checkpoint(path, *, mmap=False):
         from safetensors.torch import load_file
         return load_file(str(path), device='cpu')
     return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
+
+
+def build_weighted_network(factory, config, path, weights, *, dtype=None):
+    """Use the binding protocol declared for this checkpoint."""
+    if weights['binding'] == 'publisher':
+        options = {'torch_dtype': dtype} if dtype is not None else {}
+        return load_pretrained_local(factory, path, config=config, **options)
+    if weights['binding'] != 'strict':
+        raise ValueError(f"Unknown weight binding: {weights['binding']}")
+    build = getattr(factory, "from_config", factory)
+    model = build(config)
+    bind_state_dict(model, read_checkpoint(Path(path) / weights['file']))
+    return model.to(dtype=dtype) if dtype is not None else model
 
 
 def extract_state_dict(checkpoint, key=None, *, fallback_to_root=False):

@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
-from ...components import loaders, postprocessors as post, preprocessors as pre
-from ...components.registry import apply_steps, configured_steps, resolve
+from . import loaders, postprocessors as post, preprocessors as pre
+from .registry import apply_steps, configured_steps, resolve
 
 
 class OnnxDetrBoxes:

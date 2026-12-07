@@ -1,13 +1,14 @@
 """YOLOX document detectors: fit to a canvas, run the network, then decode."""
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 
 import numpy as np
 import torch
 
-from ...components import loaders, postprocessors as post, preprocessors as pre
-from ...components.predictors import forward
+from . import loaders, postprocessors as post, preprocessors as pre
+from .predictors import forward
 from numpy.core.multiarray import scalar
 
 
@@ -25,12 +26,23 @@ class NemotronBoxes:
         package = options['package']
         # The local publisher network imports sibling modules by package name.
         sys.path.insert(0, str(root))
-        config = import_module(f"{package}.{options['config']}").Exp()
-        config.device = str(backend.device)
+        network = record['network']
+        channels = network['in_channels']
+        blocks = f'{package}.yolox'
+        pyramid = import_module(f'{blocks}.yolo_pafpn').YOLOPAFPN(
+            network['depth'], network['width'], in_channels=channels, act=network['act'])
+        head = import_module(f'{blocks}.yolo_head').YOLOXHead(
+            len(network['labels']), network['width'], in_channels=channels, act=network['act'])
+        model = import_module(f'{blocks}.yolox').YOLOX(pyramid, head)
+        for layer in model.modules():
+            if isinstance(layer, torch.nn.BatchNorm2d):
+                layer.eps = network['batch_norm_eps']
+        config = SimpleNamespace(**record['preprocess'], **record['postprocess']['parameters'],
+                                 labels=network['labels'], num_classes=len(network['labels']))
         # Publisher checkpoints include a NumPy float64 training statistic.
         with torch.serialization.safe_globals([scalar, np.dtype, type(np.dtype('float64'))]):
-            state = loaders.read_checkpoint(root / package / 'weights.pth')
-        model = loaders.bind_state_dict(config.get_model(), state['model'])
+            state = loaders.read_checkpoint(root / package / record['weights']['file'])
+        model = loaders.bind_state_dict(model, state[record['weights']['key']])
         return cls(model.eval().to(backend.device), config, backend.device, record['postprocess'])
 
     def prepare(self, images):

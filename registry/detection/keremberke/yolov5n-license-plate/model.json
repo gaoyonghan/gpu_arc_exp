@@ -1,29 +1,29 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "yolov5"
+    "loader": "yolov5",
+    "preprocessor": "yolo_pixels"
   },
   "options": {
     "imgsz": 640,
     "iou": 0.7,
     "max_det": 300
   },
-  "checkpoint": {
+  "weights": {
     "sha256": "ece284cc7a4b5f4e7b1d64a11d75cc5ebe98534ebb8f9b46b7a42f843ec30b9f",
     "half": false
   },
-  "box_recipe": {
-    "preprocess": {
-      "size": 640,
-      "geometry": "autoshape",
-      "auto_stride": false,
-      "round_inverse_pad": false
-    },
-    "postprocess": {
-      "head": "objectness",
-      "multi_label": false,
-      "iou": 0.7,
-      "max_det": 300,
-      "round_export": false
-    }
+  "preprocess": {
+    "size": 640,
+    "geometry": "autoshape",
+    "auto_stride": false,
+    "round_inverse_pad": false
+  },
+  "postprocess": {
+    "head": "objectness",
+    "multi_label": false,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": false
   }
 }

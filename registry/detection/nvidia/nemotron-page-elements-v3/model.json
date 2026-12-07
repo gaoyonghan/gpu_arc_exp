@@ -1,12 +1,56 @@
 {
+  "lineage": "multiscale_detection",
   "options": {
-    "package": "nemotron_page_elements_v3",
-    "config": "page_element_v3"
+    "package": "nemotron_page_elements_v3"
   },
   "components": {
     "loader": "nemotron"
   },
   "postprocess": {
-    "score_threshold": "thresholds_per_class"
+    "score_threshold": "thresholds_per_class",
+    "parameters": {
+      "min_bbox_size": 0,
+      "normalize_boxes": true,
+      "conf_thresh": 0.01,
+      "iou_thresh": 0.5,
+      "class_agnostic": true,
+      "thresholds_per_class": {
+        "table": 0.1,
+        "chart": 0.01,
+        "infographic": 0.01,
+        "title": 0.1,
+        "text": 0.1,
+        "header_footer": 0.1
+      }
+    }
+  },
+  "network": {
+    "act": "silu",
+    "depth": 1.0,
+    "width": 1.0,
+    "labels": [
+      "table",
+      "chart",
+      "title",
+      "infographic",
+      "text",
+      "header_footer"
+    ],
+    "in_channels": [
+      256,
+      512,
+      1024
+    ],
+    "batch_norm_eps": 0.001
+  },
+  "weights": {
+    "file": "weights.pth",
+    "key": "model"
+  },
+  "preprocess": {
+    "size": [
+      1024,
+      1024
+    ]
   }
 }

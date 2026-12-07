@@ -1,6 +1,8 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "ultralytics"
+    "loader": "ultralytics",
+    "preprocessor": "yolo_pixels"
   },
   "options": {
     "rectangular_validation": true,
@@ -8,19 +10,17 @@
     "iou": 0.7,
     "max_det": 300
   },
-  "box_recipe": {
-    "preprocess": {
-      "size": 640,
-      "geometry": "validation_rect",
-      "downsample": "area"
-    },
-    "postprocess": {
-      "head": "class_scores",
-      "multi_label": true,
-      "iou": 0.7,
-      "max_det": 300,
-      "round_export": true
-    }
+  "checkpoint_format": "ultralytics_v8_legacy",
+  "preprocess": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "downsample": "area"
   },
-  "checkpoint_format": "ultralytics_v8_legacy"
+  "postprocess": {
+    "head": "class_scores",
+    "multi_label": true,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": true
+  }
 }

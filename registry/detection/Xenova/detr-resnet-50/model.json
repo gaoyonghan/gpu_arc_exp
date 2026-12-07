@@ -1,4 +1,5 @@
 {
+  "lineage": "query_box_detection",
   "options": {
     "weight": "onnx/model.onnx"
   },

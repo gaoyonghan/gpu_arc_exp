@@ -27,6 +27,18 @@ class GeometryTests(unittest.TestCase):
         np.testing.assert_array_equal(padded[0][mask.astype(bool)], pixels.ravel())
         np.testing.assert_equal(padded[0][mask == 0], -11)
 
+    def test_batch_padding_without_a_model_mask(self):
+        wide = np.ones((3, 2, 4), dtype=np.float32)
+        tall = np.full((3, 3, 2), 2, dtype=np.float32)
+        batch = p.batch_pixels([wide, tall], [], pixel_mask=False, pad_batch=True)
+        self.assertEqual(set(batch), {"pixel_values"})
+        values = batch["pixel_values"].numpy()
+        self.assertEqual(values.shape, (2, 3, 3, 4))
+        np.testing.assert_array_equal(values[0, :, :2], wide)
+        np.testing.assert_array_equal(values[1, :, :, :2], tall)
+        np.testing.assert_equal(values[0, :, 2], 0)
+        np.testing.assert_equal(values[1, :, :, 2:], 0)
+
     def test_letterbox_inverse_uses_native_half_padding(self):
         image = np.full((3, 8, 3), 17, np.uint8)
         out, g = p.letterbox(image, (8, 8))

@@ -24,7 +24,7 @@ class StageBoundaries(unittest.TestCase):
         torch.testing.assert_close(undo(encoded, gains[0], offsets), original)
 
     def test_onnx_scores_and_coordinates_match_first_version(self):
-        from src.lineages.detection.query_box_detection.components.onnx_boxes import OnnxDetrBoxes
+        from src.lineages.detection.components.onnx_queries import OnnxDetrBoxes
         config = Path(__file__).resolve().parents[1] / 'registry/detection/Xenova/detr-resnet-50/model.json'
         detector = OnnxDetrBoxes(json.loads(config.read_text()), session=None)
         # The background winner must be removed after softmax, not before it.

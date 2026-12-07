@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 
-from ...components import postprocessors as post, preprocessors as pre
+from . import postprocessors as post, preprocessors as pre
 
 
 def prepare_images(images, model, recipe):

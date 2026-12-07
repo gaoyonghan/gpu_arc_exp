@@ -1,14 +1,18 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "onnx_yolo"
+    "loader": "onnx_yolo",
+    "preprocessor": "graph_letterbox"
   },
-  "box_recipe": {
-    "postprocess": {
-      "head": "class_scores",
-      "multi_label": false,
-      "iou": 0.7,
-      "max_det": 300,
-      "round_export": false
-    }
+  "preprocess": {
+    "divisor": 255,
+    "pad_value": 114
+  },
+  "postprocess": {
+    "head": "class_scores",
+    "multi_label": false,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": false
   }
 }

@@ -1,7 +1,7 @@
 {
+  "lineage": "multiscale_detection",
   "options": {
-    "package": "nemotron_graphic_elements_v1",
-    "config": "graphic_element_v1"
+    "package": "nemotron_graphic_elements_v1"
   },
   "components": {
     "loader": "nemotron"
@@ -29,6 +29,47 @@
           false
         ]
       ]
+    },
+    "parameters": {
+      "min_bbox_size": 0,
+      "normalize_boxes": true,
+      "conf_thresh": 0.01,
+      "iou_thresh": 0.25,
+      "class_agnostic": true,
+      "threshold": 0.1
     }
+  },
+  "network": {
+    "act": "silu",
+    "depth": 1.0,
+    "width": 1.0,
+    "labels": [
+      "chart_title",
+      "x_title",
+      "y_title",
+      "xlabel",
+      "ylabel",
+      "other",
+      "legend_label",
+      "legend_title",
+      "mark_label",
+      "value_label"
+    ],
+    "in_channels": [
+      256,
+      512,
+      1024
+    ],
+    "batch_norm_eps": 0.001
+  },
+  "weights": {
+    "file": "weights.pth",
+    "key": "model"
+  },
+  "preprocess": {
+    "size": [
+      1024,
+      1024
+    ]
   }
 }

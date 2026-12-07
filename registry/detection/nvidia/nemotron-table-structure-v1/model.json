@@ -1,7 +1,7 @@
 {
+  "lineage": "multiscale_detection",
   "options": {
-    "package": "nemotron_table_structure_v1",
-    "config": "table_structure_v1"
+    "package": "nemotron_table_structure_v1"
   },
   "components": {
     "loader": "nemotron"
@@ -19,6 +19,42 @@
           true
         ]
       ]
+    },
+    "parameters": {
+      "min_bbox_size": 0,
+      "normalize_boxes": true,
+      "conf_thresh": 0.01,
+      "iou_thresh": 0.25,
+      "class_agnostic": false,
+      "threshold": 0.05
     }
+  },
+  "network": {
+    "act": "silu",
+    "depth": 1.0,
+    "width": 1.0,
+    "labels": [
+      "border",
+      "cell",
+      "row",
+      "column",
+      "header"
+    ],
+    "in_channels": [
+      256,
+      512,
+      1024
+    ],
+    "batch_norm_eps": 0.001
+  },
+  "weights": {
+    "file": "weights.pth",
+    "key": "model"
+  },
+  "preprocess": {
+    "size": [
+      1024,
+      1024
+    ]
   }
 }

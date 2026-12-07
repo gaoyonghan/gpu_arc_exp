@@ -3,12 +3,12 @@ import numpy as np
 import onnxruntime as ort
 import torch
 
-from ...components import loaders, predictors, preprocessors as pre
+from . import loaders, predictors, preprocessors as pre
 from .configured_yolo import decode_boxes
 
 
 class OnnxYoloBoxes:
-    def __init__(self, path, device, recipe):
+    def __init__(self, path, device, preprocess, postprocess):
         providers = ['CPUExecutionProvider']
         required = providers[0]
         if device.type == 'cuda':
@@ -25,18 +25,22 @@ class OnnxYoloBoxes:
             raise ValueError(f'Expected a fixed 1×3×H×W graph input, got {field["shape"]}')
         self.canvas = (height, width)
         self.dtype = {'tensor(float16)': np.float16, 'tensor(float)': np.float32}[field['type']]
-        self.recipe = recipe
+        self.preprocess = preprocess
+        self.postprocess = postprocess
 
-    def predict_batch(self, images, threshold):
-        results = []
-        for image in images:
-            frame, geom = pre.letterbox(np.asarray(image), self.canvas)
-            pixels = pre.layout(frame)[None].astype(self.dtype) / self.dtype(255)
-            raw, = predictors.run_graph(self.session, {self.input_name: pixels})
-            gain = geom.ratio_pad[0][0]
-            h, w = geom.original_hw
-            ch, cw = self.canvas
-            pad = (round((cw - w * gain) / 2 - 0.1), round((ch - h * gain) / 2 - 0.1))
-            geometry = [(geom.original_hw, gain, pad)]
-            results.extend(decode_boxes(torch.from_numpy(raw), geometry, threshold, self.recipe))
-        return results
+    def prepare(self, images):
+        image, = images
+        frame, transform = pre.letterbox(np.asarray(image), self.canvas, value=self.preprocess['pad_value'])
+        pixels = pre.layout(frame)[None].astype(self.dtype) / self.dtype(self.preprocess['divisor'])
+        gain = transform.ratio_pad[0][0]
+        h, w = transform.original_hw
+        ch, cw = self.canvas
+        pad = (round((cw - w * gain) / 2 - 0.1), round((ch - h * gain) / 2 - 0.1))
+        return {self.input_name: pixels}, [(transform.original_hw, gain, pad)]
+
+    def forward(self, inputs):
+        raw, = predictors.run_graph(self.session, inputs)
+        return torch.from_numpy(raw)
+
+    def decode(self, raw, geometry, threshold):
+        return decode_boxes(raw, geometry, threshold, self.postprocess)

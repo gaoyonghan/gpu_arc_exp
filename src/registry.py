@@ -5,17 +5,11 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "shared_image_template_boxes": ("src.lineages.detection.shared_image_template_boxes.pipeline", "SharedImageTemplateBoxes"),
-    "wilddet3d_2d": ("src.lineages.detection.wilddet3d_2d.pipeline", "WildDet3DBoxes"),
-
-    "native_box_detection": (
-        "src.lineages.detection.native_box_detection.pipeline",
-        "NativeBoxDetectionLineage",
-    ),
-    "query_box_detection": (
-        "src.lineages.detection.query_box_detection.pipeline",
-        "QueryBoxDetectionLineage",
-    ),
+    "multiscale_detection": "MultiscaleDetection",
+    "query_box_detection": "QueryBoxDetectionLineage",
+    "prompt_conditioned_detection": "PromptConditionedDetection",
+    "shared_image_template_boxes": "SharedImageTemplateBoxes",
+    "geometry_detection": "WildDet3DBoxes",
 }
 
 
@@ -25,17 +19,13 @@ def load_model_record(model_id, project_dir):
         record = records[model_id]
     except KeyError as error:
         raise KeyError(f"Model id is not registered: {model_id}") from error
-    if "model_config" in record:
-        recipe = load_json(Path(project_dir) / "registry" / record["model_config"])
-        record = {**recipe, **record}
-    record["model_id"] = model_id
-    return record
+    recipe = load_json(Path(project_dir) / "registry" / record["model_config"])
+    return {**recipe, "model_id": model_id, "task": record["task"]}
 
 
 def build_lineage(record, model_path, backend):
-    try:
-        module_name, class_name = LINEAGES[record["lineage"]]
-    except KeyError as error:
-        raise KeyError(f"No lineage registered for: {record['lineage']}") from error
-    lineage_type = getattr(import_module(module_name), class_name)
-    return lineage_type.from_record(record, model_path, backend)
+    name = record["lineage"]
+    if name not in LINEAGES:
+        raise ValueError(f"Unsupported detection lineage: {name}")
+    pipeline = import_module(f"src.lineages.detection.{name}.pipeline")
+    return getattr(pipeline, LINEAGES[name]).from_record(record, model_path, backend)

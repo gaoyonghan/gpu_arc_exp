@@ -1,5 +1,4 @@
 """WildDet3D native RGB/text prediction with the pinned MX configuration."""
-import json
 import sys
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -77,15 +76,14 @@ class WildDet3DBoxes:
         categories = request['categories']
         if not categories or not all(isinstance(name, str) and name.strip() for name in categories):
             raise ValueError('request.categories requires ordered text prompts')
-        geometry = json.loads(Path(request['geometry_config']).read_text())['model_config']
+        geometry = record['geometry_network']
         def local_geometry(model_cls, path, **kwargs):
             if str(path) != 'pretrained/lingbot-depth/postrain-dc-vitl14/model.pt':
                 raise ValueError(f'Unexpected geometry checkpoint: {path}')
             return model_cls(**geometry)
 
         params = get_wilddet3d_hyperparams_cfg(num_epochs=12, samples_per_gpu=4, workers_per_gpu=4, base_lr=1e-4)
-        config, _ = get_wilddet3d_cfg(params=params, sam3_checkpoint=None, geometry_backend_type='lingbot_depth',
-                                      lingbot_encoder_freeze_blocks=21, backbone_freeze_blocks=28, canonical_rotation=True)
+        config, _ = get_wilddet3d_cfg(params=params, sam3_checkpoint=None, **record['network'])
         config.init_args.sam3_checkpoint = None
         config.init_args.sam3_model = class_config('sam3.model_builder.build_sam3_image_model',
             checkpoint_path=None, load_from_HF=False, device='cpu', eval_mode=False,

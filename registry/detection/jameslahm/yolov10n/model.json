@@ -1,24 +1,24 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "yolov10"
+    "loader": "yolov10",
+    "preprocessor": "yolo_pixels"
   },
   "options": {
     "imgsz": 640,
     "iou": 0.7,
     "max_det": 300
   },
-  "box_recipe": {
-    "preprocess": {
-      "size": 640,
-      "geometry": "letterbox",
-      "auto_stride": true,
-      "round_inverse_pad": true
-    },
-    "postprocess": {
-      "head": "one_to_one",
-      "filter_by_score": true,
-      "max_det": 300,
-      "round_export": false
-    }
+  "preprocess": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true
+  },
+  "postprocess": {
+    "head": "one_to_one",
+    "filter_by_score": true,
+    "max_det": 300,
+    "round_export": false
   }
 }

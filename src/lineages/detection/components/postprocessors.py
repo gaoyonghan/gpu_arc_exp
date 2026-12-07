@@ -6,8 +6,13 @@ infer a detector family, reorder candidates implicitly, or consult ground truth.
 from collections.abc import Mapping
 
 import numpy as np
-import torch
-from torchvision.ops import batched_nms, box_convert, clip_boxes_to_image, nms
+from importlib.util import find_spec
+
+# ONNX-only environments execute the NumPy operations without installing PyTorch.
+if find_spec("torch") is not None:
+    import torch
+    from torchvision.ops import batched_nms, box_convert, clip_boxes_to_image, nms
+
 
 def select_output(output, key):
     """Gather a named field or positional output without processing its value."""

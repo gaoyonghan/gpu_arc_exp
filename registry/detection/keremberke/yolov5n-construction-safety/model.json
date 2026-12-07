@@ -1,27 +1,27 @@
 {
+  "lineage": "multiscale_detection",
   "components": {
-    "loader": "yolov5"
+    "loader": "yolov5",
+    "preprocessor": "yolov5_rect"
   },
-  "rect_recipe": {
-    "checkpoint": {
-      "sha256": "3ce9a9eaf22c56759786ff7a52952d0d09c38877a53ce3eb016db2b2baceb989",
-      "half": true
-    },
-    "preprocess": {
-      "size": 640,
-      "rounding": "floor",
-      "stride_padding": 0.5,
-      "downsample": "area",
-      "upsample": "bilinear",
-      "pad_value": 114,
-      "divisor": 255
-    },
-    "postprocess": {
-      "multi_label": true,
-      "class_offset": 7680,
-      "max_candidates": 30000,
-      "iou": 0.6,
-      "max_det": 300
-    }
+  "weights": {
+    "sha256": "3ce9a9eaf22c56759786ff7a52952d0d09c38877a53ce3eb016db2b2baceb989",
+    "half": true
+  },
+  "preprocess": {
+    "size": 640,
+    "rounding": "floor",
+    "stride_padding": 0.5,
+    "downsample": "area",
+    "upsample": "bilinear",
+    "pad_value": 114,
+    "divisor": 255
+  },
+  "postprocess": {
+    "multi_label": true,
+    "class_offset": 7680,
+    "max_candidates": 30000,
+    "iou": 0.6,
+    "max_det": 300
   }
 }

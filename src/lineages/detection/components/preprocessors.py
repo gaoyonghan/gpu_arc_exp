@@ -6,19 +6,24 @@ backend and order; it may keep using a native processor for the same steps.
 
 from dataclasses import dataclass
 import math
-import torch
+from importlib.util import find_spec
+
+# ONNX-only environments execute the NumPy operations without installing PyTorch.
+if find_spec("torch") is not None:
+    import torch
+    from torchvision.transforms.functional import InterpolationMode, resize as tv_resize
+    import torch.nn.functional as F
+
 import numpy as np
 from PIL import Image, ImageOps
 
 from ....data.detection_inputs import DetectionInputs
-from ..query_box_detection.components.text_operations import (
+from .text_operations import (
     build_grounding_caption,
     dino_label,
 )
-from ..shared_image_template_boxes.operations import batches, canonicalize_label
+from .text_operations import batches, canonicalize_label
 
-from torchvision.transforms.functional import InterpolationMode, resize as tv_resize
-import torch.nn.functional as F
 from .registry import apply_steps
 
 
@@ -231,14 +236,16 @@ def resize_tensor(image, *, interpolation, antialias, **geometry):
     return resize(image, hw, backend="torchvision", interpolation=interpolation, antialias=antialias)
 
 
-def batch_pixels(images, steps, pixel_mask):
+def batch_pixels(images, steps, pixel_mask, *, pad_batch=False):
     pixels = [apply_steps(image, steps) for image in images]
-    if not pixel_mask:
+    if not (pixel_mask or pad_batch):
         return {"pixel_values": stack(pixels)}
     canvas = tuple(map(max, zip(*(pixel.shape[-2:] for pixel in pixels))))
     padded, borders = zip(*(pad(pixel, canvas) for pixel in pixels))
-    return {"pixel_values": stack(padded),
-            "pixel_mask": stack([valid_mask(canvas, border) for border in borders])}
+    batch = {"pixel_values": stack(padded)}
+    if pixel_mask:
+        batch["pixel_mask"] = stack([valid_mask(canvas, border) for border in borders])
+    return batch
 
 
 def aspect_order(records, image_hw):
@@ -320,7 +327,7 @@ def resize_image(image, *, interpolation, **size):
 
 
 def chw_float(image):
-    import torch
+
 
     return layout(torch.from_numpy(np.array(image, copy=True))).float()
 

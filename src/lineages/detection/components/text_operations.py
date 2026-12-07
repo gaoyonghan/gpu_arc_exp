@@ -1,5 +1,11 @@
-from typing import Any, Sequence
-import torch
+import re
+from typing import Any, Iterable, Sequence
+from importlib.util import find_spec
+
+# ONNX-only environments execute the NumPy operations without installing PyTorch.
+if find_spec("torch") is not None:
+    import torch
+
 
 def dino_label(value: str) -> str:
     return " ".join(value.replace("_", " ").replace("(", " ").replace(")", " ").split()).lower()
@@ -41,3 +47,16 @@ def grounding_positive_map(tokenizer, caption, spans, width, device):
     if (sums == 0).any():
         raise RuntimeError("Grounding DINO 类别提示词被截断，无法构造官方 positive-map")
     return positive_map / sums
+
+
+def batches(items: Sequence[Any], batch_size: int) -> Iterable[Sequence[Any]]:
+    for start in range(0, len(items), batch_size):
+        yield items[start : start + batch_size]
+
+
+def canonicalize_label(value: str) -> str:
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9- ]", " ", value)
+    value = re.sub(r"\s+", " ", value)
+    value = re.sub(r"-+", "-", value)
+    return value.strip()

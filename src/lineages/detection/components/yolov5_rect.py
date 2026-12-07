@@ -3,9 +3,7 @@ import numpy as np
 import torch
 from yolov5.models.common import DetectMultiBackend
 
-from ...components import loaders, postprocessors as post, preprocessors as pre
-from ...components.predictors import forward
-from .rectangular import RectangularBatches
+from . import loaders, postprocessors as post, preprocessors as pre
 from yolov5.models.common import Bottleneck, C3, Concat, Conv, SPPF
 from yolov5.models.yolo import Detect, DetectionModel
 
@@ -54,15 +52,7 @@ def decode_image(raw, geometry, threshold, cfg):
     return post.detection_rows(boxes, scores, labels[keep].tolist())
 
 
-class YoloV5RectBoxes(RectangularBatches):
-    def __init__(self, weights, device, recipe):
-        self.model = load_rect_detector(weights, device, recipe['checkpoint'])
-        self.preprocess = recipe['preprocess']
-        self.postprocess = recipe['postprocess']
-
-    def predict_batch(self, images, threshold):
-        tensor, geometry = prepare_batch(images, self.model, self.preprocess)
-        raw = forward(self.model, tensor, augment=False)
-        predictions = raw[0] if isinstance(raw, (tuple, list)) else raw
-        return [decode_image(rows, transform, threshold, self.postprocess)
-                for rows, transform in zip(predictions, geometry, strict=True)]
+def decode_batch(raw, geometry, threshold, cfg):
+    predictions = raw[0] if isinstance(raw, (tuple, list)) else raw
+    return [decode_image(rows, transform, threshold, cfg)
+            for rows, transform in zip(predictions, geometry, strict=True)]
