@@ -1,5 +1,5 @@
 import torch
-
+from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
 class TextDetectorBase:
     def __init__(self, record, model_path, backend):
@@ -23,7 +23,7 @@ class TextDetectorBase:
 
 
 def load_model(spec, model_path, dtype, device):
-    from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
+    
 
     processor_kwargs = {}
     if spec["family"] == "grounding_dino":
