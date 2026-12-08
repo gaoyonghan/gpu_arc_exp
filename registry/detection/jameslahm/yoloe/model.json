@@ -3,25 +3,113 @@
   "components": {
     "loader": "yoloe",
     "preprocessor": "yolo_pixels",
-    "predictor": "native_forward",
     "postprocessor": "yolo_boxes"
-  },
-  "options": {
-    "max_det": 1000
   },
   "preprocess": {
     "size": 640,
     "geometry": "validation_square",
     "auto_stride": false,
     "round_inverse_pad": false,
-    "downsample": "bilinear"
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
   },
   "postprocess": {
     "head": "class_scores",
-    "multi_label": true,
-    "iou": 0.7,
     "max_det": 1000,
-    "round_export": true
+    "round_export": true,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "select": {
+        "type": "positive_candidates",
+        "kwargs": {
+          "multi_label": true
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.7,
+          "max_wh": 7680
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "round": {
+        "type": "round_export",
+        "kwargs": {}
+      }
+    }
   },
-  "batch_policy": "native"
+  "batch_policy": "native",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "yoloe-11s-seg-pf.pt": "22ed131030aaf1985d34f2ed58576c2fb7f30d5dbe0c435574a1c073c475920f",
+      "yoloe-11s-seg.pt": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3",
+      "mobileclip_blt.pt": "670844f7a886dd6eff7a9285adfc53f3d3c889c03bfc8354010cb5c6bf27441a"
+    },
+    "max_det": 1000
+  }
 }

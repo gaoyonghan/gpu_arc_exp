@@ -1,76 +1,80 @@
 {
   "lineage": "query_box_detection",
   "network": {
-    "activation_dropout": 0.0,
-    "activation_function": "relu",
-    "attention_dropout": 0.0,
-    "auxiliary_loss": false,
-    "backbone": "resnet50",
-    "backbone_config": null,
-    "backbone_kwargs": {
-      "in_chans": 3,
-      "out_indices": [
-        1,
-        2,
-        3,
-        4
-      ]
-    },
-    "bbox_cost": 5,
-    "bbox_loss_coefficient": 5,
-    "class_cost": 2,
-    "cls_loss_coefficient": 2,
-    "d_model": 256,
-    "decoder_attention_heads": 8,
-    "decoder_ffn_dim": 2048,
-    "decoder_layerdrop": 0.0,
-    "decoder_layers": 6,
-    "dice_loss_coefficient": 1,
-    "dilation": false,
-    "dropout": 0.1,
-    "encoder_attention_heads": 8,
-    "encoder_ffn_dim": 2048,
-    "encoder_layerdrop": 0.0,
-    "encoder_layers": 6,
-    "focal_alpha": 0.25,
-    "giou_cost": 2,
-    "giou_loss_coefficient": 2,
-    "id2label": {
-      "0": "bag",
-      "1": "bottom",
-      "2": "dress",
-      "3": "hat",
-      "4": "outer",
-      "5": "shoes",
-      "6": "top"
-    },
-    "init_std": 0.02,
-    "init_xavier_std": 1.0,
-    "is_encoder_decoder": true,
-    "label2id": {
-      "bag": 0,
-      "bottom": 1,
-      "dress": 2,
-      "hat": 3,
-      "outer": 4,
-      "shoes": 5,
-      "top": 6
-    },
-    "mask_loss_coefficient": 1,
-    "max_position_embeddings": 1024,
-    "model_type": "conditional_detr",
-    "num_channels": 3,
-    "num_hidden_layers": 6,
-    "num_queries": 300,
-    "position_embedding_type": "sine",
-    "scale_embedding": false,
-    "torch_dtype": "float32",
-    "use_pretrained_backbone": true,
-    "use_timm_backbone": true
+    "type": "hf_detector",
+    "kwargs": {
+      "config": {
+        "activation_dropout": 0.0,
+        "activation_function": "relu",
+        "attention_dropout": 0.0,
+        "auxiliary_loss": false,
+        "backbone": "resnet50",
+        "backbone_config": null,
+        "backbone_kwargs": {
+          "in_chans": 3,
+          "out_indices": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "bbox_cost": 5,
+        "bbox_loss_coefficient": 5,
+        "class_cost": 2,
+        "cls_loss_coefficient": 2,
+        "d_model": 256,
+        "decoder_attention_heads": 8,
+        "decoder_ffn_dim": 2048,
+        "decoder_layerdrop": 0.0,
+        "decoder_layers": 6,
+        "dice_loss_coefficient": 1,
+        "dilation": false,
+        "dropout": 0.1,
+        "encoder_attention_heads": 8,
+        "encoder_ffn_dim": 2048,
+        "encoder_layerdrop": 0.0,
+        "encoder_layers": 6,
+        "focal_alpha": 0.25,
+        "giou_cost": 2,
+        "giou_loss_coefficient": 2,
+        "id2label": {
+          "0": "bag",
+          "1": "bottom",
+          "2": "dress",
+          "3": "hat",
+          "4": "outer",
+          "5": "shoes",
+          "6": "top"
+        },
+        "init_std": 0.02,
+        "init_xavier_std": 1.0,
+        "is_encoder_decoder": true,
+        "label2id": {
+          "bag": 0,
+          "bottom": 1,
+          "dress": 2,
+          "hat": 3,
+          "outer": 4,
+          "shoes": 5,
+          "top": 6
+        },
+        "mask_loss_coefficient": 1,
+        "max_position_embeddings": 1024,
+        "model_type": "conditional_detr",
+        "num_channels": 3,
+        "num_hidden_layers": 6,
+        "num_queries": 300,
+        "position_embedding_type": "sine",
+        "scale_embedding": false,
+        "torch_dtype": "float32",
+        "use_pretrained_backbone": false,
+        "use_timm_backbone": true
+      }
+    }
   },
   "components": {
-    "loader": "configured_hf_queries",
-    "predictor": "forward"
+    "loader": "configured_hf_queries"
   },
   "preprocess": [
     {
@@ -103,19 +107,59 @@
     }
   ],
   "postprocess": {
-    "scores_field": "logits",
-    "boxes_field": "pred_boxes",
     "score_steps": [
       {
         "type": "activate_scores",
         "mode": "sigmoid"
       }
     ],
-    "select": "topk_pairs",
-    "box_format": "cxcywh",
-    "top_k": 100
+    "select": {
+      "type": "topk_pairs",
+      "kwargs": {}
+    },
+    "top_k": 100,
+    "operations": {
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": false
+        }
+      },
+      "restore": {
+        "type": "scale_normalized",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "scores": {
+        "type": "select_output",
+        "kwargs": {
+          "key": "logits"
+        }
+      },
+      "boxes": {
+        "type": "select_output",
+        "kwargs": {
+          "key": "pred_boxes"
+        }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true
+        }
+      }
+    }
   },
-  "pixel_mask": false,
   "weights": {
     "file": "model.safetensors",
     "reader": {
@@ -129,5 +173,14 @@
       "type": "bind_state_dict"
     }
   },
-  "pad_batch": true
+  "batch": {
+    "type": "batch_pixels",
+    "kwargs": {
+      "pixel_mask": false,
+      "pad_batch": true
+    }
+  },
+  "forward": {
+    "type": "forward"
+  }
 }

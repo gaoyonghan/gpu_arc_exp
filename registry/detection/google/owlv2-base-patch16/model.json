@@ -1,22 +1,24 @@
 {
   "lineage": "shared_image_template_boxes",
   "network": {
-    "initializer_factor": 1.0,
-    "logit_scale_init_value": 2.6592,
-    "model_type": "owlv2",
-    "projection_dim": 512,
-    "text_config": {
-      "model_type": "owlv2_text_model"
-    },
-    "torch_dtype": "float32",
-    "vision_config": {
-      "image_size": 960,
-      "model_type": "owlv2_vision_model",
-      "patch_size": 16
+    "type": "hf_prompt_detector",
+    "kwargs": {
+      "config": {
+        "initializer_factor": 1.0,
+        "logit_scale_init_value": 2.6592,
+        "model_type": "owlv2",
+        "projection_dim": 512,
+        "text_config": {
+          "model_type": "owlv2_text_model"
+        },
+        "torch_dtype": "float32",
+        "vision_config": {
+          "image_size": 960,
+          "model_type": "owlv2_vision_model",
+          "patch_size": 16
+        }
+      }
     }
-  },
-  "options": {
-    "max_detections": 300
   },
   "preprocess": [
     {
@@ -64,25 +66,67 @@
         "mode": "sigmoid"
       }
     ],
-    "select": "topk_pairs",
-    "unpad": {
-      "epsilon": 1e-06
-    },
-    "inclusive_threshold": true
+    "operations": {
+      "merge": {
+        "type": "mean_template_logits"
+      },
+      "select": {
+        "type": "topk_pairs",
+        "kwargs": {
+          "k": 300
+        }
+      },
+      "unpad": {
+        "type": "unpad_square_cxcywh",
+        "kwargs": {
+          "epsilon": 1e-06
+        }
+      },
+      "valid": {
+        "type": "valid_detections",
+        "kwargs": {
+          "box_format": "cxcywh"
+        }
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": true
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "scale": {
+        "type": "scale_normalized"
+      },
+      "format": {
+        "type": "detection_rows"
+      }
+    }
   },
   "text": {
     "backbone": "owlv2",
-    "templates": [
-      "itap of a {}.",
-      "a bad photo of the {}.",
-      "a origami {}.",
-      "a photo of the large {}.",
-      "a {} in a video game.",
-      "art of the {}.",
-      "a photo of the small {}."
-    ],
     "chunk_size": 256,
-    "max_length": 16
+    "max_length": 16,
+    "prompts": {
+      "type": "template_prompts",
+      "kwargs": {
+        "templates": [
+          "itap of a {}.",
+          "a bad photo of the {}.",
+          "a origami {}.",
+          "a photo of the large {}.",
+          "a {} in a video game.",
+          "art of the {}.",
+          "a photo of the small {}."
+        ]
+      }
+    }
   },
   "weights": {
     "file": "model.safetensors",
@@ -96,5 +140,8 @@
     "bind": {
       "type": "bind_state_dict"
     }
+  },
+  "batch": {
+    "type": "stack"
   }
 }

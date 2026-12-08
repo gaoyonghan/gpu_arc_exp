@@ -3,7 +3,8 @@ import numpy as np
 from dataclasses import dataclass
 import torch
 
-from . import loaders, predictors, preprocessors as pre
+from . import loaders
+from .registry import bind_slots
 
 
 @dataclass
@@ -14,17 +15,8 @@ class YoloGraph:
     dtype: type
 
 
-def load_graph(path, device):
-    providers = ['CPUExecutionProvider']
-    required = providers[0]
-    if device.type == 'cuda':
-        import onnxruntime as ort
-        required = next((name for name in ('CUDAExecutionProvider', 'MACAExecutionProvider')
-                         if name in ort.get_available_providers()), None)
-        if required is None:
-            raise RuntimeError('No ONNX GPU provider available; select cpu for CPU inference')
-        providers.insert(0, (required, {'device_id': device.index or 0}))
-    session = loaders.open_onnx_session(path, providers, required_provider=required)
+def load_graph(path, backend):
+    session = backend.open_session(path)
     signature = loaders.read_graph_signature(session)
     (input_name, field), = signature['inputs'].items()
     batch, channels, height, width = field['shape']
@@ -35,16 +27,22 @@ def load_graph(path, device):
     return YoloGraph(session, input_name, canvas, dtype)
 
 
-def prepare(images, *, graph, recipe):
+def bind_graph_images(config):
+    return bind_slots('preprocess', config['operations'], {
+        'letterbox': (2, ()), 'layout': (1, ()), 'rescale': (1, ('dtype',)),
+    })
+
+
+def prepare(images, *, graph, operations):
     image, = images
-    frame, transform = pre.letterbox(np.asarray(image), graph.canvas, value=recipe['pad_value'])
-    pixels = pre.layout(frame)[None].astype(graph.dtype) / graph.dtype(recipe['divisor'])
+    frame, transform = operations['letterbox'](np.asarray(image), graph.canvas)
+    pixels = operations['rescale'](operations['layout'](frame)[None], dtype=graph.dtype)
     gain = transform.ratio_pad[0][0]
     h, w = transform.original_hw
     ch, cw = graph.canvas
     pad = (round((cw - w * gain) / 2 - 0.1), round((ch - h * gain) / 2 - 0.1))
     return {graph.input_name: pixels}, [(transform.original_hw, gain, pad)]
 
-def run_graph(graph, inputs):
-    raw, = predictors.run_graph(graph.session, inputs)
+def graph_tensor_output(run, session, inputs):
+    raw, = run(session, inputs)
     return torch.from_numpy(raw)

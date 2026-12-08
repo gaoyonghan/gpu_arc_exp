@@ -13,6 +13,13 @@ LINEAGES = {
 }
 
 
+_MODEL_FIELDS = {
+    'batch', 'batch_policy', 'checkpoint', 'components', 'fixed_inputs', 'forward',
+    'geometry_network', 'lineage', 'network', 'options', 'postprocess', 'preprocess',
+    'serialized', 'text', 'weights',
+}
+
+
 def load_model_record(model_id, project_dir):
     records = load_json(Path(project_dir) / "registry" / "models.json")
     try:
@@ -20,6 +27,11 @@ def load_model_record(model_id, project_dir):
     except KeyError as error:
         raise KeyError(f"Model id is not registered: {model_id}") from error
     recipe = load_json(Path(project_dir) / "registry" / record["model_config"])
+    unknown = recipe.keys() - _MODEL_FIELDS
+    if unknown:
+        raise ValueError(f'{model_id}: unknown model configuration fields: {sorted(unknown)}')
+    if 'weights' in recipe and 'checkpoint' in recipe:
+        raise ValueError(f'{model_id}: set either weights or checkpoint')
     return {**recipe, "model_id": model_id, "task": record["task"]}
 
 

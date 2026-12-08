@@ -9,4 +9,8 @@ def run_graph(session, feeds, *, output_names=None):
     return session.run(output_names, feeds)
 
 
-OPERATIONS = {'forward': forward, 'run_graph': run_graph}
+def forward_first(model, inputs):
+    return forward(model, inputs)[0]
+
+
+OPERATIONS = {fn.__name__: fn for fn in (forward, run_graph, forward_first)}

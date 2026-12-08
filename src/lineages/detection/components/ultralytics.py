@@ -1,6 +1,3 @@
-from pathlib import Path
-
-
 def checkpoint_classes(profile):
     """Classes stored by the two supported legacy Ultralytics checkpoint formats."""
     from torch import nn
@@ -22,13 +19,16 @@ def checkpoint_classes(profile):
     raise ValueError(f"Unknown checkpoint format: {profile}")
 
 
+def build_yolov10(*, model, task, names):
+    from ultralytics import YOLOv10
+
+    return YOLOv10(model=model, task=task, names=names)
+
+
 def load_ultralytics_model(weights, loader, checkpoint_format=None):
     if loader == "yolov10":
         from ultralytics import YOLOv10 as factory
 
-        path = Path(weights)
-        if path.suffix == ".safetensors":
-            return factory.from_pretrained(str(path.parent))
     else:
         from ultralytics import YOLO as factory
 

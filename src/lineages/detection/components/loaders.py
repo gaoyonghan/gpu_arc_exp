@@ -27,6 +27,45 @@ def build_transformers_config(parameters):
     return AutoConfig.for_model(model_type, **options)
 
 
+def build_detection_config(parameters):
+    config = build_transformers_config(parameters)
+    # The local detector checkpoint contains the backbone parameters as well.
+    if hasattr(config, 'use_pretrained_backbone'):
+        config.use_pretrained_backbone = False
+    return config
+
+
+def hf_detector(*, config):
+    from transformers import AutoModelForObjectDetection
+
+    return AutoModelForObjectDetection.from_config(build_detection_config(config))
+
+
+def hf_detr_segmentation(*, config):
+    from transformers import DetrForSegmentation
+
+    return DetrForSegmentation(build_detection_config(config))
+
+
+def assembled_detr(*, config):
+    from .detr_network import QueryDetector
+
+    return QueryDetector(build_detection_config(config))
+
+
+def hf_prompt_detector(*, config):
+    from transformers import AutoModelForZeroShotObjectDetection
+
+    return AutoModelForZeroShotObjectDetection.from_config(build_transformers_config(config))
+
+
+def load_configured_network(path, network, checkpoint):
+    from .registry import bind_operation
+
+    model = bind_operation('loader', network)()
+    return bind_checkpoint(model, Path(path) / checkpoint['file'], checkpoint)
+
+
 def read_checkpoint(path, *, mmap=False, numpy_scalar_metadata=False):
     """Read tensors on CPU; never fall back to executing a serialized module."""
     path = Path(path)
@@ -51,16 +90,17 @@ def build_weighted_network(factory, config, path, weights, *, dtype=None):
 
 def bind_checkpoint(model, file, recipe):
     """Read and validate a tensor checkpoint before copying parameters to the model."""
-    from .registry import configured_steps
+    from .registry import bind_operation
 
-    def operation(spec):
-        return configured_steps('loader', [spec])[0]
-
-    state = operation(recipe['reader'])(file)
-    state = operation(recipe['extract'])(state)
-    for transform in configured_steps('loader', recipe['transforms']):
+    reader = bind_operation('loader', recipe['reader'], inputs=('file',))
+    extract = bind_operation('loader', recipe['extract'], inputs=('checkpoint',))
+    transforms = [bind_operation('loader', spec, inputs=('state',), runtime=('model',))
+                  for spec in recipe['transforms']]
+    bind = bind_operation('loader', recipe['bind'], inputs=('model', 'state'))
+    state = extract(reader(file))
+    for transform in transforms:
         state = transform(state, model=model)
-    return operation(recipe['bind'])(model, state)
+    return bind(model, state)
 
 
 def restore_tied_parameters(state, *, model):
@@ -136,6 +176,10 @@ def restore_serialized_module(factory, path, *, expected_sha256):
     Supply the digest from an independently trusted manifest. A digest only
     verifies file identity; it cannot make an untrusted pickle safe.
     """
+    return factory(str(verify_artifact(path, expected_sha256)))
+
+
+def verify_artifact(path, expected_sha256):
     path = Path(path).resolve(strict=True)
     digest = sha256()
     with path.open('rb') as stream:
@@ -143,7 +187,7 @@ def restore_serialized_module(factory, path, *, expected_sha256):
             digest.update(chunk)
     if digest.hexdigest() != expected_sha256:
         raise ValueError(f'Checkpoint checksum mismatch: {path}')
-    return factory(str(path))
+    return path
 
 
 def prepare_module(model, runtime, *, dtype=None):
@@ -158,8 +202,10 @@ def open_onnx_session(path, providers, *, required_provider=None):
     if not providers:
         raise ValueError('Specify at least one execution provider')
     session = ort.InferenceSession(str(Path(path).resolve(strict=True)), providers=providers)
-    if required_provider is not None and required_provider not in session.get_providers():
-        raise RuntimeError(f'Required ONNX provider did not initialize: {required_provider}')
+    if required_provider is not None:
+        if required_provider not in session.get_providers():
+            raise RuntimeError(f'Required ONNX provider did not initialize: {required_provider}')
+        session.disable_fallback()
     return session
 
 
@@ -175,8 +221,12 @@ def install_vocabulary(model, vocabulary, names):
     return model
 
 
+from .ultralytics import build_yolov10
+
+
 OPERATIONS = {f.__name__: f for f in (
-    build_model, build_transformers_config, load_pretrained_local, read_checkpoint, extract_state_dict,
+    hf_detector, hf_detr_segmentation, assembled_detr, hf_prompt_detector,
+    build_yolov10, build_model, build_transformers_config, load_pretrained_local, read_checkpoint, extract_state_dict,
     restore_tied_parameters, drop_nonpersistent_buffers, rename_state_keys,
     strip_state_prefix, bind_state_dict, restore_serialized_module, prepare_module,
     open_onnx_session, read_graph_signature, install_vocabulary,

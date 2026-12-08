@@ -3,30 +3,75 @@
   "components": {
     "loader": "nemotron",
     "preprocessor": "fit_canvas",
-    "predictor": "forward_first",
     "postprocessor": "yolox"
   },
   "postprocess": {
     "score_threshold": "threshold",
-    "reading_order": {
-      "column": [
-        [
-          0,
-          true
-        ],
-        [
-          1,
-          true
-        ]
-      ]
-    },
     "parameters": {
       "min_bbox_size": 0,
       "normalize_boxes": true,
-      "conf_thresh": 0.01,
-      "iou_thresh": 0.25,
-      "class_agnostic": false,
       "threshold": 0.05
+    },
+    "operations": {
+      "select": {
+        "type": "best_per_query"
+      },
+      "combine": {
+        "type": "combine_objectness"
+      },
+      "initial_filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "threshold": 0.01,
+          "inclusive": true
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.25,
+          "agnostic": false
+        }
+      },
+      "clip": {
+        "type": "clip_xyxy"
+      },
+      "class_filter": {
+        "type": "threshold_mask"
+      },
+      "request_filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": true
+        }
+      },
+      "format": {
+        "type": "detection_rows"
+      },
+      "reading_order": {
+        "type": "reorder_groups",
+        "kwargs": {
+          "rules": {
+            "column": [
+              [
+                0,
+                true
+              ],
+              [
+                1,
+                true
+              ]
+            ]
+          }
+        }
+      }
     }
   },
   "network": {
@@ -73,7 +118,32 @@
       1024,
       1024
     ],
-    "pad_value": 114
+    "operations": {
+      "layout": {
+        "type": "layout"
+      },
+      "size": {
+        "type": "resize_hw"
+      },
+      "resize": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "torch"
+        }
+      },
+      "clip": {
+        "type": "clip_pixels"
+      },
+      "pad": {
+        "type": "pad",
+        "kwargs": {
+          "value": 114
+        }
+      }
+    }
   },
-  "batch_policy": "single"
+  "batch_policy": "single",
+  "forward": {
+    "type": "forward_first"
+  }
 }

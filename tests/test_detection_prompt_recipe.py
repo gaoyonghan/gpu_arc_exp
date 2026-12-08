@@ -16,8 +16,10 @@ class PromptRecipeTest(unittest.TestCase):
     def detector(self, **changes):
         record = load_model_record('omlab/omdet-turbo-swin-tiny-hf', ROOT)
         record['request'] = {'categories': ['cat']}
+        if 'box_format' in changes:
+            record['postprocess']['operations']['convert']['kwargs']['source'] = changes.pop('box_format')
         record['postprocess'].update(changes)
-        with patch.object(pipeline, 'load_pretrained_local'), patch.object(pipeline, 'build_transformers_config'), patch.object(pipeline, 'build_weighted_network'):
+        with patch.object(pipeline, 'load_pretrained_local'), patch.object(pipeline, 'load_configured_network'):
             return build_lineage(record, ROOT, SimpleNamespace(device=torch.device('cpu')))
 
     def test_score_and_box_settings_act_on_raw_fields_before_thresholding(self):

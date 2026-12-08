@@ -3,7 +3,8 @@ import numpy as np
 import torch
 from yolov5.models.common import DetectMultiBackend
 
-from . import loaders, postprocessors as post, preprocessors as pre
+from . import loaders
+from .registry import bind_slots
 from yolov5.models.common import Bottleneck, C3, Concat, Conv, SPPF
 from yolov5.models.yolo import Detect, DetectionModel
 
@@ -18,41 +19,57 @@ def load_rect_detector(weights, device, recipe):
     return loaders.restore_serialized_module(load, weights, expected_sha256=recipe['sha256'])
 
 
-def prepare_batch(images, model, cfg):
+def bind_rect_images(config):
+    return bind_slots('preprocess', config['operations'], {
+        'canvas': (3, ()), 'size': (1, ('canvas',)), 'downsample': (2, ()),
+        'upsample': (2, ()), 'letterbox': (2, ()), 'layout': (1, ()),
+        'stack': (1, ('dtype', 'device')), 'rescale': (1, ()),
+    })
+
+
+def prepare_batch(images, model, cfg, operations):
     sizes = [(image.height, image.width) for image in images]
     side = cfg['size']
-    canvas = pre.rect_batch_hw(sizes, side, int(model.stride), cfg['stride_padding'])
+    canvas = operations['canvas'](sizes, side, int(model.stride))
     frames, geometry = [], []
     for image, (h, w) in zip(images, sizes, strict=True):
         pixels = np.asarray(image)
-        rh, rw = pre.resize_hw((h, w), canvas=(side, side), rounding=cfg['rounding'], cap_canvas=False)
+        rh, rw = operations['size']((h, w), canvas=(side, side))
         if side != max(h, w):
-            interpolation = cfg['downsample'] if side < max(h, w) else cfg['upsample']
-            pixels = pre.resize(pixels, (rh, rw), backend='cv2', interpolation=interpolation)
-        pixels, transform = pre.letterbox(pixels, canvas, scaleup=False, value=cfg['pad_value'])
-        frames.append(pre.layout(pixels))
+            resize = operations['downsample' if side < max(h, w) else 'upsample']
+            pixels = resize(pixels, (rh, rw))
+        pixels, transform = operations['letterbox'](pixels, canvas)
+        frames.append(operations['layout'](pixels))
         geometry.append(((h, w), rh / h, transform.ratio_pad[1]))
     dtype = torch.float16 if model.fp16 else torch.float32
-    tensor = pre.stack(frames, dtype=dtype, device=model.device)
-    return pre.rescale(tensor, None, divisor=cfg['divisor']), geometry
+    tensor = operations['stack'](frames, dtype=dtype, device=model.device)
+    return operations['rescale'](tensor), geometry
 
 
-def decode_image(raw, geometry, threshold, cfg):
+def bind_rect_boxes(config):
+    return bind_slots('postprocess', config['operations'], {
+        'filter': (2, ()), 'combine': (2, ()), 'select': (2, ()),
+        'convert': (1, ()), 'rank': (1, ()), 'nms': (3, ()),
+        'restore': (3, ()), 'clip': (2, ()), 'round': (2, ()), 'format': (3, ()),
+    })
+
+
+def decode_image(raw, geometry, threshold, cfg, operations):
     original, gain, pad = geometry
-    candidates = raw[post.threshold_mask(raw[:, 4], threshold)]
-    probabilities = post.combine_objectness(candidates[:, 5:], candidates[:, 4:5])
-    scores, ids, labels = post.positive_candidates(probabilities, threshold, multi_label=cfg['multi_label'])
-    boxes = post.convert_boxes(candidates[:, :4], source='cxcywh', target='xyxy')[ids].float()
+    candidates = raw[operations['filter'](raw[:, 4], threshold)]
+    probabilities = operations['combine'](candidates[:, 5:], candidates[:, 4:5])
+    scores, ids, labels = operations['select'](probabilities, threshold)
+    boxes = operations['convert'](candidates[:, :4])[ids].float()
     scores = scores.float()
-    ranked = post.rank_indices(scores, descending=True, stable=False)[:cfg['max_candidates']]
+    ranked = operations['rank'](scores)[:cfg['max_candidates']]
     boxes, scores, labels = boxes[ranked], scores[ranked], labels[ranked]
-    keep = post.class_nms(boxes, scores, labels, cfg['iou'], max_wh=cfg['class_offset'])[:cfg['max_det']]
-    boxes = post.clip_xyxy(post.undo_letterbox(boxes[keep], gain, pad), original)
-    boxes, scores = post.round_export(boxes, scores[keep])
-    return post.detection_rows(boxes, scores, labels[keep].tolist())
+    keep = operations['nms'](boxes, scores, labels)[:cfg['max_det']]
+    boxes = operations['clip'](operations['restore'](boxes[keep], gain, pad), original)
+    boxes, scores = operations['round'](boxes, scores[keep])
+    return operations['format'](boxes, scores, labels[keep].tolist())
 
 
-def decode_batch(raw, geometry, threshold, cfg):
+def decode_batch(raw, geometry, threshold, cfg, operations):
     predictions = raw[0] if isinstance(raw, (tuple, list)) else raw
-    return [decode_image(rows, transform, threshold, cfg)
+    return [decode_image(rows, transform, threshold, cfg, operations)
             for rows, transform in zip(predictions, geometry, strict=True)]

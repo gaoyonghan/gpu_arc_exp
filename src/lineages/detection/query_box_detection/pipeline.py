@@ -1,7 +1,5 @@
 """One class score vector and one normalized box per query."""
-from ..components import postprocessors as post
-from ..components import preprocessors as pre
-from ..components.registry import apply_steps, configured_steps, resolve
+from ..components.registry import apply_steps, bind_operation, bind_slots, configured_steps
 from ..components.hf_network import load_hf_model
 
 
@@ -13,15 +11,23 @@ class QueryBoxDetectionLineage:
             graph = OnnxDetrBoxes.from_record(record, model_path, backend)
             self.prepare, self.forward, self.decode = graph.prepare, graph.forward, graph.decode
             return
-        self.pad_batch = record.get('pad_batch', False)
         self.model = load_hf_model(model_path, record, backend)
         self.backend = backend
-        self.predict = resolve('forward', record['components']['predictor'])
+        self.predict = bind_operation('forward', record['forward'], inputs=('model',))
         self.image_steps = configured_steps('preprocess', record['preprocess'])
-        self.pixel_mask = record.get('pixel_mask', True)
+        self.batch = bind_operation('preprocess', record['batch'], inputs=('images', 'steps'))
         self.decode_config = record['postprocess']
         self.score_steps = configured_steps('postprocess', self.decode_config['score_steps'])
-        self.select = resolve('postprocess', self.decode_config['select'])
+        self.pair_selection = self.decode_config['select']['type'] == 'topk_pairs'
+        self.select = bind_operation('postprocess', self.decode_config['select'],
+                                     inputs=range(2 if self.pair_selection else 1))
+        slots = {'scores': (1, ()), 'boxes': (1, ()), 'convert': (1, ()),
+                 'filter': (2, ()), 'restore': (2, ()), 'rank': (1, ()), 'format': (3, ())}
+        if 'nms_limit' in self.decode_config:
+            slots['nms'] = (3, ())
+        if 'reading_order' in self.decode_config['operations']:
+            slots['reading_order'] = (1, ())
+        self.post = bind_slots('postprocess', self.decode_config['operations'], slots)
 
     @classmethod
     def from_record(cls, record, model_path, backend):
@@ -29,7 +35,7 @@ class QueryBoxDetectionLineage:
 
     def prepare(self, images):
         sizes = [(image.height, image.width) for image in images]
-        inputs = pre.batch_pixels(images, self.image_steps, self.pixel_mask, pad_batch=self.pad_batch)
+        inputs = self.batch(images, self.image_steps)
         return {k: self.backend.move_batch(v) for k, v in inputs.items()}, sizes
 
     def forward(self, inputs):
@@ -37,30 +43,29 @@ class QueryBoxDetectionLineage:
 
     def decode(self, outputs, sizes, threshold):
         cfg = self.decode_config
-        probabilities = apply_steps(post.select_output(outputs, cfg['scores_field']), self.score_steps)
-        boxes = post.convert_boxes(post.select_output(outputs, cfg['boxes_field']), source=cfg['box_format'], target='xyxy')
+        probabilities = apply_steps(self.post['scores'](outputs), self.score_steps)
+        boxes = self.post['convert'](self.post['boxes'](outputs))
         detections = []
         for candidates, coordinates, hw in zip(probabilities, boxes, sizes, strict=True):
-            if cfg['select'] == 'topk_pairs':
+            if self.pair_selection:
                 k = cfg.get('top_k', candidates.shape[0])
                 scores, query, labels = self.select(candidates, k)
                 coordinates = coordinates[query]
             else:
                 scores, labels = self.select(candidates)
-            if 'nms' in cfg:
-                nms = cfg['nms']
-                idx = post.class_nms(coordinates, scores, labels, nms['iou'])[:nms['limit']]
+            if 'nms' in self.post:
+                idx = self.post['nms'](coordinates, scores, labels)[:cfg['nms_limit']]
                 coordinates, scores, labels = coordinates[idx], scores[idx], labels[idx]
-            keep = post.threshold_mask(scores, threshold, inclusive=cfg.get('inclusive_threshold', False))
+            keep = self.post['filter'](scores, threshold)
             if 'reading_order_field' in cfg:
-                ranks = post.reading_order_ranks(getattr(outputs, cfg['reading_order_field'])[len(detections)])
+                ranks = self.post['reading_order'](getattr(outputs, cfg['reading_order_field'])[len(detections)])
                 reading = ranks[query][keep].argsort()
             else:
                 reading = slice(None)
             scores, labels = scores[keep][reading], labels[keep][reading]
-            original = post.scale_normalized(coordinates[keep][reading], hw)
-            order = post.rank_indices(scores, descending=True)
-            detections.append(post.detection_rows(original[order].tolist(), scores[order].tolist(), labels[order].tolist()))
+            original = self.post['restore'](coordinates[keep][reading], hw)
+            order = self.post['rank'](scores)
+            detections.append(self.post['format'](original[order].tolist(), scores[order].tolist(), labels[order].tolist()))
         return detections
 
     def predict_batch(self, images, threshold):

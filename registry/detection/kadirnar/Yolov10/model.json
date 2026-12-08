@@ -3,20 +3,103 @@
   "components": {
     "loader": "yolov10",
     "preprocessor": "yolo_pixels",
-    "predictor": "native_forward",
     "postprocessor": "yolo_boxes"
   },
-  "checkpoint_format": "ultralytics_v10",
   "preprocess": {
     "size": 640,
     "geometry": "validation_rect",
-    "downsample": "bilinear"
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
   },
   "postprocess": {
     "head": "one_to_one",
     "filter_by_score": false,
     "max_det": 300,
-    "round_export": true
+    "round_export": true,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "round": {
+        "type": "round_export",
+        "kwargs": {}
+      }
+    }
   },
-  "batch_policy": "rectangular"
+  "batch_policy": "rectangular",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "yolov10n.pt": "55e1563d55db0a2bf89446d30131f0462c23a56c87b9c73a64c2f73cb5959365"
+    },
+    "format": "ultralytics_v10"
+  }
 }

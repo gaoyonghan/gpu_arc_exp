@@ -341,10 +341,16 @@ def pad_to_canvas(image, *, canvas, value=0):
     return pad(image, canvas, value=value)[0]
 
 
+def rescale_graph_pixels(pixels, *, dtype, divisor):
+    return pixels.astype(dtype) / dtype(divisor)
+
+
 OPERATIONS = {
     fn.__name__: fn
     for fn in (
         chw_float,
+        rescale_graph_pixels,
+        batch_pixels,
         chw_uint8,
         resize_tensor,
         resize_to_canvas,

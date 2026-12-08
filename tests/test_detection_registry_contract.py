@@ -64,7 +64,7 @@ class QueryGraphRecipeExecution(unittest.TestCase):
     def test_graph_receives_configured_pixels_and_scores_follow_recipe_order(self):
         import numpy as np
         from PIL import Image
-        from types import SimpleNamespace
+        from src.runtime.onnx_backend import OnnxBackend
         from unittest.mock import patch
         from src.registry import build_lineage
 
@@ -85,7 +85,7 @@ class QueryGraphRecipeExecution(unittest.TestCase):
         image = Image.new('RGB', (8, 4), (20, 40, 60))
         with patch('src.lineages.detection.components.loaders.open_onnx_session', return_value=Graph()):
             def predict():
-                lineage = build_lineage(record, ROOT, SimpleNamespace(device_type='cpu'))
+                lineage = build_lineage(record, ROOT, OnnxBackend({'device': 'cpu'}))
                 rows, = lineage.predict_batch([image], .2)
                 return rows
 

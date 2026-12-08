@@ -3,7 +3,6 @@
   "components": {
     "loader": "yolov5",
     "preprocessor": "yolov5_rect",
-    "predictor": "native_forward",
     "postprocessor": "rect_boxes"
   },
   "weights": {
@@ -12,19 +11,112 @@
   },
   "preprocess": {
     "size": 640,
-    "rounding": "ceil",
-    "stride_padding": 0.5,
-    "downsample": "area",
-    "upsample": "bilinear",
-    "pad_value": 114,
-    "divisor": 255
+    "operations": {
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "size": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil",
+          "cap_canvas": false
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "area"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "value": 114
+        }
+      },
+      "layout": {
+        "type": "layout"
+      },
+      "stack": {
+        "type": "stack"
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
   },
   "postprocess": {
-    "multi_label": true,
-    "class_offset": 7680,
     "max_candidates": 30000,
-    "iou": 0.6,
-    "max_det": 300
+    "max_det": 300,
+    "operations": {
+      "filter": {
+        "type": "threshold_mask"
+      },
+      "combine": {
+        "type": "combine_objectness"
+      },
+      "select": {
+        "type": "positive_candidates",
+        "kwargs": {
+          "multi_label": true
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true,
+          "stable": false
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.6,
+          "max_wh": 7680
+        }
+      },
+      "restore": {
+        "type": "undo_letterbox"
+      },
+      "clip": {
+        "type": "clip_xyxy"
+      },
+      "round": {
+        "type": "round_export"
+      },
+      "format": {
+        "type": "detection_rows"
+      }
+    }
   },
-  "batch_policy": "rectangular"
+  "batch_policy": "rectangular",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  }
 }

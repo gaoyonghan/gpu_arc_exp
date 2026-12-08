@@ -4,8 +4,7 @@
     "weight": "onnx/model.onnx"
   },
   "components": {
-    "loader": "onnx_detr",
-    "predictor": "run_graph"
+    "loader": "onnx_detr"
   },
   "preprocess": [
     {
@@ -39,24 +38,18 @@
   ],
   "fixed_inputs": {
     "pixel_mask": {
-      "shape": [
-        1,
-        64,
-        64
-      ],
-      "dtype": "int64"
+      "type": "graph_mask",
+      "kwargs": {
+        "shape": [
+          1,
+          64,
+          64
+        ],
+        "dtype": "int64"
+      }
     }
   },
   "postprocess": {
-    "scores_output": {
-      "rank": 3,
-      "last_dim": 4,
-      "equal": false
-    },
-    "boxes_output": {
-      "rank": 3,
-      "last_dim": 4
-    },
     "score_steps": [
       {
         "type": "activate_scores",
@@ -67,8 +60,56 @@
         "index": -1
       }
     ],
-    "select": "best_per_query",
-    "box_format": "cxcywh",
-    "inclusive_threshold": true
+    "select": {
+      "type": "best_per_query",
+      "kwargs": {}
+    },
+    "operations": {
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": true
+        }
+      },
+      "restore": {
+        "type": "scale_normalized",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "scores": {
+        "type": "select_graph_output",
+        "kwargs": {
+          "rank": 3,
+          "last_dim": 4,
+          "equal": false
+        }
+      },
+      "boxes": {
+        "type": "select_graph_output",
+        "kwargs": {
+          "rank": 3,
+          "last_dim": 4
+        }
+      }
+    }
+  },
+  "forward": {
+    "type": "run_graph"
+  },
+  "batch": {
+    "type": "stack",
+    "kwargs": {
+      "backend": "numpy"
+    }
   }
 }

@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-from ..components import loaders, postprocessors as post, preprocessors as pre
-from ..components.registry import resolve
+from ..components import loaders
+from ..components.registry import bind_operation, bind_slots
 
 import torch
 
@@ -44,19 +44,18 @@ def cached_prompt_features(predictor, text_features):
         yield
 
 
-def prepare_camera_image(image, camera, config):
+def prepare_camera_image(image, camera, canvas, operations):
     """Prepare RGB pixels and the matching intrinsics for the native camera model."""
     original = (image.height, image.width)
-    canvas = tuple(config['canvas'])
-    resized = pre.resize_hw(original, canvas=canvas, rounding=config['rounding'])
-    pixels = pre.resize(pre.chw_float(image), resized, **config['resize'])
-    pixels = pre.normalize(pixels, **config['normalize'])
-    pixels, (left, top, right, bottom) = pre.pad(pixels, canvas, **config['padding'])
+    resized = operations['size'](original, canvas=canvas)
+    pixels = operations['resize'](operations['tensor'](image), resized)
+    pixels = operations['normalize'](pixels)
+    pixels, (left, top, right, bottom) = operations['pad'](pixels, canvas)
     # The publisher supplies (height ratio, width ratio) to its x/y intrinsic scaler.
     gains = np.asarray(resized, dtype=np.float64) / original
-    intrinsics = pre.camera_input(original, camera).copy()
+    intrinsics = operations['camera'](original, camera).copy()
     intrinsics[:2] *= gains.astype(np.float32)[:, None]
-    intrinsics = pre.camera_affine(intrinsics, offset_xy=(left, top))
+    intrinsics = operations['affine'](intrinsics, offset_xy=(left, top))
     return dict(images=pixels.contiguous()[None], intrinsics=torch.from_numpy(intrinsics),
                 input_hw=canvas, original_hw=original, padding=[left, right, top, bottom])
 
@@ -106,15 +105,21 @@ class WildDet3DBoxes:
         if instance.prompt_batch_size < len(categories) and model.roi2det3d.class_agnostic_nms:
             raise ValueError('Prompt batching requires class-specific NMS')
         instance.camera = None if 'intrinsics' not in request else np.asarray(request['intrinsics'], dtype=np.float32).reshape(3, 3)
-        instance.image_config = record['preprocess']
-        instance.forward = resolve('forward', record['components']['predictor'])
-        instance.inclusive_threshold = record['postprocess']['inclusive_threshold']
+        instance.canvas = tuple(record['preprocess']['canvas'])
+        instance.pre = bind_slots('preprocess', record['preprocess']['operations'], {
+            'size': (1, ('canvas',)), 'tensor': (1, ()), 'resize': (2, ()), 'normalize': (1, ()),
+            'pad': (2, ()), 'camera': (2, ()), 'affine': (1, ('offset_xy',)),
+        })
+        instance.forward = bind_operation('forward', record['forward'], inputs=('model',))
+        instance.post = bind_slots('postprocess', record['postprocess']['operations'], {
+            'filter': (2, ()), 'format': (3, ()),
+        })
         return instance
 
     def predict_batch(self, images, threshold):
         results = []
         for image in images:
-            data = prepare_camera_image(image, self.camera, self.image_config)
+            data = prepare_camera_image(image, self.camera, self.canvas, self.pre)
             inputs = dict(images=data['images'].to(self.device),
                           intrinsics=data['intrinsics'].to(self.device)[None],
                           input_hw=[data['input_hw']], original_hw=[data['original_hw']],
@@ -126,8 +131,8 @@ class WildDet3DBoxes:
                 for start in range(0, len(self.categories), self.prompt_batch_size):
                     prompts = self.categories[start:start + self.prompt_batch_size]
                     boxes, _, _, scores, _, labels, *_ = self.forward(self.model, **inputs, input_texts=prompts)
-                    keep = post.threshold_mask(scores[0], threshold, inclusive=self.inclusive_threshold)
-                    detections.extend(post.detection_rows(boxes[0][keep].tolist(), scores[0][keep].tolist(),
+                    keep = self.post['filter'](scores[0], threshold)
+                    detections.extend(self.post['format'](boxes[0][keep].tolist(), scores[0][keep].tolist(),
                                                           (labels[0][keep] + start).tolist()))
             results.append(detections)
         return results
