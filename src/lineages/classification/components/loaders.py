@@ -13,7 +13,7 @@ from transformers import (AutoConfig, AutoModelForImageClassification, CLIPVisio
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
 import h5py
 from peft import LoraConfig, get_peft_model
-
+from torchvision.models import resnet18
 
 def read_checkpoint(directory, spec):
     path = Path(directory) / spec['file']
@@ -136,7 +136,7 @@ def named_sequential(layers):
 
 
 def small_image_resnet18(num_classes):
-    from torchvision.models import resnet18
+    
     model = resnet18(num_classes=num_classes)
     model.conv1 = nn.Conv2d(3, 64, 3, stride=1, padding=1, bias=False)
     model.maxpool = nn.Identity()
