@@ -12,6 +12,8 @@ from transformers import (AutoConfig, AutoModelForImageClassification, CLIPVisio
                           CLIPVisionModel, SiglipVisionConfig, SiglipVisionModel)
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
 import h5py
+from peft import LoraConfig, get_peft_model
+
 
 def read_checkpoint(directory, spec):
     path = Path(directory) / spec['file']
@@ -94,7 +96,6 @@ def clip_vision(config):
 
 
 def siglip_lora(config, lora, dtype):
-    from peft import LoraConfig, get_peft_model
     model = SiglipVisionModel(SiglipVisionConfig(**config)).to(getattr(torch, dtype))
     return get_peft_model(model, LoraConfig(**lora))
 
