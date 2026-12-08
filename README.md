@@ -26,7 +26,8 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ## Start
 
-1、创建镜像	
+###创建镜像	
+
 sudo docker run -it --name mx-classification-new \
 	  --device /dev/dri --device /dev/mxcd --shm-size=16g \
 	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \
@@ -34,17 +35,17 @@ sudo docker run -it --name mx-classification-new \
 	  -w /workspace/gpu_arc_2 \
 	  mx-model-envs:20261118 bash
 
-2、填写inference.json
+###填写inference.json
 
-3、运行推理
+###运行推理
 
 python run_inference.py --config configs/inference.json
 
-在 `output.predictions` 指定的位置查看结果。
+###`output.predictions` 指定的位置查看结果。
 
-4、填写evaluate.json
+###填写evaluate.json
 
-5、运行评测
+###运行评测
 
 python evaluate.py --config configs/evaluation.json
 
