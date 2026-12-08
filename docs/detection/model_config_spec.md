@@ -1,23 +1,33 @@
 # 检测模型配置与执行契约
 
-运行配置与模型配置各有用途。`configs/inference.json` 指定 `model_id`、本地权重目录、用户图片目录、设备、批量、分数阈值及 JSONL 输出。`registry/models.json` 把 ID 映射到独立的 `registry/detection/<组织>/<模型>/model.json`。加载模型时 `src/registry.py` 读取这两者，再按照 `lineage` 选择实现。评测标注不属于模型配置或推理输入；提示类别、相机信息等若为该模型所需，应作为推理请求提供。
+`registry/models.json` 将模型 ID 映射到任务和配置路径。`src/registry.py` 读取 `model.json` 中的 `lineage`，再实例化谱系。`src/pipeline/detection.py` 负责读图、分 Batch 和写 JSONL。谱系负责组织张量、候选索引和几何信息。组件负责各自的计算。
 
-下列字段按谱系使用。不能将某谱系的任意字段复制到另一谱系并假设相同效果。
+组件用 `{"type": "函数名", "kwargs": {...}}` 声明。`components/registry.py` 的 `bind_operation` 检查实参并绑定配置。`configured_steps` 用于单值顺序操作。`bind_slots` 用于 Boxes、Scores、Indices 等需要多个参数的具名调用位置，由谱系规定其输入、输出和执行顺序。现有扁平步骤参数仍可读取。`kwargs` 与同层扁平参数混用会报错。注册入口拒绝未声明的顶层字段，也拒绝同时配置 `weights` 和 `checkpoint`。
 
-| 字段 | 说明与实际消费者 |
-|---|---|
-| `lineage` | `src/registry.py:build_lineage` 选择负责建模、组装和调用顺序的类。|
-| `network`、`geometry_network` | 模型构造参数；后者只用于 WildDet3D 几何网络。不属于图像张量处理步骤。|
-| `weights` | 对声明通用绑定流程的网络，执行 `reader` → `extract` → `transforms`（列表顺序）→ `bind`。整网 checkpoint 或 ONNX 图使用对应加载入口。|
-| `components.predictor` | 对声明并解析该字段的谱系，`forward` 调用张量模型，`run_graph` 调用 ONNX Session；两种输入契约不同。|
-| `preprocess` | 列表中的每项以 `type` 指向预处理注册函数，其余键作为关键字参数，按列表顺序将前一步输出传给下一步。对象形式为对应谱系的几何、输入或归一化参数，不能当作步骤列表。|
-| `pixel_mask`、`fixed_inputs` | 构造 batch 后的模型输入。Torch 的按图像生成有效区 mask 与导出图的固定 mask 是不同契约。|
-| `text` | 需要提示的模型指定文本构造、模板或 tokenizer 参数；运行请求提供类别。多模板图像特征只提取一次。|
-| `postprocess` | 有 `score_steps` 的谱系按声明顺序对分数操作，`select` 指定候选选择。坐标格式、阈值边界、NMS、阅读顺序等按谱系实际支持的字段提供；某些模型的候选已由导出图或原生检测头筛选。|
-| `options` | 仅存放对应路径实际读取的模型参数，例如导出图相对路径或检测头的上限。运行设备、输入图片和评测数据不写在这里。|
+| 字段 | 消费者与用途 |
+| --- | --- |
+| `lineage` | `src/registry.py:build_lineage` 选择谱系。 |
+| `components` | Multiscale 的 `load_runtime`、`bind_preprocessor` 和 `bind_postprocessor` 选择处理契约。Query 的 `onnx_detr` 选择固定 Batch 图路径。Prompt 的 `text_detector` 定义文本提示接口。 |
+| `network` | `load_configured_network` 绑定构造器。HF 走 `from_config`。组装 DETR 走 `QueryDetector`。YOLOv10 张量权重模型走 `build_yolov10`。Nemotron 保留特征金字塔和检测头组装，WildDet3D 保留其本地网络配置。 |
+| `weights`、`checkpoint` | `bind_checkpoint` 依次执行 `reader`、`extract`、`transforms`、`bind`。`weights` 保持现有张量权重配方兼容，YOLOv10 张量路径通过 `checkpoint` 绑定传入的单一文件。 |
+| `serialized` | 可信序列化 YOLO 和 YOLOE 的本地工件摘要。恢复前比对 SHA-256。YOLOE 分别读取检测、文本和对齐工件，并绑定词表和融合检测头。 |
+| `preprocess`、`batch` | 图像步骤由 `configured_steps` 或 `bind_slots` 绑定。Batch 由对应谱系调用，负责构造张量、像素 Mask、矩形批尺寸等。 |
+| `batch_policy` | Multiscale 的原生 Batch、按宽高比分组、逐图图执行策略。 |
+| `text`、`fixed_inputs`、`geometry_network` | Prompt 与 OWL 的模板和 tokenizer 配置，ONNX DETR 固定输入，WildDet3D 几何网络配置。 |
+| `forward` | `components/predictors.py` 的 `forward`、`run_graph` 或特定公开调用函数。 |
+| `postprocess` | 候选提取、激活、筛选、NMS、反变换和结果格式的具名位置。谱系保留相关候选框、分数、标签与索引的对应关系。 |
+| `options` | ONNX DETR 导出图的相对路径。Multiscale 的 Torch 包装器也可读取 `half`。 |
 
-**可复现的完整例子：** [Xenova/detr-resnet-50](../../registry/detection/Xenova/detr-resnet-50/model.json)。`onnx_detr` 打开 `options.weight` 指定的本地图。`resize_image` 保持宽高比，短边目标 800、长边上限 1333；然后 `rescale` 乘 `1/255`、按三个通道 `normalize`、`layout` 从 HWC 转 CHW。逐图运行，`fixed_inputs.pixel_mask` 是 `[1,64,64]` 的全一 `int64` 数组。`run_graph` 返回原生输出；根据 rank 与末维选择分数和框，对 logits 先 softmax、再去最后一列背景，再选每个 query 最优非背景类别。在原始图像像素坐标下输出 `bbox_xyxy`、`score`、`class_id`。改变去背景和 softmax 的先后会改变分母和筛选结果。
+Geometry 的图像尺寸按 `(height, width)`，填充边按 `(left, top, right, bottom)`。`preprocessors.Geometry` 保存原尺寸、Resize 后尺寸、画布、Pad 及原生 `ratio_pad`。各谱系通过其准备阶段交付坐标还原所需的信息。YOLOv5 Rect、普通 YOLO 和 ONNX YOLO 的原生逆变换有不同的比例和取整约定，保留各自实际计算出的比例与偏移。
 
-**怎样验证配置生效：** 运行 `python -m unittest discover -s tests -p test_detection_registry_contract.py`。测试检查注册是否遗漏、是否有多个 ID 误用同一配置文件、已登记的操作是否能接收声明的参数；另一个用例通过正式谱系构建及预测入口，以可控的图输出验证预处理参数、mask、后处理顺序、未知操作报错。此用例替换的是 ONNX session，不测权重或数值精度。
+| 谱系 | 数量 | 共享流程 |
+| --- | ---: | --- |
+| `multiscale_detection` | 32 | Tensor 或 ONNX 图，矩形或固定画布，按原生输出布局提取候选。 |
+| `query_box_detection` | 20 | Query 分数与归一化框，支持逐 query 选类、全局 Top-K、Mask 或阅读顺序。 |
+| `prompt_conditioned_detection` | 3 | 将文本与图像同时送入模型，对齐提示类别并还原检测框。 |
+| `shared_image_template_boxes` | 5 | 同一批图片共享视觉特征和框，按模板产生分数并合并。 |
+| `geometry_detection` | 1 | 使用相机及深度相关中间数据，输出原图坐标下的二维检测结果。 |
 
-**接入边界：** 新模型只有在网络构建、权重绑定、模型输入输出以及处理顺序都与相应执行路径兼容时，才可仅添加一条注册记录和一个 `model.json`。配置检查通过不证明全部字段均被执行，也不证明最终预测、AP 或性能达标；应在同权重、同图像、同阈值下比较实际输出。
+可运行的完整 `model.json` 可从注册目录选取。五个谱系分别可参考 `Ultralytics/YOLOv8`、`facebook/detr-resnet-50`、`IDEA-Research/grounding-dino-tiny`、`google/owlv2-base-patch16`、`allenai/WildDet3D`。特殊加载参考 `jameslahm/yolov10n`、`jameslahm/yoloe`、`nvidia/nemotron-page-elements-v3`、`unity/inference-engine-yolo` 和 `Xenova/detr-resnet-50`。
+
+接入新模型时，先核对现有谱系的网络输入与输出是否可用，再新增注册项和 `model.json`。输入图片、模型工件路径、设备、Batch、置信度阈值和用户提示属于 `inference.json`。GT、Benchmark、类别映射和输出指标属于 `evaluation.json`。Torch 与 ONNX 共用请求中的设备语义。ONNX GPU 请求遇到缺失或无法初始化的 Provider 会明确失败。部分 ORT 版本仍可能在同一个 GPU session 中分配 CPU 节点。Unity 图后处理需要 CPU PyTorch/Torchvision，Xenova 的图后处理使用 NumPy。
