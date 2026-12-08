@@ -1,136 +1,182 @@
 # GPU 图像分割推理与评测
 
-本项目把图像分割模型的运行流程组织为可复用的任务、谱系和组件，供不同 GPU 环境接入同一套推理入口。首版注册 SegFormer-B0，使用本地权重和 Cityscapes 验证集。模型和数据路径在配置中指定，设备操作由运行时后端处理。
+本项目包含 70 个分割模型，提供 27 个数据集的标注转换器。模型通过 7 个谱系的 pipeline 推理，包括语义分割、实例与全景分割、前景分割、提示分割、体数据分割、时序分割和遥感分割。现有完整评测汇总覆盖 25 个数据集。
+
+模型、数据划分和输出路径由配置指定。预测和标注（GT）各使用一份 JSONL 索引，掩码以 JSON 保存。像素掩码使用压缩数组，二维、三维和时序数据分别用 `YX`、`ZYX` 和 `TYX` 标识轴顺序。实例掩码使用 COCO RLE，全景掩码还包含分区 ID、分区信息和实例列表。
 
 ## 项目结构
 
 ```text
-gpu_arc_segmentation_standardized/
+segmentation_task_qiuchuangxin/
 ├── run_inference.py                    推理入口
 ├── evaluate.py                         评测入口
 ├── configs/
-│   ├── inference.json                  模型目录、图片目录、设备和预测输出
-│   └── evaluation.json                 评测数据集、预测、标注和指标
+│   ├── inference.json                  单模型推理配置
+│   └── evaluation.json                 单模型评测配置
 ├── registry/
-│   └── models.json                      模型 ID 对应的任务、谱系、组件和加载选项
+│   ├── model_registry.json             模型注册表，包括模型 ID 对应的任务、谱系和 recipe 路径
+│   └── segmentation/<模型名>/model.json  每个模型具体网络、预处理和推理步骤
 ├── model/
 │   └── <模型名>/
-│       ├── README.md                    模型文件和运行说明
-│       ├── config.json                  模型结构和类别映射
-│       ├── preprocessor_config.json     图像预处理参数
-│       ├── weights/                     本地模型权重
+│       ├── weights/                    本地模型权重
 │       └── result/
-│           └── cityscapes-val/           SegFormer-B0 的默认运行目录
-│               ├── predictions.jsonl    推理生成的预测索引
-│               ├── masks/               推理生成的像素类别 PNG
-│               ├── ground_truth.jsonl   从数据集生成的标注索引
-│               └── results.json         评测生成的指标
-├── environment/                         项目 venv 所在位置
-├── tests/                               推理、评测和目录迁移的测试
+│           └── <评测划分>/              该模型的运行目录
+│               ├── predictions.jsonl   推理生成的预测索引
+│               ├── masks/              预测掩码 JSON
+│               ├── ground_truth.jsonl  从数据集生成的标注索引
+│               ├── ground_truth_masks/ 标注掩码 JSON
+│               └── results.json        评测生成的指标
+├── environment/                        环境归档及激活脚本
 └── src/
     ├── config.py                        读取 JSON 配置并解析项目路径
     ├── registry.py                      查询模型注册项并创建谱系
     ├── data/
-    │   └── image_folder.py              枚举和读取图片，生成 sample_id
+    │   └── image_folder.py              枚举和读取图片，生成相对路径样本 ID
     ├── pipeline/
     │   └── segmentation.py              分批推理并保存预测
     ├── lineages/
     │   └── segmentation/
-    │       └── semantic_segmentation/
-    │           ├── pipeline.py          组织加载、预处理、前向和后处理
-    │           ├── contracts.py         定义四类组件的调用接口
-    │           └── components/          各步骤的实现和组件注册表
+    │       ├── components/             分割任务共用的加载与推理组件
+    │       │   ├── dataset.py          读取数据集清单和 ZIP，规范化样本 ID
+    │       │   └── masks.py            编解码掩码，保存 JSON 和 JSONL
+    │       ├── contracts.py             谱系绑定的推理阶段
+    │       └── <谱系>/pipeline.py       组织该类模型的推理流程
     ├── runtime/
-    │   └── torch_backend.py             模型和张量的设备放置、推理上下文
+    │   └── <backend>_backend.py        Torch、ONNX Runtime 和 TensorFlow
     └── evaluation/
         ├── registry.py                  按任务选择评测器
         └── segmentation/
             ├── benchmarks/
-            │   ├── cityscapes.py        从 Cityscapes 原始掩码生成标注索引
+            │   ├── <数据集>.py         从该数据集生成标准标注
             │   └── README.md            标注转换用法
             ├── ground_truth.py          写出统一的标注 JSONL
             ├── evaluator.py             按 sample_id 配对预测和标注
             ├── metrics.py               计算像素 IoU 和 mIoU
-            └── region_ap.py              计算区域 Mask AP、AP50 和 AP75
+            ├── region_ap.py             区域 Mask AP、AP50 和 AP75
+            └── instance_ap.py           COCO 实例 Mask AP、AP50 和 AP75
 ```
 
-- 推理入口读取配置和模型注册表。任务层负责读取图片、分批和保存结果。谱系调用四个组件，把一批图片转换成像素类别掩码。
-- 标注转换从外部数据集读取掩码路径，单独生成 `ground_truth.jsonl`。索引中的路径相对于该 JSONL 所在目录。
-- 评测入口读取 `predictions.jsonl` 和 `ground_truth.jsonl`，按 `sample_id` 配对两份掩码，再将指标写入 `results.json`。
+- 推理入口按模型 ID 从注册表加载 recipe。任务层负责读图、分批和保存结果。谱系各自定义模型的加载、前向和后处理流程。
+- 推理和标注转换分别生成预测与 GT。`predictions.mask` 和 `target.mask` 都指向相对于各自 JSONL 所在目录的掩码文件。
+- 评测入口读取两份 JSONL，按 `sample_id` 配对并将指标写入评测配置的 `output` 路径。
 
-## 运行环境
+## 分割推理/评测流程
 
-以下命令从本项目根目录执行。首次部署时，先用服务器上的 Python 3.10 创建 venv，再从指定归档恢复项目依赖。
+### 1. 设置环境
+
+在项目根目录的 Bash 终端选择下面对应的命令。脚本首次运行时会从 `environment/segmentation-venvs.tar.gz` 恢复虚拟环境，`eval` 会在当前终端执行脚本输出的激活命令。默认安装目录为 `/opt/segmentation-env`，可通过 `--install-dir` 指定当前用户可写的目录。 [主环境依赖](environment/requirements-main.txt) · [兼容环境依赖](environment/requirements-tensorflow.txt)
 
 ```bash
-python3.10 -m venv --without-pip environment/venv
-SEGMENTATION_ARCHIVE=../qiuchuangxin/environment/segmentation-venvs.tar.gz
-tar -xzf "$SEGMENTATION_ARCHIVE" -C environment \
-  venv/lib/python3.10/site-packages
+# 主环境，用于 Torch、ONNX Runtime 推理和评测
+eval "$(python3.10 environment/activate_env.py)"
+
+# TensorFlow 模型推理
+eval "$(python3.10 environment/activate_env.py venv_tf)"
 ```
 
-迁移后，在新服务器上执行上述命令，并将 `SEGMENTATION_ARCHIVE` 设为归档在该服务器上的位置。每次打开新终端时，先激活环境，再运行后续命令。
+TensorFlow 模型推理完成后，评测时切回主环境。OneFormer DiNAT 从主环境启动，并从相邻的 `venv_tf` 读取兼容版本的 NATTEN 和 Transformers。
+
+### 2. 填写推理配置
+
+根据本次推理的模型和数据，编辑项目根目录下的 `configs/inference.json`。配置中填写具体模型的 `model_id`，将 `model_path` 指向对应的 `model/<模型名>/`，在 `runtime` 填写后端、设备和批大小，再用 `output.predictions` 指定预测索引路径。附带的 SegFormer-B0 配置将结果写到该模型的 `result/cityscapes-val/` 目录。配置中的相对路径以项目根目录为准。 [推理配置](configs/inference.json)
+
+普通图像目录填 `input.image_dir`，ZIP 图像集填 `input.image_archive`。按数据集清单选择固定划分时，填写 `input.dataset`、`input.dataset_root` 和 `input.split`。
+
+### 3. 运行推理
 
 ```bash
-source environment/venv/bin/activate
+python run_inference.py --config configs/inference.json
 ```
 
-归档中的核心版本包括 PyTorch 2.6.0+cu124、Transformers 5.15.1、NumPy 1.26.4、Pillow 12.3.0、cityscapesScripts 2.2.4 和 pycocotools 2.0.11。
+推理将预测索引写到 `output.predictions`。索引命名为 `predictions.jsonl` 时，JSON 预测掩码按样本名保存在同级的 `masks/` 目录，例如 `masks/frankfurt/xxx_leftImg8bit.json`。
 
-## 推理
+### 4. 填写评测配置
 
-```bash
-python run_inference.py --config configs/inference.json \
-  --model-path model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024
-```
+编辑 `configs/evaluation.json`，填写与本次推理一致的 `model_id` 和 `predictions`，再填入 `task`、`benchmark`、同一数据划分的 `ground_truth`、`metrics` 和指标输出路径 `output`。 [评测配置](configs/evaluation.json)
 
-省略 `--model-path` 时，使用配置文件中的 `model_path`。传入相对路径时，以项目根目录为基准。
+已有标准标注索引时，将其路径填入 `ground_truth`。如果索引尚未生成，可配置 `ground_truth_source`，由评测器在评分前调用对应数据集的转换器生成标注索引和掩码。也可以先单独转换标注，再运行评测。 [标注转换说明](src/evaluation/segmentation/benchmarks/README.md)
 
-SegFormer-B0 的权重位于 `model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/weights/`。推理读取 Cityscapes `leftImg8bit/val` 图像。运行时默认使用 `cuda:0`，可以传入 `--device cpu` 切换设备。默认运行目录是该模型的 `result/cityscapes-val/`，其中保存预测 JSONL、标注 JSONL、预测掩码和评测指标。复跑时可用 `--output` 在该模型的 `result/` 下指定新的运行子目录。 [SegFormer-B0 模型说明](model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/README.md)
-
-每张图保存一张原始尺寸的类别 ID PNG。预测行中的 `sample_id` 来自图片相对路径，去掉文件扩展名。掩码路径相对于所在的 JSONL。
-
-```json
-{"sample_id":"frankfurt/frankfurt_000000_000294_leftImg8bit","model_id":"nvidia/segformer-b0-finetuned-cityscapes-1024-1024","predictions":{"mask":"masks/frankfurt/frankfurt_000000_000294_leftImg8bit.png"}}
-```
-
-## 准备标注
-
-Cityscapes 是 Cordts 等人在 CVPR 2016 发布的城市街景基准。使用全部 500 张精细标注验证图像，与该模型的 19 类街景语义分割任务对应。数据集从外部目录读取，转换器为现有 `*_gtFine_labelIds.png` 生成索引。预测可在转换标注之前或之后独立运行。 [Cityscapes 官方基准](https://www.cityscapes-dataset.com/benchmarks/)
-
-```bash
-python -m src.evaluation.segmentation.benchmarks.cityscapes \
-  --labels-dir ../../dataset/Cityscapes/gtFine_trainvaltest/gtFine/val \
-  --output model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/ground_truth.jsonl
-```
-
-标注行同样使用 `sample_id`，掩码路径相对于标注 JSONL。完整格式见 [标注样例]
-(model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/ground_truth.jsonl)。
-
-## 评测
+### 5. 运行评测
 
 ```bash
 python evaluate.py --config configs/evaluation.json
 ```
 
-评测器按 `sample_id` 配对两个 JSONL。默认要求完整覆盖。检查少量图片时，推理可用 `--max-images`，评测可用 `--allow-partial`，指标结果会给出实际覆盖量。
+评测器按 `sample_id` 配对预测与标注，默认要求两份清单包含相同的样本。用 `--max-images` 做小样本推理并沿用完整标注时，可在评测配置顶层添加 `"allow_partial": true`。结果中的 `coverage` 记录实际覆盖量。
 
-`configs/evaluation.json` 的 `metrics` 列表指定要报告的指标。Cityscapes 配置使用 `mIoU`、`Mask AP@[.50:.95]`、`AP50` 和 `AP75`。二值前景 IoU 的指标名是 `IoU`。
+`configs/evaluation.json` 的 `metrics` 列表指定要报告的指标。多类语义分割可用 `mIoU`，二值前景分割可用 `IoU`。Cityscapes 示例中的 `Mask AP@[.50:.95]`、`AP50` 和 `AP75` 按类别区域计算，每张图的同类像素合成一个区域。实例分割的同名指标按各个 COCO 实例掩码计算。可以用结果中的 `mask_ap_protocol` 确认计算口径。
 
-- Cityscapes 使用官方标签表把标注 ID 映射到模型的训练 ID，忽略未参与评测的像素，在全数据集上累计混淆矩阵后报告 mIoU 和各类别 IoU。
-- 二值掩码可使用 `benchmark: "binary"`，配合同样格式的预测与标注 JSONL。两份掩码用 `0` 表示背景、`1` 表示前景，标注可用 `255` 表示忽略像素。主指标是前景交集除以前景并集。
-- 区域 Mask AP、AP50、AP75 沿用旧项目口径。每图每类合并为一个掩码，预测区域的分数固定为 1，按 `sample_id` 固定同分排序，再交给 `COCOeval(iouType="segm")`。区域 AP 反映掩码重叠匹配，同分区域的排列可能影响结果。二值任务只纳入前景区域。指标以 0 到 1 的比例报告，无有效并集或无可评测区域时对应值为 `null`。
+## 接入模型
 
-## 迁移到新服务器
+注册模型时，在 `registry/model_registry.json` 指定任务、谱系和 recipe 路径。recipe 中的 `checkpoint`、`network`、`preprocess`、`forward` 和 `postprocess` 分别指定权重、网络构建、预处理、前向入参和后处理顺序。将 `model_path` 填为 `model/<模型名>/` 时，recipe 中的权重路径以该目录为基准。SegFormer 的网络结构、类别映射和预处理参数直接声明在 `model.json` 中。 [SegFormer-B0 recipe](registry/segmentation/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/model.json)
 
-复制项目目录时一并带上 `model/`。配置中的相对路径以项目根目录为基准。若 Cityscapes 在新服务器上的目录布局不同，修改 `configs/inference.json` 的 `input.image_dir`，并用对应的 `--labels-dir` 重新生成标注索引。预测和标注 JSONL 中的掩码路径均以各自的索引文件为基准。
+加载或后处理有差异时，在 `src/lineages/segmentation/components/` 中补对应组件。需要调整推理步骤的组织方式时，再增加谱系。可通过 `src.registry.build_lineage()` 创建谱系。支持 `predict_batch()` 的谱系可以直接推理内存中的 RGB 图片，提示分割、体数据、时序和遥感谱系通过 `predict_samples()` 接收带有相应元数据的样本。设备放置和推理上下文由 `src/runtime/` 管理。
 
-## 接入模型与验证
+## 使用自有数据集推理与评分
 
-接入新模型时，将 `model_path` 设为 `model/<模型名>`，把模型和预处理配置放在该目录下，把权重放到其 `weights/`，运行结果配置到对应的 `result/`。对于输入输出与现有组件匹配的语义模型，可在 `registry/models.json` 注册。模型的加载和后处理差异放在对应谱系的 `components/`。应用可调用 `src.registry.build_lineage()` 创建谱系，再用 `predict_batch()` 推理内存中的 RGB 图片。GPU 适配集中在 `src/runtime/`，其中 PyTorch 后端使用目标环境提供的设备。
+从项目根目录操作。根据自有数据的输入类型和标注类别，在注册表中选择匹配的模型及其本地权重。下面以 `Xenova/modnet` 对自有照片进行人像前景分割为例。 [模型注册表](registry/model_registry.json)
+
+### 1. 设置环境并准备数据
 
 ```bash
-python -m pytest -q
+eval "$(python3.10 environment/activate_env.py)"
 ```
 
-项目附带质量标准中的 Ruff 配置、pre-commit 钩子与 GitHub Actions 检查配置。
+将待推理图片放在 `../../dataset/MyPortrait/images/`。若要按本示例评分，将对应的灰度 alpha 标注以 `.jpg` 格式放在 `../../dataset/MyPortrait/alpha/`。例如 `images/portrait_001.jpg` 对应 `alpha/portrait_001.jpg`，二者尺寸一致。两份配置中的相对路径以项目根目录为准。
+
+### 2. 填写推理配置并生成预测
+
+将下面的内容填入 `configs/inference.json`，按实际情况调整输入和输出路径。
+
+```json
+{
+  "model_id": "Xenova/modnet",
+  "model_path": "model/Xenova__modnet",
+  "input": {
+    "image_dir": "../../dataset/MyPortrait/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "onnx",
+    "device": "cpu",
+    "batch_size": 1
+  },
+  "output": {
+    "predictions": "model/Xenova__modnet/result/my_portraits/predictions.jsonl"
+  }
+}
+```
+
+```bash
+python run_inference.py --config configs/inference.json
+```
+
+预测索引写入 `output.predictions`，每张图的 JSON 掩码写入同目录下的 `masks/`。ZIP 图像集可改填 `input.image_archive`。提示分割、体数据、时序和多波段遥感模型需要按各自的输入协议准备数据，并通过 `input.dataset`、`input.dataset_root` 和 `input.split` 选择数据集清单。 [数据集输入协议](src/lineages/segmentation/components/dataset.py)
+
+### 3. 填写评测配置并评分
+
+将下面的内容填入 `configs/evaluation.json`。示例中的 `ppm100` 表示复用 PPM-100 的灰度 alpha 转换规则。若 `ground_truth` 指向的索引尚未生成，评测器会从 `ground_truth_source.labels_dir` 读取标注，用阈值 `0.5` 生成二值 GT。
+
+```json
+{
+  "model_id": "Xenova/modnet",
+  "task": "segmentation",
+  "benchmark": "ppm100",
+  "predictions": "model/Xenova__modnet/result/my_portraits/predictions.jsonl",
+  "ground_truth": "model/Xenova__modnet/result/my_portraits/ground_truth.jsonl",
+  "ground_truth_source": {
+    "labels_dir": "../../dataset/MyPortrait/alpha",
+    "threshold": 0.5
+  },
+  "metrics": ["IoU"],
+  "output": "model/Xenova__modnet/result/my_portraits/results.json"
+}
+```
+
+```bash
+python evaluate.py --config configs/evaluation.json
+```
+
+在 `results.json` 中查看指标和 `coverage`。`coverage.scored_samples` 是实际参与评分的样本数。
+
+已有标准 GT 时，将 `ground_truth` 指向自己的 JSONL 标注索引。每条记录的 `sample_id` 应与预测一致，`target.mask` 填相对于标注索引的 JSON 掩码路径。像素掩码的尺寸和类别编号应与模型输出对齐。二值前景分割可用 `IoU`，多类语义分割可用 `mIoU`，实例分割可用 `Mask AP@[.50:.95]`、`AP50` 和 `AP75`。对于其他原始标注格式，先按对应的 benchmark 转换规则生成项目所需的 GT。 [标注格式与转换说明](src/evaluation/segmentation/benchmarks/README.md)

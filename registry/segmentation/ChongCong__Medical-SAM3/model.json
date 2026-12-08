@@ -1,0 +1,25 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "weights/weights/checkpoint_2D.pt"
+  },
+  "network": {
+    "type": "sam3_image",
+    "kwargs": {}
+  },
+  "preprocess": {
+    "bpe": "weights/test-code/source/assets/bpe_simple_vocab_16e6.txt.gz",
+    "text_prompt": "Polyp"
+  },
+  "forward": {
+    "positive_box_label": true
+  },
+  "postprocess": [
+    {
+      "type": "best_mask_by_score",
+      "kwargs": {
+        "confidence_threshold": 0.1
+      }
+    }
+  ]
+}

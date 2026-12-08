@@ -1,0 +1,43 @@
+{
+  "checkpoint": {
+    "type": "onnx",
+    "file": "weights/model.onnx"
+  },
+  "network": {
+    "type": "onnx_graph",
+    "kwargs": {}
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "modnet_resize",
+        "kwargs": {
+          "short_edge": 512,
+          "stride": 32
+        }
+      }
+    ]
+  },
+  "forward": {
+    "type": "onnx_session"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "indices": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "modnet_resize_alpha"
+    },
+    {
+      "type": "binary_mask",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

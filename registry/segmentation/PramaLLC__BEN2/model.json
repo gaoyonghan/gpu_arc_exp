@@ -1,0 +1,50 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "weights/weights/BEN2"
+  },
+  "network": {
+    "type": "ben2",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "PramaLLC/BEN2",
+        "architectures": [
+          "PramaBEN_Base"
+        ],
+        "version": "1.0",
+        "torch_dtype": "float32"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "imagenet_resize",
+        "kwargs": {
+          "size": 1024,
+          "resample": "LANCZOS"
+        }
+      }
+    ]
+  },
+  "forward": {
+    "type": "torch_model",
+    "kwargs": {
+      "fp16_cuda": true
+    }
+  },
+  "postprocess": [
+    {
+      "type": "torch_resize_plane"
+    },
+    {
+      "type": "minmax_alpha"
+    },
+    {
+      "type": "binary_mask",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

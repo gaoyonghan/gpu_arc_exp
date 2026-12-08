@@ -1,0 +1,75 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "weights/weights"
+  },
+  "network": {
+    "type": "rmbg14",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "briaai/RMBG-1.4",
+        "architectures": [
+          "BriaRMBG"
+        ],
+        "auto_map": {
+          "AutoConfig": "MyConfig.RMBGConfig",
+          "AutoModelForImageSegmentation": "briarmbg.BriaRMBG"
+        },
+        "custom_pipelines": {
+          "image-segmentation": {
+            "impl": "MyPipe.RMBGPipe",
+            "pt": [
+              "AutoModelForImageSegmentation"
+            ],
+            "tf": [],
+            "type": "image"
+          }
+        },
+        "in_ch": 3,
+        "model_type": "SegformerForSemanticSegmentation",
+        "out_ch": 1,
+        "torch_dtype": "float32",
+        "transformers_version": "4.38.0.dev0"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "rmbg14_resize",
+        "kwargs": {
+          "size": 1024
+        }
+      }
+    ]
+  },
+  "forward": {
+    "type": "torch_model",
+    "kwargs": {
+      "fp16_cuda": true
+    }
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "indices": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "type": "torch_resize_plane"
+    },
+    {
+      "type": "minmax_alpha"
+    },
+    {
+      "type": "binary_mask",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

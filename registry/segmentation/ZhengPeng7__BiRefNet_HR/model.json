@@ -1,0 +1,75 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "weights/weights"
+  },
+  "network": {
+    "type": "birefnet",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "ZhengPeng7/BiRefNet_HR",
+        "architectures": [
+          "BiRefNet"
+        ],
+        "auto_map": {
+          "AutoConfig": "BiRefNet_config.BiRefNetConfig",
+          "AutoModelForImageSegmentation": "birefnet.BiRefNet"
+        },
+        "custom_pipelines": {
+          "image-segmentation": {
+            "pt": [
+              "AutoModelForImageSegmentation"
+            ],
+            "tf": [],
+            "type": "image"
+          }
+        },
+        "bb_pretrained": false
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "imagenet_resize",
+        "kwargs": {
+          "size": 2048
+        }
+      }
+    ]
+  },
+  "forward": {
+    "type": "torch_model",
+    "kwargs": {
+      "fp16_cuda": true
+    }
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "indices": [
+          -1
+        ]
+      }
+    },
+    {
+      "type": "torch_sigmoid"
+    },
+    {
+      "type": "torch_resize_plane",
+      "kwargs": {
+        "align_corners": true
+      }
+    },
+    {
+      "type": "round_alpha"
+    },
+    {
+      "type": "binary_mask",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

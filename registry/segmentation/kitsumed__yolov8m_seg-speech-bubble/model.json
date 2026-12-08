@@ -1,0 +1,38 @@
+{
+  "checkpoint": {
+    "type": "ultralytics",
+    "file": "weights/weights/model.pt"
+  },
+  "network": {
+    "type": "yolo",
+    "kwargs": {
+      "task": "segment"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "ultralytics_letterbox",
+        "kwargs": {
+          "imgsz": 640
+        }
+      }
+    ]
+  },
+  "forward": {
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 100,
+    "retina_masks": true
+  },
+  "postprocess": [
+    {
+      "type": "coco_instances",
+      "kwargs": {
+        "category_map": {
+          "0": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 {
+  "model_id": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
   "task": "segmentation",
   "benchmark": "cityscapes",
   "predictions": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/predictions.jsonl",
@@ -9,5 +10,8 @@
     "AP50",
     "AP75"
   ],
-  "output": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/results.json"
+  "output": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/results.json",
+  "ground_truth_source": {
+    "labels_dir": "../../dataset/Cityscapes/gtFine_trainvaltest/gtFine/val"
+  }
 }

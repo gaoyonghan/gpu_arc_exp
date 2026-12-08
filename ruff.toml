@@ -1,0 +1,10 @@
+line-length = 88
+
+[lint]
+extend-select = ["I", "T100"]
+
+[lint.per-file-ignores]
+# These two network files retain the import groups of the upstream modules
+# that were assembled into each file.
+"src/lineages/segmentation/binary_segmentation/networks/birefnet.py" = ["E402"]
+"src/lineages/segmentation/binary_segmentation/networks/rmbg20.py" = ["E402"]

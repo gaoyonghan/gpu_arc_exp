@@ -9,6 +9,32 @@ from pycocotools.mask import area, encode
 AP_METRICS = ("Mask AP@[.50:.95]", "AP50", "AP75")
 
 
+def score_mask_ap(images, classes, targets, predictions):
+    if not targets:
+        return dict.fromkeys(AP_METRICS)
+    headers = {
+        "images": images,
+        "categories": [
+            {"id": class_id, "name": name} for class_id, name in classes.items()
+        ],
+    }
+    with redirect_stdout(io.StringIO()):
+        gt = COCO()
+        gt.dataset = dict(headers, annotations=targets)
+        gt.createIndex()
+        detections = COCO()
+        detections.dataset = dict(headers, annotations=predictions)
+        detections.createIndex()
+        evaluator = COCOeval(gt, detections, "segm")
+        evaluator.evaluate()
+        evaluator.accumulate()
+        evaluator.summarize()
+    return {
+        name: float(value) if value >= 0 else None
+        for name, value in zip(AP_METRICS, evaluator.stats[:3], strict=True)
+    }
+
+
 class RegionAveragePrecision:
     """Evaluate one mask per image and category using COCO mask matching."""
 
@@ -48,27 +74,4 @@ class RegionAveragePrecision:
                 )
 
     def scores(self):
-        if not self.targets:
-            return dict.fromkeys(AP_METRICS)
-        headers = {
-            "images": self.images,
-            "categories": [
-                {"id": class_id, "name": name}
-                for class_id, name in self.classes.items()
-            ],
-        }
-        with redirect_stdout(io.StringIO()):
-            gt = COCO()
-            gt.dataset = dict(headers, annotations=self.targets)
-            gt.createIndex()
-            predictions = COCO()
-            predictions.dataset = dict(headers, annotations=self.predictions)
-            predictions.createIndex()
-            evaluator = COCOeval(gt, predictions, "segm")
-            evaluator.evaluate()
-            evaluator.accumulate()
-            evaluator.summarize()
-        return {
-            name: float(value) if value >= 0 else None
-            for name, value in zip(AP_METRICS, evaluator.stats[:3], strict=True)
-        }
+        return score_mask_ap(self.images, self.classes, self.targets, self.predictions)

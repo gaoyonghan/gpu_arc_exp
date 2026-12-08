@@ -1,19 +1,9 @@
-import json
 from pathlib import Path
+
+from src.lineages.segmentation.components.masks import write_mask_manifest
 
 
 def write_gt(rows, output):
-    """Write sample IDs and paths relative to the manifest."""
+    """Save normalized labels and an index pairing them with prediction IDs."""
     output = Path(output)
-    lines = [
-        json.dumps(
-            {"sample_id": identifier, "target": {"mask": mask}}, ensure_ascii=False
-        )
-        + "\n"
-        for identifier, mask in rows
-    ]
-    if not lines:
-        raise ValueError("No labelled masks found")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("".join(lines), encoding="utf-8")
-    return len(lines)
+    return write_mask_manifest(rows, output, "target", f"{output.stem}_masks")

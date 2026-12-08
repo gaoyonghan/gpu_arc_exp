@@ -1,0 +1,10 @@
+/model/
+*.tar
+*.tar.*
+*.tgz
+*.zip
+*.7z
+*.rar
+__pycache__/
+*.py[co]
+.ruff_cache/

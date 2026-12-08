@@ -1,0 +1,81 @@
+{
+  "checkpoint": {
+    "type": "hf_pretrained",
+    "directory": "weights/weights"
+  },
+  "network": {
+    "type": "sam",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "facebook/sam-vit-base",
+        "architectures": [
+          "SamModel"
+        ],
+        "initializer_range": 0.02,
+        "mask_decoder_config": {
+          "model_type": ""
+        },
+        "model_type": "sam",
+        "prompt_encoder_config": {
+          "model_type": ""
+        },
+        "torch_dtype": "float32",
+        "transformers_version": "4.34.0.dev0",
+        "vision_config": {
+          "dropout": 0.0,
+          "initializer_factor": 1.0,
+          "intermediate_size": 6144,
+          "model_type": "",
+          "projection_dim": 512
+        }
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "hf_image_processor",
+        "kwargs": {
+          "processor_class": "SamImageProcessor",
+          "do_convert_rgb": true,
+          "do_normalize": true,
+          "do_pad": true,
+          "do_rescale": true,
+          "do_resize": true,
+          "image_mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "image_std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "pad_size": {
+            "height": 1024,
+            "width": 1024
+          },
+          "resample": 2,
+          "rescale_factor": 0.00392156862745098,
+          "size": {
+            "longest_edge": 1024
+          }
+        }
+      }
+    ],
+    "pad_oracle_boxes": true,
+    "prompt_seed": 42
+  },
+  "forward": {
+    "multimask_output": false
+  },
+  "postprocess": [
+    {
+      "type": "restore_sam_masks",
+      "kwargs": {
+        "mask_threshold": 0.0
+      }
+    }
+  ]
+}

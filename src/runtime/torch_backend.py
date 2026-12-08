@@ -1,10 +1,10 @@
-import torch
-
-
 class TorchBackend:
     """Use the device exposed by the Torch build installed on the target platform."""
 
     def __init__(self, config):
+        import torch
+
+        self.torch = torch
         self.device = torch.device(config.get("device", "cpu"))
 
     def prepare_model(self, model):
@@ -14,4 +14,4 @@ class TorchBackend:
         return {name: tensor.to(self.device) for name, tensor in batch.items()}
 
     def inference_context(self):
-        return torch.inference_mode()
+        return self.torch.inference_mode()
