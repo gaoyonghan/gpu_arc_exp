@@ -1,3 +1,2 @@
-from src.evaluation.segmentation.evaluator import evaluate
-
-EVALUATORS = {"segmentation": evaluate}
+from src.evaluation.mask_generation.evaluator import evaluate
+EVALUATORS={"mask_generation":evaluate}

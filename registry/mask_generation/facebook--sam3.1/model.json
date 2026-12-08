@@ -1,0 +1,28 @@
+{
+  "benchmark": "DAVIS-2017",
+  "components": {
+    "loader": "video_object_loader",
+    "preprocessor": "video_object_preprocessor",
+    "predictor": "video_object_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "sam31",
+    "dataset": "DAVIS-2017",
+    "repo": "sam3",
+    "checkpoint": "sam3.1_multiplex.pt",
+    "weights": [
+      "sam3.1_multiplex.pt"
+    ],
+    "key": "facebook__sam3.1",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "DAVIS/ImageSets/2017/val.txt"
+    ]
+  },
+  "model_path": "models/facebook__sam3.1/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/DAVIS-2017",
+  "source_path": "models/facebook__sam3.1",
+  "task": "mask_generation"
+}

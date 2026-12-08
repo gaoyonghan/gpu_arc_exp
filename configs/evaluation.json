@@ -1,17 +1,7 @@
 {
-  "model_id": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
-  "task": "segmentation",
-  "benchmark": "cityscapes",
-  "predictions": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/predictions.jsonl",
-  "ground_truth": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/ground_truth.jsonl",
-  "metrics": [
-    "mIoU",
-    "Mask AP@[.50:.95]",
-    "AP50",
-    "AP75"
-  ],
-  "output": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/results.json",
-  "ground_truth_source": {
-    "labels_dir": "../../dataset/Cityscapes/gtFine_trainvaltest/gtFine/val"
-  }
+  "task": "mask_generation",
+  "benchmark": "COCO-2017",
+  "ground_truth": "outputs/facebook__sam-vit-base/prepared/ground_truth.jsonl",
+  "predictions": "outputs/facebook__sam-vit-base/predictions.jsonl",
+  "output": "outputs/facebook__sam-vit-base/metrics.json"
 }

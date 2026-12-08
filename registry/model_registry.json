@@ -1,352 +1,82 @@
 {
-  "nvidia/segformer-b0-finetuned-cityscapes-1024-1024": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/model.json"
-  },
-  "nvidia/segformer-b1-finetuned-cityscapes-1024-1024": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b1-finetuned-cityscapes-1024-1024/model.json"
-  },
-  "Xenova/modnet": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/Xenova__modnet/model.json"
-  },
-  "keremberke/yolov8n-pothole-segmentation": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/keremberke__yolov8n-pothole-segmentation/model.json"
-  },
-  "CIDAS/clipseg-rd64-refined": {
-    "task": "segmentation",
-    "lineage": "prompt_segmentation",
-    "recipe": "segmentation/CIDAS__clipseg-rd64-refined/model.json"
-  },
-  "ChongCong/Medical-SAM3": {
-    "task": "segmentation",
-    "lineage": "prompt_segmentation",
-    "recipe": "segmentation/ChongCong__Medical-SAM3/model.json"
-  },
-  "Intel/dpt-large-ade": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/Intel__dpt-large-ade/model.json"
-  },
-  "Narsil/pet-segmentation": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/Narsil__pet-segmentation/model.json"
-  },
-  "OBA-Research/vaas": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/OBA-Research__vaas/model.json"
-  },
-  "PramaLLC/BEN": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/PramaLLC__BEN/model.json"
-  },
-  "PramaLLC/BEN2": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/PramaLLC__BEN2/model.json"
-  },
-  "Roboflow/rf-detr-segmentation": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/Roboflow__rf-detr-segmentation/model.json"
-  },
-  "SerdarHelli/Segmentation-of-Teeth-in-Panoramic-X-ray-Image-Using-U-Net": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/SerdarHelli__Segmentation-of-Teeth-in-Panoramic-X-ray-Image-Using-U-Net/model.json"
-  },
-  "Thalirajesh/Aerial-Drone-Image-Segmentation": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/Thalirajesh__Aerial-Drone-Image-Segmentation/model.json"
-  },
-  "Ultralytics_yolov8n_seg": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/Ultralytics_yolov8n_seg/model.json"
-  },
-  "ZhengPeng7/BiRefNet": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet/model.json"
-  },
-  "ZhengPeng7/BiRefNet-matting": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet-matting/model.json"
-  },
-  "ZhengPeng7/BiRefNet-portrait": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet-portrait/model.json"
-  },
-  "ZhengPeng7/BiRefNet_HR": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet_HR/model.json"
-  },
-  "ZhengPeng7/BiRefNet_HR-matting": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet_HR-matting/model.json"
-  },
-  "ZhengPeng7/BiRefNet_lite": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/ZhengPeng7__BiRefNet_lite/model.json"
-  },
-  "ayoubkirouane/Breast-Cancer_SAM_v1": {
-    "task": "segmentation",
-    "lineage": "prompt_segmentation",
-    "recipe": "segmentation/ayoubkirouane__Breast-Cancer_SAM_v1/model.json"
-  },
-  "briaai/RMBG-1.4": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/briaai__RMBG-1.4/model.json"
-  },
-  "briaai/RMBG-2.0": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/briaai__RMBG-2.0/model.json"
-  },
-  "bwittmann/vesselFM": {
-    "task": "segmentation",
-    "lineage": "volume_segmentation",
-    "recipe": "segmentation/bwittmann__vesselFM/model.json"
-  },
-  "facebook/detr-resnet-101-panoptic": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__detr-resnet-101-panoptic/model.json"
-  },
-  "facebook/detr-resnet-50-panoptic": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__detr-resnet-50-panoptic/model.json"
-  },
-  "facebook/mask2former-swin-base-coco-panoptic": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-base-coco-panoptic/model.json"
-  },
-  "facebook/mask2former-swin-large-ade-semantic": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-large-ade-semantic/model.json"
-  },
-  "facebook/mask2former-swin-large-cityscapes-semantic": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-large-cityscapes-semantic/model.json"
-  },
-  "facebook/mask2former-swin-large-coco-panoptic": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-large-coco-panoptic/model.json"
-  },
-  "facebook/mask2former-swin-tiny-coco-instance": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-tiny-coco-instance/model.json"
-  },
-  "facebook/mask2former-swin-tiny-coco-panoptic": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__mask2former-swin-tiny-coco-panoptic/model.json"
-  },
-  "facebook/maskformer-swin-base-ade": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/facebook__maskformer-swin-base-ade/model.json"
-  },
-  "facebook/maskformer-swin-base-coco": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__maskformer-swin-base-coco/model.json"
-  },
-  "facebook/maskformer-swin-large-ade": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/facebook__maskformer-swin-large-ade/model.json"
-  },
-  "facebook/maskformer-swin-large-coco": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/facebook__maskformer-swin-large-coco/model.json"
-  },
-  "fashn-ai/fashn-human-parser": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/fashn-ai__fashn-human-parser/model.json"
-  },
-  "huyvux3005/manga109-segmentation-bubble": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/huyvux3005__manga109-segmentation-bubble/model.json"
-  },
-  "ibm-granite/granite-geospatial-uki-flooddetection": {
-    "task": "segmentation",
-    "lineage": "geospatial_segmentation",
-    "recipe": "segmentation/ibm-granite__granite-geospatial-uki-flooddetection/model.json"
-  },
-  "joelseytre/toonout": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/joelseytre__toonout/model.json"
-  },
-  "jonathandinu/face-parsing": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/jonathandinu__face-parsing/model.json"
-  },
-  "keras-io/semantic-segmentation": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/keras-io__semantic-segmentation/model.json"
-  },
-  "keremberke/yolov8m-pcb-defect-segmentation": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/keremberke__yolov8m-pcb-defect-segmentation/model.json"
-  },
-  "kitsumed/yolov8m_seg-speech-bubble": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/kitsumed__yolov8m_seg-speech-bubble/model.json"
-  },
-  "matei-dorian/segformer-b5-finetuned-human-parsing": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/matei-dorian__segformer-b5-finetuned-human-parsing/model.json"
-  },
-  "mattmdjaga/segformer_b0_clothes": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/mattmdjaga__segformer_b0_clothes/model.json"
-  },
-  "mattmdjaga/segformer_b2_clothes": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/mattmdjaga__segformer_b2_clothes/model.json"
-  },
-  "microsoft/beit-base-finetuned-ade-640-640": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/microsoft__beit-base-finetuned-ade-640-640/model.json"
-  },
-  "microsoft/beit-large-finetuned-ade-640-640": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/microsoft__beit-large-finetuned-ade-640-640/model.json"
-  },
-  "nvidia/NV-Segment-CT": {
-    "task": "segmentation",
-    "lineage": "volume_segmentation",
-    "recipe": "segmentation/nvidia__NV-Segment-CT/model.json"
-  },
-  "nvidia/segformer-b0-finetuned-ade-512-512": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b0-finetuned-ade-512-512/model.json"
-  },
-  "nvidia/segformer-b1-finetuned-ade-512-512": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b1-finetuned-ade-512-512/model.json"
-  },
-  "nvidia/segformer-b3-finetuned-ade-512-512": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b3-finetuned-ade-512-512/model.json"
-  },
-  "nvidia/segformer-b5-finetuned-ade-640-640": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b5-finetuned-ade-640-640/model.json"
-  },
-  "nvidia/segformer-b5-finetuned-cityscapes-1024-1024": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/nvidia__segformer-b5-finetuned-cityscapes-1024-1024/model.json"
-  },
-  "onnx-community/BEN2-ONNX": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/onnx-community__BEN2-ONNX/model.json"
-  },
-  "onnx-community/BiRefNet-ONNX": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/onnx-community__BiRefNet-ONNX/model.json"
-  },
-  "onnx-community/BiRefNet_lite-ONNX": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/onnx-community__BiRefNet_lite-ONNX/model.json"
-  },
-  "openmmlab/upernet-convnext-small": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/openmmlab__upernet-convnext-small/model.json"
-  },
-  "sayeed99/segformer-b2-fashion": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/sayeed99__segformer-b2-fashion/model.json"
-  },
-  "sayeed99/segformer-b3-fashion": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/sayeed99__segformer-b3-fashion/model.json"
-  },
-  "sayeed99/segformer_b3_clothes": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/sayeed99__segformer_b3_clothes/model.json"
-  },
-  "shi-labs/oneformer_ade20k_dinat_large": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/shi-labs__oneformer_ade20k_dinat_large/model.json"
-  },
-  "shi-labs/oneformer_ade20k_swin_large": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/shi-labs__oneformer_ade20k_swin_large/model.json"
-  },
-  "shi-labs/oneformer_ade20k_swin_tiny": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/shi-labs__oneformer_ade20k_swin_tiny/model.json"
-  },
-  "skytnt/anime-seg": {
-    "task": "segmentation",
-    "lineage": "foreground_segmentation",
-    "recipe": "segmentation/skytnt__anime-seg/model.json"
-  },
-  "tue-mps/coco_panoptic_eomt_large_640": {
-    "task": "segmentation",
-    "lineage": "instance_panoptic_segmentation",
-    "recipe": "segmentation/tue-mps__coco_panoptic_eomt_large_640/model.json"
-  },
-  "wanglab/MedSAM2": {
-    "task": "segmentation",
-    "lineage": "temporal_segmentation",
-    "recipe": "segmentation/wanglab__MedSAM2/model.json"
-  },
-  "yolo12138/segformer-b2-human-parse-24": {
-    "task": "segmentation",
-    "lineage": "semantic_segmentation",
-    "recipe": "segmentation/yolo12138__segformer-b2-human-parse-24/model.json"
+  "OpenIXCLab/SeC-4B": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/OpenIXCLab--SeC-4B/model.json"
+  },
+  "Xenova/slimsam-77-uniform": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/Xenova--slimsam-77-uniform/model.json"
+  },
+  "Zigeng/SlimSAM-uniform-77": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/Zigeng--SlimSAM-uniform-77/model.json"
+  },
+  "facebook/sam-vit-base": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/facebook--sam-vit-base/model.json"
+  },
+  "facebook/sam-vit-huge": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/facebook--sam-vit-huge/model.json"
+  },
+  "facebook/sam-vit-large": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/facebook--sam-vit-large/model.json"
+  },
+  "facebook/sam2-hiera-large": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/facebook--sam2-hiera-large/model.json"
+  },
+  "facebook/sam2-hiera-tiny": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/facebook--sam2-hiera-tiny/model.json"
+  },
+  "facebook/sam2.1-hiera-large": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/facebook--sam2.1-hiera-large/model.json"
+  },
+  "facebook/sam3": {
+    "task": "mask_generation",
+    "lineage": "text_guided_segmentation",
+    "recipe": "mask_generation/facebook--sam3/model.json"
+  },
+  "facebook/sam3.1": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/facebook--sam3.1/model.json"
+  },
+  "finegrain/finegrain-box-segmenter": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/finegrain--finegrain-box-segmenter/model.json"
+  },
+  "onnx-community/sam3-tracker-ONNX": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/onnx-community--sam3-tracker-ONNX/model.json"
+  },
+  "tiiuae/Falcon-Perception": {
+    "task": "mask_generation",
+    "lineage": "text_guided_segmentation",
+    "recipe": "mask_generation/tiiuae--Falcon-Perception/model.json"
+  },
+  "wanglab/medsam-vit-base": {
+    "task": "mask_generation",
+    "lineage": "prompted_image_segmentation",
+    "recipe": "mask_generation/wanglab--medsam-vit-base/model.json"
+  },
+  "yonigozlan/EdgeTAM-hf": {
+    "task": "mask_generation",
+    "lineage": "video_object_segmentation",
+    "recipe": "mask_generation/yonigozlan--EdgeTAM-hf/model.json"
   }
 }

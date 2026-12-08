@@ -1,57 +1,34 @@
 import argparse
 from pathlib import Path
-
 from src.config import load_json
-from src.pipeline import segmentation
 from src.registry import load_model_record
-
-PIPELINES = {"segmentation": segmentation.run}
-
+from src.pipeline.mask_generation import run
 
 def main():
-    parser = argparse.ArgumentParser(description="Run inference for a registered model")
+    parser = argparse.ArgumentParser(description="Unified inference for registered mask-generation models")
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--model-id", help="Override the model_id from the user config")
-    parser.add_argument(
-        "--model-path", help="Override the local weights path from the user config"
-    )
-    parser.add_argument(
-        "--image-dir", type=Path, help="Override input.image_dir from the user config"
-    )
-    parser.add_argument(
-        "--recursive", action="store_true", help="Recursively enumerate images"
-    )
-    parser.add_argument(
-        "--max-images", type=int, help="Limit inputs for an inference smoke run"
-    )
-    parser.add_argument(
-        "--output", type=Path, help="Override the prediction output path"
-    )
+    parser.add_argument("--model-id")
+    parser.add_argument("--model-path")
+    parser.add_argument("--input-manifest", type=Path)
+    parser.add_argument("--max-samples", type=int)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-
-    config_path = args.config.resolve()
-    config = load_json(config_path)
+    project = Path(__file__).resolve().parent
+    config = load_json(args.config)
     if args.model_id and args.model_id != config["model_id"] and not args.model_path:
-        parser.error(
-            "Switching --model-id also requires --model-path for the new model"
-        )
-    if args.model_path:
-        config["model_path"] = args.model_path
-    if args.model_id:
-        config["model_id"] = args.model_id
-    if args.image_dir:
-        config["input"]["image_dir"] = str(args.image_dir)
-    if args.recursive:
-        config["input"]["recursive"] = True
-    project_dir = Path(__file__).resolve().parent
-    model_record = load_model_record(config["model_id"], project_dir)
-    run = PIPELINES[model_record["task"]]
+        parser.error("Switching --model-id requires --model-path")
+    if args.model_id: config["model_id"] = args.model_id
+    if args.model_path: config["model_path"] = args.model_path
+    if args.input_manifest: config["input"]["manifest"] = str(args.input_manifest)
+    manifest = Path(config["input"]["manifest"])
+    config["input"]["manifest"] = str(manifest if manifest.is_absolute() else project / manifest)
     output = args.output or Path(config["output"]["predictions"])
-    if not output.is_absolute():
-        output = project_dir / output
-    count = run(config, model_record, output, args.max_images)
-    print(f"Predictions written for {count} images: {output}")
+    if not output.is_absolute(): output = project / output
+    model_path = Path(config["model_path"])
+    config["model_path"] = str(
+        model_path if model_path.is_absolute() else (project / model_path).resolve()
+    )
+    count = run(config, load_model_record(config["model_id"], project), output, args.max_samples)
+    print(f"Predictions written for {count} evaluation units to {output}")
 
-
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__": main()

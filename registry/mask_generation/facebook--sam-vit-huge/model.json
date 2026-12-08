@@ -1,0 +1,28 @@
+{
+  "benchmark": "COCO-2017",
+  "components": {
+    "loader": "prompted_image_loader",
+    "preprocessor": "prompted_image_preprocessor",
+    "predictor": "prompted_image_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "sam_hf",
+    "dataset": "COCO-2017",
+    "count": 244645,
+    "batch_size": 8,
+    "weights": [
+      "model.safetensors"
+    ],
+    "key": "facebook__sam-vit-huge",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "annotations/lvis_v1_val.json"
+    ]
+  },
+  "model_path": "models/facebook__sam-vit-huge/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/COCO-2017",
+  "source_path": "models/facebook__sam-vit-huge",
+  "task": "mask_generation"
+}

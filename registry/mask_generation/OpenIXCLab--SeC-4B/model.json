@@ -1,0 +1,32 @@
+{
+  "benchmark": "SeCVOS",
+  "components": {
+    "loader": "video_object_loader",
+    "preprocessor": "video_object_preprocessor",
+    "predictor": "video_object_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "sec",
+    "dataset": "SeCVOS",
+    "count": 182,
+    "repo": "SeC",
+    "weights": [
+      "model-00001-of-00004.safetensors",
+      "model-00002-of-00004.safetensors",
+      "model-00003-of-00004.safetensors",
+      "model-00004-of-00004.safetensors"
+    ],
+    "key": "OpenIXCLab__SeC-4B",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "video_id.txt",
+      "meta_expressions.json"
+    ]
+  },
+  "model_path": "models/OpenIXCLab__SeC-4B/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/SeCVOS",
+  "source_path": "models/OpenIXCLab__SeC-4B",
+  "task": "mask_generation"
+}

@@ -1,0 +1,28 @@
+{
+  "benchmark": "finegrain-product-masks-lite",
+  "components": {
+    "loader": "prompted_image_loader",
+    "preprocessor": "prompted_image_preprocessor",
+    "predictor": "prompted_image_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "finegrain",
+    "dataset": "finegrain-product-masks-lite",
+    "count": 120,
+    "repo": "refiners",
+    "weights": [
+      "model.safetensors"
+    ],
+    "key": "finegrain__finegrain-box-segmenter",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "data/test-*.parquet"
+    ]
+  },
+  "model_path": "models/finegrain__finegrain-box-segmenter/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/finegrain-product-masks-lite",
+  "source_path": "models/finegrain__finegrain-box-segmenter",
+  "task": "mask_generation"
+}

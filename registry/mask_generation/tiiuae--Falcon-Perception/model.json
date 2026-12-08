@@ -1,0 +1,51 @@
+{
+  "benchmark": "PBench",
+  "components": {
+    "loader": "text_guided_loader",
+    "preprocessor": "text_guided_preprocessor",
+    "predictor": "text_guided_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "falcon",
+    "dataset": "PBench",
+    "count": 1930,
+    "repo": "Falcon-Perception",
+    "environment": "mask-eval",
+    "weights": [
+      "model.safetensors"
+    ],
+    "key": "tiiuae__Falcon-Perception",
+    "cpu_threads": 4,
+    "execution_profile": {
+      "name": "falcon-fixed-v1",
+      "engine": {
+        "n_pages": 512,
+        "page_size": 128,
+        "max_batch_size": 32,
+        "prefill_length_limit": 8192,
+        "enable_hr_cache": true,
+        "max_hr_cache_entries": 8,
+        "max_image_size": 1024
+      },
+      "inference": {
+        "dtype": "bfloat16",
+        "max_new_tokens": 2048,
+        "min_dimension": 256,
+        "max_dimension": 1024,
+        "hr_upsample_ratio": 8,
+        "shrink_image": true,
+        "compile": true,
+        "cudagraph": true
+      }
+    },
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "data/level_0-*.parquet"
+    ]
+  },
+  "model_path": "models/tiiuae__Falcon-Perception/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/PBench",
+  "source_path": "models/tiiuae__Falcon-Perception",
+  "task": "mask_generation"
+}

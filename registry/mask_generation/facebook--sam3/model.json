@@ -1,0 +1,27 @@
+{
+  "benchmark": "SACo-Gold",
+  "components": {
+    "loader": "text_guided_loader",
+    "preprocessor": "text_guided_preprocessor",
+    "predictor": "text_guided_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "gold",
+    "dataset": "SACo-Gold",
+    "repo": "sam3",
+    "weights": [
+      "sam3.pt"
+    ],
+    "key": "facebook__sam3",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "gt-annotations/*.json"
+    ]
+  },
+  "model_path": "models/facebook__sam3/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/SACo-Gold",
+  "source_path": "models/facebook__sam3",
+  "task": "mask_generation"
+}

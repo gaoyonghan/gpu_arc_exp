@@ -1,9 +1,8 @@
 {
-  "model_id": "nvidia/segformer-b0-finetuned-cityscapes-1024-1024",
-  "model_path": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024",
+  "model_id": "facebook/sam-vit-base",
+  "model_path": "models/facebook__sam-vit-base/weight",
   "input": {
-    "image_dir": "../../dataset/Cityscapes/leftImg8bit_trainvaltest/leftImg8bit/val",
-    "recursive": true
+    "manifest": "outputs/facebook__sam-vit-base/prepared/requests.jsonl"
   },
   "runtime": {
     "backend": "torch",
@@ -11,6 +10,6 @@
     "batch_size": 1
   },
   "output": {
-    "predictions": "model/nvidia__segformer-b0-finetuned-cityscapes-1024-1024/result/cityscapes-val/predictions.jsonl"
+    "predictions": "outputs/facebook__sam-vit-base/predictions.jsonl"
   }
 }

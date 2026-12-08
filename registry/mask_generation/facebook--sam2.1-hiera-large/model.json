@@ -1,0 +1,29 @@
+{
+  "benchmark": "DAVIS-2017",
+  "components": {
+    "loader": "video_object_loader",
+    "preprocessor": "video_object_preprocessor",
+    "predictor": "video_object_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "video",
+    "dataset": "DAVIS-2017",
+    "repo": "sam2",
+    "config": "configs/sam2.1/sam2.1_hiera_l.yaml",
+    "checkpoint": "sam2.1_hiera_large.pt",
+    "weights": [
+      "sam2.1_hiera_large.pt"
+    ],
+    "key": "facebook__sam2.1-hiera-large",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "DAVIS/ImageSets/2017/val.txt"
+    ]
+  },
+  "model_path": "models/facebook__sam2.1-hiera-large/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/DAVIS-2017",
+  "source_path": "models/facebook__sam2.1-hiera-large",
+  "task": "mask_generation"
+}

@@ -1,0 +1,29 @@
+{
+  "benchmark": "SA-1B-val",
+  "components": {
+    "loader": "prompted_image_loader",
+    "preprocessor": "prompted_image_preprocessor",
+    "predictor": "prompted_image_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "slim_onnx",
+    "dataset": "SA-1B-val",
+    "count": 1133700,
+    "batch_size": 24,
+    "weights": [
+      "onnx/vision_encoder.onnx",
+      "onnx/prompt_encoder_mask_decoder.onnx"
+    ],
+    "key": "Xenova__slimsam-77-uniform",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "sa_*.json"
+    ]
+  },
+  "model_path": "models/Xenova__slimsam-77-uniform/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/SA-1B-val",
+  "source_path": "models/Xenova__slimsam-77-uniform",
+  "task": "mask_generation"
+}

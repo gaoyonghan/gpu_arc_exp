@@ -1,0 +1,34 @@
+{
+  "benchmark": "FLARE22Train",
+  "components": {
+    "loader": "prompted_image_loader",
+    "preprocessor": "prompted_image_preprocessor",
+    "predictor": "prompted_image_predictor",
+    "postprocessor": "mask_postprocessor"
+  },
+  "options": {
+    "backend": "medical",
+    "dataset": "FLARE22Train",
+    "count": 65,
+    "cases": [
+      "FLARE22_Tr_0022.nii.gz",
+      "FLARE22_Tr_0025.nii.gz",
+      "FLARE22_Tr_0029.nii.gz",
+      "FLARE22_Tr_0040.nii.gz",
+      "FLARE22_Tr_0050.nii.gz"
+    ],
+    "weights": [
+      "pytorch_model.bin"
+    ],
+    "key": "wanglab__medsam-vit-base",
+    "cpu_threads": 4,
+    "data_revision": "imported-benchmark-v1",
+    "data_identity_files": [
+      "FLARE22Train/labels/*.nii.gz"
+    ]
+  },
+  "model_path": "models/wanglab__medsam-vit-base/weight",
+  "dataset_path": "../../mask-generation_local_legacy/Dataset/FLARE22Train",
+  "source_path": "models/wanglab__medsam-vit-base",
+  "task": "mask_generation"
+}
