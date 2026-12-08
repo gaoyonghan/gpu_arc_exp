@@ -13,7 +13,8 @@
 
 ### Environment
 
-本项目为已经适配的模型提供的环境包镜像，具体模型所需镜像见*********，通过*************拉取。另外新注册的模型可以根据模型卡要求的环境依赖在不同GPU上构建对应的环境。
+
+
 
 ### Benchmark
 
@@ -26,7 +27,12 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ## Start
 
-1、环境设置
+1、创建镜像	sudo docker run -it --name mx-classification-new \
+	  --device /dev/dri --device /dev/mxcd --shm-size=16g \
+	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \
+	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \
+	  -w /workspace/gpu_arc_2 \
+	  mx-model-envs:20261118 bash
 
 2、填写inference.json
 
