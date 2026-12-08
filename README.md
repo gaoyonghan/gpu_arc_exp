@@ -26,7 +26,8 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ## Start
 
-1、创建镜像	sudo docker run -it --name mx-classification-new \
+1、创建镜像	
+sudo docker run -it --name mx-classification-new \
 	  --device /dev/dri --device /dev/mxcd --shm-size=16g \
 	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \
 	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \
