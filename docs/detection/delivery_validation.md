@@ -93,3 +93,5 @@ WildDet3D 使用框架配置完成图片缩放、归一化、补边和内参变�
 ```bash
 python3 full-tools/report_detection_pairs.py full-matrix.json full-6b4611b release-tables
 ```
+
+正式版协议表中的 `delta_inference_wall_s`、`delta_images_per_second`、`delta_torch_peak_bytes` 分别是新版本减去同协议基线的 CLI 推理秒数、采样吞吐和 PyTorch 分配器峰值。缺少任一侧测量时对应差值留空；单侧证据文件丢失或 AP 非有限数值时该协议记为 `error`，其他协议继续统计。

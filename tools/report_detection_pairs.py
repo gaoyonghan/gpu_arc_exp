@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -36,26 +37,41 @@ def summarize(matrix, pairs):
         path = pairs / (case + '.json')
         if not path.exists():
             continue
-        pair = read(path)
-        errors = list(pair['errors'])
-        for side in ('baseline', 'candidate'):
-            if side + '_path' not in pair:
-                errors.append(f'Missing {side} evidence path')
-                continue
-            folder = Path(pair[side + '_path'])
-            run, values = observations(folder)
-            if run['case'] != case or run['model'] != model or run['card'] != pair['card'] or run['state'] != 'completed':
-                errors.append(f'{side}: check {folder}/comparison.json')
-            for k, v in values.items():
-                row[side+'_'+k] = v
-        row['card'] = pair['card']
-        if errors:
-            row.update(status='error', error='; '.join(errors))
-            continue
-        for metric in ('AP', 'AP50'):
-            row['delta_'+metric] = row['candidate_'+metric] - row['baseline_'+metric]
-        row['status'] = 'metric_difference' if row['delta_AP'] or row['delta_AP50'] else 'metric_match'
+        try:
+            record_pair(row, read(path))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            row.update(status='error', error=f'{path}: {exc}')
     return rows
+
+
+def record_pair(row, pair):
+    errors = list(pair['errors'])
+    row['card'] = pair['card']
+    for side in ('baseline', 'candidate'):
+        if side + '_path' not in pair:
+            errors.append(f'Missing {side} evidence path')
+            continue
+        folder = Path(pair[side + '_path'])
+        run, values = observations(folder)
+        if (run['case'], run['model'], run['card'], run['state']) != (
+                row['protocol'], row['model'], pair['card'], 'completed'):
+            errors.append(f'{side}: check {folder}/comparison.json')
+        for k, v in values.items():
+            row[side+'_'+k] = v
+        for key in ('AP', 'AP50'):
+            value = values.get(key)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                errors.append(f'{side}: missing or non-finite {key}')
+    if errors:
+        row.update(status='error', error='; '.join(errors))
+        return
+    for metric in ('AP', 'AP50'):
+        row['delta_'+metric] = row['candidate_'+metric] - row['baseline_'+metric]
+    row['status'] = 'metric_difference' if row['delta_AP'] or row['delta_AP50'] else 'metric_match'
+    for metric in ('inference_wall_s', 'images_per_second', 'torch_peak_bytes'):
+        a, b = (row.get(side+'_'+metric) for side in ('baseline', 'candidate'))
+        if a is not None and b is not None:
+            row['delta_'+metric] = b - a
 
 
 def write_csv(path, rows):
