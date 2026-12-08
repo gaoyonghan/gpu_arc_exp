@@ -120,9 +120,31 @@
     "scores_field": "logits",
     "boxes_field": "pred_boxes",
     "top_k": 300,
-    "sorted": true
+    "sorted": true,
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "sigmoid"
+      }
+    ],
+    "box_format": "cxcywh",
+    "select": "topk_pairs"
   },
   "weights": {
-    "binding": "publisher"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [
+      {
+        "type": "restore_tied_parameters"
+      }
+    ],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

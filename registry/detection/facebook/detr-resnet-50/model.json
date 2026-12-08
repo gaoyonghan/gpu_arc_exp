@@ -275,6 +275,16 @@
     "box_format": "cxcywh"
   },
   "weights": {
-    "binding": "publisher"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

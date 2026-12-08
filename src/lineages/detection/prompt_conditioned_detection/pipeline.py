@@ -3,7 +3,7 @@ import torch
 from ..components import postprocessors as post
 from ..components import preprocessors as pre
 from ..components.loaders import build_transformers_config, build_weighted_network, load_pretrained_local
-from ..components.registry import configured_steps, resolve
+from ..components.registry import apply_steps, configured_steps, resolve
 from ..components.text_operations import grounding_positive_map
 
 
@@ -13,6 +13,9 @@ class PromptConditionedDetection:
         return cls(record, model_path, backend)
 
     def __init__(self, record, model_path, backend):
+        loader = record['components']['loader']
+        if loader != 'text_detector':
+            raise ValueError(f"Unsupported prompt-conditioned loader: {loader!r}")
         from transformers import AutoModelForZeroShotObjectDetection, AutoTokenizer
 
         request = record['request']
@@ -32,6 +35,8 @@ class PromptConditionedDetection:
         self.prompts = resolve('preprocess', self.text['type'])
         self.predict = resolve('forward', record['components']['predictor'])
         self.decode_config = record['postprocess']
+        self.score_steps = configured_steps('postprocess', self.decode_config['score_steps'])
+        self.select = resolve('postprocess', self.decode_config['select'])
 
     def prepare(self, images):
         inputs = pre.batch_pixels(images, self.image_steps, self.pixel_mask)
@@ -58,14 +63,14 @@ class PromptConditionedDetection:
     def decode(self, outputs, context, threshold):
         sizes, projection = context
         cfg = self.decode_config
-        scores = post.activate_scores(getattr(outputs, cfg['scores_field']).float(), mode='sigmoid')
+        scores = apply_steps(post.select_output(outputs, cfg['scores_field']).float(), self.score_steps)
         if projection is not None:
             positive = grounding_positive_map(self.tokenizer, *projection, scores.shape[-1], scores.device)
             scores = post.project_token_scores(scores, positive)
         result = []
-        for candidates, boxes, hw in zip(scores, getattr(outputs, cfg['boxes_field']), sizes, strict=True):
-            values, queries, labels = post.topk_pairs(candidates, cfg['top_k'], sorted=cfg['sorted'])
-            corners = post.convert_boxes(boxes[queries].float(), source='cxcywh', target='xyxy')
+        for candidates, boxes, hw in zip(scores, post.select_output(outputs, cfg['boxes_field']), sizes, strict=True):
+            values, queries, labels = self.select(candidates, cfg['top_k'], sorted=cfg['sorted'])
+            corners = post.convert_boxes(boxes[queries].float(), source=cfg['box_format'], target='xyxy')
             corners = post.scale_normalized(corners, hw)
             if 'nms_iou' in cfg:
                 keep = (values > 0) & (labels < len(self.categories))

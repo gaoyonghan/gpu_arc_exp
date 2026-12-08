@@ -2,13 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "ultralytics",
-    "preprocessor": "yolo_pixels"
-  },
-  "options": {
-    "rectangular_validation": true,
-    "imgsz": 640,
-    "iou": 0.7,
-    "max_det": 300
+    "preprocessor": "yolo_pixels",
+    "predictor": "native_forward",
+    "postprocessor": "yolo_boxes"
   },
   "preprocess": {
     "size": 640,
@@ -21,5 +17,6 @@
     "iou": 0.7,
     "max_det": 300,
     "round_export": true
-  }
+  },
+  "batch_policy": "rectangular"
 }

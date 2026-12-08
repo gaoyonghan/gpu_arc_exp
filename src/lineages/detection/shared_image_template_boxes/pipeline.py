@@ -43,18 +43,19 @@ class SharedImageTemplateBoxes:
         self.unpad = config['unpad']
         self.inclusive = config['inclusive_threshold']
 
+    def _template_logits(self, features):
+        for embeddings in self.queries:
+            queries = embeddings.unsqueeze(0).expand(features.shape[0], -1, -1)
+            logits, _ = self.model.class_predictor(features, queries, query_mask=None)
+            yield logits
+
     def predict_batch(self, images, threshold):
         pixels = stack([apply_steps(image, self.image_steps) for image in images],
                        device=self.device, dtype=self.dtype)
         feature_map, _ = self.model.image_embedder(pixels)
         features = feature_map.flatten(1, 2)
         boxes = self.model.box_predictor(features, feature_map)
-        total = None
-        for embeddings in self.queries:
-            queries = embeddings.unsqueeze(0).expand(features.shape[0], -1, -1)
-            logits, _ = self.model.class_predictor(features, queries, query_mask=None)
-            total = logits.float() if total is None else total + logits.float()
-        logits = total / len(self.queries)
+        logits = post.mean_template_logits(self._template_logits(features))
         probabilities = apply_steps(logits, self.score_steps)
         detections = []
         for image, scores, candidates in zip(images, probabilities, boxes, strict=True):

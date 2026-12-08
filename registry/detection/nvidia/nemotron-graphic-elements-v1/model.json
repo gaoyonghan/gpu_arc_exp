@@ -1,10 +1,10 @@
 {
   "lineage": "multiscale_detection",
-  "options": {
-    "package": "nemotron_graphic_elements_v1"
-  },
   "components": {
-    "loader": "nemotron"
+    "loader": "nemotron",
+    "preprocessor": "fit_canvas",
+    "predictor": "forward_first",
+    "postprocessor": "yolox"
   },
   "postprocess": {
     "score_threshold": "threshold",
@@ -60,16 +60,35 @@
       512,
       1024
     ],
-    "batch_norm_eps": 0.001
+    "batch_norm_eps": 0.001,
+    "package": "nemotron_graphic_elements_v1",
+    "components": {
+      "feature_pyramid": "yolox_pafpn",
+      "head": "yolox_head"
+    },
+    "assemble": "assemble_yolox"
   },
   "weights": {
-    "file": "weights.pth",
-    "key": "model"
+    "file": "nemotron_graphic_elements_v1/weights.pth",
+    "reader": {
+      "type": "read_checkpoint",
+      "numpy_scalar_metadata": true
+    },
+    "extract": {
+      "type": "extract_state_dict",
+      "key": "model"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   },
   "preprocess": {
     "size": [
       1024,
       1024
-    ]
-  }
+    ],
+    "pad_value": 114
+  },
+  "batch_policy": "single"
 }

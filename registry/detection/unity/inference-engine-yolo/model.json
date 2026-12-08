@@ -2,7 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "onnx_yolo",
-    "preprocessor": "graph_letterbox"
+    "preprocessor": "graph_letterbox",
+    "predictor": "run_graph",
+    "postprocessor": "yolo_boxes"
   },
   "preprocess": {
     "divisor": 255,
@@ -14,5 +16,6 @@
     "iou": 0.7,
     "max_det": 300,
     "round_export": false
-  }
+  },
+  "batch_policy": "single"
 }

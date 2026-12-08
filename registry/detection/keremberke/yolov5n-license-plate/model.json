@@ -2,12 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov5",
-    "preprocessor": "yolo_pixels"
-  },
-  "options": {
-    "imgsz": 640,
-    "iou": 0.7,
-    "max_det": 300
+    "preprocessor": "yolo_pixels",
+    "predictor": "native_forward",
+    "postprocessor": "yolo_boxes"
   },
   "weights": {
     "sha256": "ece284cc7a4b5f4e7b1d64a11d75cc5ebe98534ebb8f9b46b7a42f843ec30b9f",
@@ -25,5 +22,6 @@
     "iou": 0.7,
     "max_det": 300,
     "round_export": false
-  }
+  },
+  "batch_policy": "native"
 }

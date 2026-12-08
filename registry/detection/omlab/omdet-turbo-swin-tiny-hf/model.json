@@ -133,10 +133,27 @@
     "boxes_field": "decoder_coord_logits",
     "top_k": 300,
     "sorted": false,
-    "nms_iou": 0.5
+    "nms_iou": 0.5,
+    "score_steps": [
+      {
+        "type": "activate_scores",
+        "mode": "sigmoid"
+      }
+    ],
+    "box_format": "cxcywh",
+    "select": "topk_pairs"
   },
   "weights": {
-    "binding": "strict",
-    "file": "model.safetensors"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

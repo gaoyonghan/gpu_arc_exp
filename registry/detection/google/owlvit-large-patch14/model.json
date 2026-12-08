@@ -160,7 +160,6 @@
     "vision_config_dict": null
   },
   "options": {
-    "family": "owl",
     "max_detections": 300
   },
   "preprocess": [
@@ -230,6 +229,24 @@
     "max_length": 16
   },
   "weights": {
-    "binding": "publisher"
+    "file": "pytorch_model.bin",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [
+      {
+        "type": "drop_nonpersistent_buffers",
+        "names": [
+          "owlvit.text_model.embeddings.position_ids",
+          "owlvit.vision_model.embeddings.position_ids"
+        ]
+      }
+    ],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

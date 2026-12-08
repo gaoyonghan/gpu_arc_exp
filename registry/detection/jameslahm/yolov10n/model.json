@@ -2,12 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov10",
-    "preprocessor": "yolo_pixels"
-  },
-  "options": {
-    "imgsz": 640,
-    "iou": 0.7,
-    "max_det": 300
+    "preprocessor": "yolo_pixels",
+    "predictor": "native_forward",
+    "postprocessor": "yolo_boxes"
   },
   "preprocess": {
     "size": 640,
@@ -20,5 +17,6 @@
     "filter_by_score": true,
     "max_det": 300,
     "round_export": false
-  }
+  },
+  "batch_policy": "native"
 }

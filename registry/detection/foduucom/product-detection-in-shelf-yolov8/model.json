@@ -2,12 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "ultralytics",
-    "preprocessor": "yolo_pixels"
-  },
-  "options": {
-    "imgsz": 640,
-    "iou": 0.7,
-    "max_det": 1000
+    "preprocessor": "yolo_pixels",
+    "predictor": "native_forward",
+    "postprocessor": "yolo_boxes"
   },
   "checkpoint_format": "ultralytics_v8_legacy",
   "preprocess": {
@@ -23,5 +20,6 @@
     "max_det": 1000,
     "round_export": false,
     "integer_coordinates": true
-  }
+  },
+  "batch_policy": "native"
 }

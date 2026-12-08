@@ -27,26 +27,87 @@ def build_transformers_config(parameters):
     return AutoConfig.for_model(model_type, **options)
 
 
-def read_checkpoint(path, *, mmap=False):
+def read_checkpoint(path, *, mmap=False, numpy_scalar_metadata=False):
     """Read tensors on CPU; never fall back to executing a serialized module."""
     path = Path(path)
     if path.suffix == '.safetensors':
         from safetensors.torch import load_file
         return load_file(str(path), device='cpu')
+    if numpy_scalar_metadata:
+        # The YOLOX publisher stores one NumPy float64 statistic in addition to its tensors.
+        import numpy as np
+        from numpy.core.multiarray import scalar
+        with torch.serialization.safe_globals([scalar, np.dtype, type(np.dtype('float64'))]):
+            return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
     return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
 
 
 def build_weighted_network(factory, config, path, weights, *, dtype=None):
-    """Use the binding protocol declared for this checkpoint."""
-    if weights['binding'] == 'publisher':
-        options = {'torch_dtype': dtype} if dtype is not None else {}
-        return load_pretrained_local(factory, path, config=config, **options)
-    if weights['binding'] != 'strict':
-        raise ValueError(f"Unknown weight binding: {weights['binding']}")
-    build = getattr(factory, "from_config", factory)
-    model = build(config)
-    bind_state_dict(model, read_checkpoint(Path(path) / weights['file']))
+    """Construct the network, then execute the declared local checkpoint recipe."""
+    model = build_model(getattr(factory, 'from_config', factory), config)
+    bind_checkpoint(model, Path(path) / weights['file'], weights)
     return model.to(dtype=dtype) if dtype is not None else model
+
+
+def bind_checkpoint(model, file, recipe):
+    """Read and validate a tensor checkpoint before copying parameters to the model."""
+    from .registry import configured_steps
+
+    def operation(spec):
+        return configured_steps('loader', [spec])[0]
+
+    state = operation(recipe['reader'])(file)
+    state = operation(recipe['extract'])(state)
+    for transform in configured_steps('loader', recipe['transforms']):
+        state = transform(state, model=model)
+    return operation(recipe['bind'])(model, state)
+
+
+def restore_tied_parameters(state, *, model):
+    """An omitted key can be filled only from the very same parameter object."""
+    target = model.state_dict(keep_vars=True)
+    sources = {}
+    result = dict(state)
+    for name in target.keys() & state.keys():
+        identity = id(target[name])
+        if identity in sources and not torch.equal(state[name], state[sources[identity]]):
+            raise ValueError(f'Conflicting values for tied parameters: {name}, {sources[identity]}')
+        sources[identity] = name
+    for name in target.keys() - state.keys():
+        source = sources.get(id(target[name]))
+        if source is not None:
+            result[name] = state[source]
+    return result
+
+
+def drop_nonpersistent_buffers(state, *, model, names):
+    """Discard legacy saved buffers only when the model reconstructs the exact tensor."""
+    buffers = dict(model.named_buffers())
+    persistent = model.state_dict()
+    result = dict(state)
+    for name in names:
+        if name in result and name not in persistent:
+            if name not in buffers or not torch.equal(result[name], buffers[name]):
+                raise ValueError(f'Incompatible reconstructed buffer: {name}')
+            del result[name]
+    return result
+
+
+def rename_state_keys(state, *, model, rules):
+    """Map old module paths only when the exact original path is absent in this runtime."""
+    import re
+
+    target = model.state_dict()
+    result = {}
+    for name, value in state.items():
+        key = name
+        if name not in target:
+            for pattern, replacement in rules:
+                key = re.sub(pattern, replacement, key)
+        if key in result:
+            raise ValueError(f'Checkpoint keys collide at {key}')
+        result[key] = value
+    return result
 
 
 def extract_state_dict(checkpoint, key=None, *, fallback_to_root=False):
@@ -55,7 +116,7 @@ def extract_state_dict(checkpoint, key=None, *, fallback_to_root=False):
     return checkpoint[key]
 
 
-def strip_state_prefix(state, prefix):
+def strip_state_prefix(state, prefix, *, model=None):
     """Remove a namespace without silently overwriting a parameter."""
     stripped = {k.removeprefix(prefix): v for k, v in state.items()}
     if len(stripped) != len(state):
@@ -64,7 +125,7 @@ def strip_state_prefix(state, prefix):
 
 
 def bind_state_dict(model, state):
-    """Strict explicit binding; HF and HubMixin can use their native policies instead."""
+    """Strict binding includes each module’s own checkpoint-migration hooks."""
     model.load_state_dict(state, strict=True)
     return model
 
@@ -115,7 +176,8 @@ def install_vocabulary(model, vocabulary, names):
 
 
 OPERATIONS = {f.__name__: f for f in (
-    build_model, load_pretrained_local, read_checkpoint, extract_state_dict,
+    build_model, build_transformers_config, load_pretrained_local, read_checkpoint, extract_state_dict,
+    restore_tied_parameters, drop_nonpersistent_buffers, rename_state_keys,
     strip_state_prefix, bind_state_dict, restore_serialized_module, prepare_module,
     open_onnx_session, read_graph_signature, install_vocabulary,
 )}

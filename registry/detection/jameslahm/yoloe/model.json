@@ -2,11 +2,11 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yoloe",
-    "preprocessor": "yolo_pixels"
+    "preprocessor": "yolo_pixels",
+    "predictor": "native_forward",
+    "postprocessor": "yolo_boxes"
   },
   "options": {
-    "imgsz": 640,
-    "iou": 0.7,
     "max_det": 1000
   },
   "preprocess": {
@@ -22,5 +22,6 @@
     "iou": 0.7,
     "max_det": 1000,
     "round_export": true
-  }
+  },
+  "batch_policy": "native"
 }

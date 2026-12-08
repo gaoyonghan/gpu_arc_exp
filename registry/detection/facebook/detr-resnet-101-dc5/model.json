@@ -218,7 +218,6 @@
     "loader": "detr_encoder_decoder",
     "predictor": "forward"
   },
-  "options": {},
   "preprocess": [
     {
       "type": "resize_image",
@@ -267,6 +266,16 @@
   },
   "pixel_mask": true,
   "weights": {
-    "binding": "publisher"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

@@ -2,13 +2,16 @@ from .loaders import build_transformers_config, build_weighted_network, prepare_
 
 
 def load_hf_model(model_path, record, backend):
+    loader = record['components']['loader']
+    if loader not in ('configured_hf_queries', 'detr_encoder_decoder'):
+        raise ValueError(f"Unsupported query loader: {loader!r}")
     from transformers import AutoModelForObjectDetection, DetrForSegmentation
 
     config = build_transformers_config(record['network'])
     if hasattr(config, "use_pretrained_backbone"):
         config.use_pretrained_backbone = False
     factory = AutoModelForObjectDetection
-    if record['components']['loader'] == 'detr_encoder_decoder':
+    if loader == 'detr_encoder_decoder':
         from .detr_network import QueryDetector
         factory = QueryDetector
     elif record.get('options', {}).get("model_type") == "detr_segmentation":

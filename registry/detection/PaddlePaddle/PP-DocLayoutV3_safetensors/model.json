@@ -162,6 +162,37 @@
     "inclusive_threshold": true
   },
   "weights": {
-    "binding": "publisher"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [
+      {
+        "type": "rename_state_keys",
+        "rules": [
+          [
+            "\\.out_proj\\.",
+            ".o_proj."
+          ],
+          [
+            "(\\.layers\\.\\d+)\\.(fc[12])\\.",
+            "\\1.mlp.\\2."
+          ],
+          [
+            "\\.encoder\\.encoder\\.(\\d+)\\.layers\\.",
+            ".encoder.aifi.\\1.layers."
+          ]
+        ]
+      },
+      {
+        "type": "restore_tied_parameters"
+      }
+    ],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

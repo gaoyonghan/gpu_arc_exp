@@ -77,11 +77,6 @@
     "loader": "configured_hf_queries",
     "predictor": "forward"
   },
-  "options": {
-    "decode": {
-      "top_k": 100
-    }
-  },
   "preprocess": [
     {
       "type": "resize_image",
@@ -127,6 +122,20 @@
   },
   "pixel_mask": true,
   "weights": {
-    "binding": "publisher"
+    "file": "model.safetensors",
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [
+      {
+        "type": "restore_tied_parameters"
+      }
+    ],
+    "bind": {
+      "type": "bind_state_dict"
+    }
   }
 }

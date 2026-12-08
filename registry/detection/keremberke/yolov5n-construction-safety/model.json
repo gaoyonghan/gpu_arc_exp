@@ -2,7 +2,9 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov5",
-    "preprocessor": "yolov5_rect"
+    "preprocessor": "yolov5_rect",
+    "predictor": "native_forward",
+    "postprocessor": "rect_boxes"
   },
   "weights": {
     "sha256": "3ce9a9eaf22c56759786ff7a52952d0d09c38877a53ce3eb016db2b2baceb989",
@@ -23,5 +25,6 @@
     "max_candidates": 30000,
     "iou": 0.6,
     "max_det": 300
-  }
+  },
+  "batch_policy": "rectangular"
 }

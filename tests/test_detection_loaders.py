@@ -40,6 +40,48 @@ class LoaderContracts(unittest.TestCase):
             ops.load_pretrained_local(factory, p.parent, trust_remote_code=False)
             factory.from_pretrained.assert_called_once_with(str(p.parent), local_files_only=True, trust_remote_code=False)
 
+    def test_recipe_controls_nested_selection_and_tied_parameters(self):
+        import torch
+
+        class Shared(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.left = torch.nn.Linear(2, 1, bias=False)
+                self.right = self.left
+
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / 'nested.pt'
+            weight = torch.tensor([[2., 4.]])
+            torch.save({'ema': {'module.left.weight': weight}}, path)
+            recipe = {'reader': {'type': 'read_checkpoint'},
+                      'extract': {'type': 'extract_state_dict', 'key': 'ema'},
+                      'transforms': [{'type': 'strip_state_prefix', 'prefix': 'module.'},
+                                     {'type': 'restore_tied_parameters'}],
+                      'bind': {'type': 'bind_state_dict'}}
+            model = ops.bind_checkpoint(Shared(), path, recipe)
+            self.assertIs(model.left.weight, model.right.weight)
+            torch.testing.assert_close(model.right.weight, weight)
+            recipe['transforms'].pop()
+            with self.assertRaisesRegex(RuntimeError, 'right.weight'):
+                ops.bind_checkpoint(Shared(), path, recipe)
+            with self.assertRaisesRegex(ValueError, 'Conflicting values'):
+                ops.restore_tied_parameters({'left.weight': weight, 'right.weight': weight + 1}, model=model)
+
+    def test_reconstructed_buffer_value_and_remap_collision(self):
+        import torch
+
+        model = torch.nn.Linear(2, 2)
+        position = torch.arange(5)
+        model.register_buffer('position', position, persistent=False)
+        state = {**model.state_dict(), 'position': position.clone()}
+        self.assertNotIn('position', ops.drop_nonpersistent_buffers(state, model=model, names=['position']))
+        state['position'] += 1
+        with self.assertRaisesRegex(ValueError, 'position'):
+            ops.drop_nonpersistent_buffers(state, model=model, names=['position'])
+        with self.assertRaisesRegex(ValueError, 'collide'):
+            ops.rename_state_keys({**state, 'old.weight': model.weight}, model=model,
+                                  rules=[('^old[.]', '')])
+
     def test_graph_contract_preserves_dynamic_dimensions_and_type(self):
         path = Path(__file__).parent / 'fixtures' / 'mask_identity.onnx'
         session = ops.open_onnx_session(path, ['CPUExecutionProvider'], required_provider='CPUExecutionProvider')
