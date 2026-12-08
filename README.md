@@ -28,15 +28,15 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ### 创建镜像	
 
-sudo docker run -it --name mx-classification-new \
-	  --device /dev/dri --device /dev/mxcd --shm-size=16g \
-	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \
-	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \
-	  -w /workspace/gpu_arc_2 \
-	  mx-model-envs:20261118 bash
- 若已经创建：
- sudo docker start mx-classification-new
-sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash
+sudo docker run -it --name mx-classification-new \  
+	  --device /dev/dri --device /dev/mxcd --shm-size=16g \  
+	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \  
+	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \  
+	  -w /workspace/gpu_arc_2 \  
+	  mx-model-envs:20261118 bash  
+若已经创建：  
+sudo docker start mx-classification-new  
+sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash  
 ### 填写inference.json
 
 ### 运行推理
