@@ -54,5 +54,13 @@ class TorchBackend:
     def move_batch(self, batch):
         return batch.to(self.device)
 
+    def open_session(self, path):
+        """Keep legacy graph requests with a Torch runtime on the requested device."""
+        from .onnx_backend import OnnxBackend
+
+        if len(self.devices) != 1:
+            raise ValueError('ONNX Runtime requires a single device')
+        return OnnxBackend({'device': str(self.device)}).open_session(path)
+
     def inference_context(self):
         return torch.inference_mode()
