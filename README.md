@@ -34,7 +34,9 @@ sudo docker run -it --name mx-classification-new \
 	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \
 	  -w /workspace/gpu_arc_2 \
 	  mx-model-envs:20261118 bash
-
+ 若已经创建：
+ sudo docker start mx-classification-new
+sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash
 ### 填写inference.json
 
 ### 运行推理
