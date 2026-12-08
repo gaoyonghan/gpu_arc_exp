@@ -1,6 +1,6 @@
 # MX 检测验收记录
 
-统计时间为 2026-12-09 01:11（北京时间）。检测参考基线为 `8862f7a`。61 份模型配置全部迁移，五个谱系的规模分别为 32、20、3、5、1。逐模型证据、环境及组件在[模型清单](delivery_models.csv)。新旧 AP、AP50、墙钟耗时、吞吐及失败原因在[协议明细](delivery_protocols.csv)。
+统计时间为 2026-12-09 01:23（北京时间）。检测参考基线为 `8862f7a`。61 份模型配置全部迁移，五个谱系的规模分别为 32、20、3、5、1。逐模型证据、环境及组件在[模型清单](delivery_models.csv)。新旧 AP、AP50、墙钟耗时、吞吐及失败原因在[协议明细](delivery_protocols.csv)。
 
 | 验证 | 结果 |
 |---|---|
@@ -8,9 +8,9 @@
 | 真权重小样本推理与评测 | 66/66 条完成，覆盖 61/61 个模型 |
 | 相同小样本的新旧 AP 和 AP50 均完全相等 | 49/66 条已完成协议 |
 | 独立参数对照 | 29/29 条已取得相等结果，目标 29 个可直接对照的张量模型 |
-| 完整数据新旧配对 | 6/66 条完成，4 条 AP 或 AP50 有差异 |
-| 完整数据上的双版本吞吐样本 | 6/66 条 |
-| 冻结前向输出对照 | 4 条已取证 |
+| 完整数据新旧配对 | 14/66 条完成，14 条得到双版本 AP 和 AP50，12 条指标有差异 |
+| 完整数据上的双版本吞吐样本 | 14/66 条 |
+| 冻结前向输出对照 | 16 条已取证 |
 
 小样本来自 66 条项目验证协议，每条包含两张图。旧版复跑 66 条均完成。矩阵中 `match` 和 `different` 比较的是与原历史包的逐预测值是否完全一致。上表的 AP/AP50 比较使用本轮复跑的旧版值。完整数据队列使用已有 63 份协议和 3 份按原 GT 重建的 manifest，66 条共 334,573 张图次，每个版本各运行一次。待运行、失败以及只完成小样本的条目在 CSV 中有各自状态。
 
@@ -35,22 +35,48 @@ python3 replay.py matrix.json final-check smoke-recheck --cards 5,6,7
 python3 full-tools/det_full_pair.py full-matrix.json baseline final-check full-recheck --cards 5,6,7
 ```
 
-单模型运行可用指定协议目录的 `run_inference.json` 和 `evaluate.json`，将两个文件中的预测和指标输出换成新的可写路径，然后使用[使用说明](../../README.md)中的两条命令。单独验证 Transformers 权重时，使用对应环境运行 `python tests/verify_detection_weights.py <包含组织和模型子目录的权重根> <模型ID>`。独立权重对照原始结果见 MX 的 `weight-final.jsonl`。
+单模型运行可用指定协议目录的 `run_inference.json` 和 `evaluate.json`，将两个文件中的预测和指标输出换成新的可写路径，然后使用[使用说明](../../README.md)中的两条命令。单独验证 Transformers 权重时，使用对应环境运行 `python tests/verify_detection_weights.py <包含组织和模型子目录的权重根> <模型ID>`。独立权重对照原始结果见 MX 的 `weight-final.jsonl`、`weight-retry.jsonl` 和 `weight-more.jsonl`。
+
+`10-1`、`16-1`、`30-1` 原清单引用迁移前的目录。分别确认 1,158、419、5,544 张原图存在后，仅在本次回归目录另存修正清单，图片顺序、文件 ID 和 GT 沿用原协议。`16-1` 的首次失败及原路径保留在 `full-paired`。修正后的补跑结果另存于 `full-retry-relocated`。
 
 小样本新旧 AP/AP50 出现差异的协议有 `17-1`, `21-1`, `23-1`, `26-1`, `41-1`, `41-2`, `41-4`, `42-1`, `48-1`, `49-1`, `53-1`, `54-1`, `57-1`, `59-1`, `62-1`, `63-1`, `66-1`。精确数值见协议表。差异需要结合旧版复跑、各阶段张量及完整数据结果判断。
 
 | 全量差异协议 | ΔAP（新减旧） | ΔAP50（新减旧） |
 |---|---:|---:|
+| 03-1 | -0.000041829 | -0.000066276 |
+| 08-1 | +0.000190665 | +0.000076141 |
 | 12-2 | -0.000671254 | +0.000000000 |
+| 17-1 | +0.000258171 | +0.000006538 |
+| 19-1 | +0.000006574 | +0.000027918 |
 | 22-2 | -0.000000101 | +0.000000000 |
+| 34-1 | -0.000368137 | +0.000036924 |
+| 41-2 | +0.000059922 | -0.000212042 |
 | 41-3 | -0.000006436 | -0.000021226 |
+| 41-4 | -0.000573455 | +0.000321098 |
+| 46-1 | -0.000054690 | -0.000123820 |
 | 52-1 | -0.000018681 | +0.000000000 |
 
 | 协议 | 前处理张量一致 | Geometry 一致 | 旧版两次 Forward 一致 | 新旧 Forward 一致 | 冻结旧输出后，最终预测一致 |
 |---|---|---|---|---|---|
 | 17-1 | True | True | False | False | True |
+| 21-1 | True | True | False | False | True |
+| 23-1 | True | True | False | False | True |
+| 26-1 | True | True | False | False | True |
+| 41-1 | True | True | False | False | True |
 | 41-2 | True | True | False | False | True |
 | 41-4 | True | True | False | False | True |
+| 42-1 | True | True | False | False | True |
 | 48-1 | True | True | False | False | True |
+| 49-1 | True | True | False | False | True |
+| 54-1 | True | True | False | False | True |
+| 57-1 | True | True | False | False | True |
+| 59-1 | True | True | False | False | True |
+| 62-1 | True | True | False | False | True |
+| 63-1 | True | True | False | False | True |
+| 66-1 | True | True | False | False | True |
 
-完整数据回归仍在执行。待完成协议以及 AP、AP50 或性能存在差异的协议，以明细表中的状态和数值为准。
+完整数据回归在 MX 的 5、6、7 卡运行。队列输出 `full-paired.log`，各协议结果分别写入 `full-paired`。
+
+最终功能快照的 6 条追加小样本中，0/6 条已完成。Xenova 的独立 NumPy 冻结输出检查见 `stage-onnx/53-1`，截至本报告待运行。
+
+WildDet3D 使用框架配置完成图片缩放、归一化、补边和内参变换。核对 MX e30 的 `wilddet3d/inference.py` 后确认，`WildDet3DPredictor.forward` 在调用网络后执行原生候选处理，将 2D 框去补边并还原、裁到原图。当前文本路径把内部 2D 和 3D 阈值设为 0，用户请求阈值由框架应用在返回分数上，坐标只还原一次。此路径仍由发布方 Predictor 组织内部批对象及 3D 输出。
