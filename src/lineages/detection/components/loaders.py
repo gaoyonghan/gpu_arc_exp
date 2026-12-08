@@ -1,4 +1,5 @@
 """Local loading primitives. Factories are callables supplied by the owning lineage."""
+from copy import deepcopy
 from hashlib import sha256
 from importlib.util import find_spec
 from pathlib import Path
@@ -22,7 +23,7 @@ def load_pretrained_local(factory, path, **options):
 def build_transformers_config(parameters):
     from transformers import AutoConfig
 
-    options = dict(parameters)
+    options = deepcopy(parameters)
     model_type = options.pop('model_type')
     return AutoConfig.for_model(model_type, **options)
 

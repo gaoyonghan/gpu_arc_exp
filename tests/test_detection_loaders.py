@@ -82,6 +82,13 @@ class LoaderContracts(unittest.TestCase):
             ops.rename_state_keys({**state, 'old.weight': model.weight}, model=model,
                                   rules=[('^old[.]', '')])
 
+    def test_transformers_constructor_preserves_nested_backbone_config(self):
+        config = {'model_type': 'rt_detr', 'backbone_config': {'model_type': 'rt_detr_resnet'}}
+        first = ops.build_transformers_config(config)
+        second = ops.build_transformers_config(config)
+        self.assertEqual(config['backbone_config']['model_type'], 'rt_detr_resnet')
+        self.assertEqual(first.backbone_config.to_dict(), second.backbone_config.to_dict())
+
     def test_graph_contract_preserves_dynamic_dimensions_and_type(self):
         path = Path(__file__).parent / 'fixtures' / 'mask_identity.onnx'
         session = ops.open_onnx_session(path, ['CPUExecutionProvider'], required_provider='CPUExecutionProvider')
