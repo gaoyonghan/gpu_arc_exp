@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov5",
-    "preprocessor": "configured",
-    "postprocessor": "rect_boxes"
+    "preprocessor": "configured"
   },
   "weights": {
     "sha256": "85ad3c9fd28b57a24b0cb85b9017e8c6d2b523c09790ce5ac6f0afcad0471863",
@@ -119,7 +118,8 @@
       "format": {
         "type": "detection_rows"
       }
-    }
+    },
+    "contract": "rectangular_rows"
   },
   "batch_policy": "rectangular",
   "forward": {

@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "configured_tensor_model",
-    "preprocessor": "configured",
-    "postprocessor": "yolo_boxes"
+    "preprocessor": "configured"
   },
   "preprocess": {
     "canvas": {
@@ -79,7 +78,8 @@
           "target": "xyxy"
         }
       }
-    }
+    },
+    "contract": "ultralytics_rows"
   },
   "batch_policy": "native",
   "network": {

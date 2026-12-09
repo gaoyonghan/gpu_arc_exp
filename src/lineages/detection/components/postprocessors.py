@@ -184,6 +184,11 @@ def polygons_from_masks(boxes, masks, scale_xy, *, extract):
     return extract(boxes.detach().cpu().numpy(), masks.detach().cpu().numpy(), scale_xy)
 
 
+def minimum_box_size_mask(boxes_xyxy, minimum):
+    """Keep boxes whose width and height are strictly above minimum pixels."""
+    return ((boxes_xyxy[:, 2:] - boxes_xyxy[:, :2]) > minimum).all(dim=1)
+
+
 def valid_detections(boxes, scores, *, box_format='xyxy'):
     """One keep bit per detection; OWL validates normalized width/height before decoding."""
     if box_format == 'cxcywh':
@@ -273,3 +278,230 @@ OPERATIONS = {f.__name__: f for f in (
     offset_labels, round_export, detection_rows, max_class_score, topk_queries,
     reorder_groups, index_thresholds, transpose_candidates,
 )}
+
+
+# Runtime call contracts for configured multiscale detection postprocessing.
+_POSTPROCESS_INPUTS = {
+    'restore': 3, 'clip': 2, 'format': 3, 'select': 2, 'nms': 3,
+    'convert': 1, 'filter': 2, 'combine': 2, 'round': 2,
+    'project_masks': 2, 'mask_geometry': 3, 'mask_valid': 1,
+    'rank': 1, 'initial_filter': 1, 'class_filter': 2,
+    'request_filter': 2, 'reading_order': 3, 'size_filter': 2, 'thresholds': 3,
+}
+
+
+def _bind_postprocess_operations(config):
+    from .registry import bind_operation
+
+    specs = config.get('operations')
+    if not isinstance(specs, dict) or not specs:
+        raise ValueError('postprocess.operations must be a non-empty object')
+    unknown_slots = specs.keys() - _POSTPROCESS_INPUTS.keys()
+    if unknown_slots:
+        raise ValueError(f'unknown postprocess operation slots: {sorted(unknown_slots)}')
+    bound = {}
+    for name, spec in specs.items():
+        operation_name = spec if isinstance(spec, str) else spec.get('type')
+        input_count = _POSTPROCESS_INPUTS[name]
+        if name == 'select' and operation_name == 'best_per_query':
+            input_count = 1
+        runtime = ('scale_masks', 'crop_masks') if name == 'mask_geometry' else ()
+        bound[name] = bind_operation(
+            'postprocess', spec, inputs=range(input_count), runtime=runtime
+        )
+    return bound
+
+
+def _required_operations(operations, required):
+    missing = set(required) - operations.keys()
+    if missing:
+        raise ValueError(f'postprocess.operations missing required slots: {sorted(missing)}')
+
+
+def _as_detection_output(output, *, head):
+    if head == 'one_to_one' and isinstance(output, Mapping):
+        output = output['one2one']
+    if isinstance(output, (tuple, list)):
+        output = output[0]
+    return output
+
+
+def _decode_v10_rows(output, max_det, convert):
+    """Decode Ultralytics YOLOv10 raw tensors; decoded six-column rows pass through."""
+    if output.shape[-1] == 6:
+        return output
+    from ultralytics.utils.ops import v10postprocess
+
+    candidates = output.transpose(-1, -2)
+    boxes, scores, labels = v10postprocess(candidates, max_det, candidates.shape[-1] - 4)
+    boxes = convert(boxes)
+    return torch.cat((boxes, scores.unsqueeze(-1), labels.unsqueeze(-1)), dim=-1)
+
+
+def _decode_ultralytics(output, geometry, threshold, config, operations):
+    head = config['head']
+    prototypes = None
+    if head == 'mask_scores':
+        output, auxiliary = output
+        if isinstance(output, (tuple, list)):
+            output, prototypes = output
+        else:
+            prototypes = auxiliary[-1] if isinstance(auxiliary, (tuple, list)) else auxiliary
+    output = _as_detection_output(output, head=head)
+    if head == 'one_to_one':
+        output = _decode_v10_rows(output, config['max_det'], operations['convert'])
+
+    results = []
+    for image_index, (rows, (hw, gain, pad)) in enumerate(zip(output, geometry, strict=True)):
+        if head in ('end_to_end', 'one_to_one'):
+            if config.get('filter_by_score', True):
+                rows = rows[operations['filter'](rows[:, 4], threshold)]
+            rows = rows[:config['max_det']]
+            boxes, scores, labels = rows[:, :4], rows[:, 4], rows[:, 5]
+            candidate_indices = None
+            keep = None
+            end = None
+        else:
+            if head == 'objectness':
+                rows = rows[operations['filter'](rows[:, 4], threshold)]
+                class_scores = operations['combine'](rows[:, 5:], rows[:, 4:5])
+            else:
+                rows = rows.T
+                end = rows.shape[1] - prototypes.shape[1] if prototypes is not None else rows.shape[1]
+                class_scores = rows[:, 4:end]
+            scores, candidate_indices, labels = operations['select'](class_scores, threshold)
+            boxes = operations['convert'](rows[candidate_indices, :4])
+            boxes, scores = boxes.float(), scores.float()
+            if len(scores) > 30000:
+                limit = operations['rank'](scores)[:30000]
+                boxes, scores = boxes[limit], scores[limit]
+                labels, candidate_indices = labels[limit], candidate_indices[limit]
+            keep = operations['nms'](boxes, scores, labels)[:config['max_det']]
+            boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
+        boxes = operations['clip'](operations['restore'](boxes, gain, pad), hw)
+        if prototypes is not None and len(boxes):
+            from ultralytics.utils.ops import crop_mask, scale_masks
+
+            coefficients = rows[candidate_indices[keep], end:]
+            logits = operations['project_masks'](coefficients, prototypes[image_index])
+            masks = operations['mask_geometry'](
+                logits, boxes, hw, scale_masks=scale_masks, crop_masks=crop_mask
+            )
+            valid = operations['mask_valid'](masks)
+            boxes, scores, labels = boxes[valid], scores[valid], labels[valid]
+        if config.get('integer_coordinates', False):
+            boxes = boxes.round()
+        if config['round_export']:
+            boxes, scores = operations['round'](boxes, scores)
+        else:
+            boxes, scores = boxes.tolist(), scores.tolist()
+        results.append(operations['format'](boxes, scores, labels.tolist()))
+    return results
+
+
+def _decode_rectangular(output, geometry, threshold, config, operations):
+    predictions = output[0] if isinstance(output, (tuple, list)) else output
+    results = []
+    for raw, (original, gain, pad) in zip(predictions, geometry, strict=True):
+        candidates = raw[operations['filter'](raw[:, 4], threshold)]
+        probabilities = operations['combine'](candidates[:, 5:], candidates[:, 4:5])
+        scores, ids, labels = operations['select'](probabilities, threshold)
+        boxes = operations['convert'](candidates[:, :4])[ids].float()
+        scores = scores.float()
+        ranked = operations['rank'](scores)[:config['max_candidates']]
+        boxes, scores, labels = boxes[ranked], scores[ranked], labels[ranked]
+        keep = operations['nms'](boxes, scores, labels)[:config['max_det']]
+        boxes = operations['clip'](operations['restore'](boxes[keep], gain, pad), original)
+        boxes, scores = operations['round'](boxes, scores[keep])
+        results.append(operations['format'](boxes, scores, labels[keep].tolist()))
+    return results
+
+
+def _decode_yolox(output, geometry, threshold, config, labels, operations):
+    hw, canvas_hw = geometry
+    parameters = config['parameters']
+    class_scores, class_ids = operations['select'](output[:, 5:5 + len(labels)])
+    scores = operations['combine'](class_scores, output[:, 4])
+    keep = operations['initial_filter'](scores)
+    boxes = operations['convert'](output[keep, :4])
+    scores, class_ids = scores[keep], class_ids[keep]
+    selected = operations['nms'](boxes, scores, class_ids)
+    scores, class_ids = scores[selected], class_ids[selected]
+    gain = (output.new_tensor(canvas_hw) / output.new_tensor(hw)).min()
+    boxes = operations['clip'](boxes[selected] / gain, hw)
+    keep = operations['size_filter'](boxes, parameters['min_bbox_size'])
+    cutoff = parameters[config['score_threshold']]
+    if isinstance(cutoff, dict):
+        cutoff = operations['thresholds'](class_ids, labels, cutoff)
+    keep &= operations['class_filter'](scores, cutoff)
+    boxes, scores, class_ids = boxes[keep], scores[keep], class_ids[keep]
+    if parameters['normalize_boxes']:
+        boxes = boxes / output.new_tensor((hw[1], hw[0], hw[1], hw[0]))
+    boxes, scores, class_ids = (v.detach().cpu().numpy() for v in (boxes, scores, class_ids))
+    if 'reading_order' in operations:
+        order = operations['reading_order'](boxes, class_ids, labels)
+        boxes, scores, class_ids = boxes[order], scores[order], class_ids[order]
+    if parameters['normalize_boxes']:
+        boxes *= np.asarray((hw[1], hw[0], hw[1], hw[0]))
+    keep = operations['request_filter'](scores, threshold)
+    return [operations['format'](boxes[keep], scores[keep], class_ids[keep])]
+
+
+def build_postprocessor(config, *, labels=None):
+    """Bind model-declared operations and return its configured detection decoder.
+
+    ``contract`` describes the native output and geometry data contract. It does
+    not select a model implementation; each contract executes the configured
+    primitive operations and preserves its native data dependencies.
+    """
+    contract = config.get('contract')
+    operations = _bind_postprocess_operations(config)
+    if contract == 'ultralytics_rows':
+        head = config.get('head')
+        if head not in ('class_scores', 'objectness', 'mask_scores', 'end_to_end', 'one_to_one'):
+            raise ValueError(f'unknown Ultralytics output head contract: {head!r}')
+        required = {'restore', 'clip', 'format'}
+        if head in ('end_to_end', 'one_to_one'):
+            if config.get('filter_by_score', True):
+                required.add('filter')
+            if head == 'one_to_one':
+                required.add('convert')
+        else:
+            required.update(('select', 'convert', 'nms', 'rank'))
+            if head == 'objectness':
+                required.update(('filter', 'combine'))
+            if head == 'mask_scores':
+                required.update(('project_masks', 'mask_geometry', 'mask_valid'))
+        if config.get('round_export'):
+            required.add('round')
+        _required_operations(operations, required)
+        return lambda output, geometry, threshold: _decode_ultralytics(
+            output, geometry, threshold, config, operations
+        )
+    if contract == 'rectangular_rows':
+        _required_operations(operations, {'filter', 'combine', 'select', 'convert', 'rank',
+                                          'nms', 'restore', 'clip', 'round', 'format'})
+        return lambda output, geometry, threshold: _decode_rectangular(
+            output, geometry, threshold, config, operations
+        )
+    if contract == 'yolox_rows':
+        if not labels:
+            raise ValueError('yolox_rows requires network labels')
+        _required_operations(operations, {'select', 'combine', 'initial_filter', 'convert',
+                                          'nms', 'clip', 'class_filter', 'request_filter', 'format'})
+        _required_operations(operations, {'size_filter'})
+        if isinstance(config['parameters'][config['score_threshold']], dict):
+            _required_operations(operations, {'thresholds'})
+        if 'reading_order' in config['operations']:
+            _required_operations(operations, {'reading_order'})
+        return lambda output, geometry, threshold: _decode_yolox(
+            output, geometry, threshold, config, labels, operations
+        )
+    raise ValueError(f'unknown multiscale postprocess contract: {contract!r}')
+
+
+OPERATIONS.update({
+    'select_output': select_output,
+    'decode_v10_rows': _decode_v10_rows,
+    'minimum_box_size_mask': minimum_box_size_mask,
+})
