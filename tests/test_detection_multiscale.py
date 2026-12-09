@@ -21,10 +21,13 @@ class MultiscaleContract(unittest.TestCase):
                 record = load_model_record('Ultralytics/YOLOv8', ROOT)
                 if stage == 'predictor':
                     record['forward']['type'] = 'missing_step'
+                elif stage == 'postprocessor':
+                    record['postprocess']['contract'] = 'missing_step'
                 else:
                     record['components'][stage] = 'missing_step'
                 # Avoid loading an actual weight when exercising a later-stage lookup.
-                with self.assertRaisesRegex(KeyError, 'missing_step'):
+                expected_error = ValueError if stage == 'postprocessor' else KeyError
+                with self.assertRaisesRegex(expected_error, 'missing_step'):
                     if stage == 'loader':
                         build_lineage(record, ROOT, BACKEND)
                     else:

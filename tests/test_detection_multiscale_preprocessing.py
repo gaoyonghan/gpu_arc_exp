@@ -237,7 +237,7 @@ class MultiscalePreprocessingTests(unittest.TestCase):
                         old = modules["onnx_yolo"]
                         graph = old.YoloGraph(None, model.input_name, model.canvas, model.dtype)
                         expected, old_geo = old.prepare(images, graph=graph, operations=old.bind_graph_images(cfg))
-                    elif record["components"]["postprocessor"] == "rect_boxes":
+                    elif record["postprocess"]["contract"] == "rectangular_rows":
                         expected, old_geo = namespace["prepare_batch"](images, model, cfg, namespace["bind_rect_images"](cfg))
                     else:
                         old = modules["configured_yolo"]
