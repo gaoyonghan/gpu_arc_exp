@@ -36,7 +36,10 @@ sudo docker run -it --name <新容器名称> \
 	  mx-model-envs:20261118 bash  
 若已经创建：  
 sudo docker start <容器名称> 
-sudo docker exec -it -w /workspace/gpu_arc_exp <容器名称> bash  
+sudo docker exec -it -w /workspace/gpu_arc_exp <容器名称> bash  、
+
+### 激活环境
+source /opt/model-envs/e07/bin/activate
 ### 填写inference.json
 
 ### 运行推理
