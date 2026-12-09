@@ -6,6 +6,8 @@
 
 在已分配 910B 的 Linux 容器内，从任意可写目录开始。自建容器可使用 AscendHub 的 CANN 8.5.0、Ubuntu 22.04、Python 3.11 基础镜像，按宿主机配置映射 NPU 与驱动。[昇腾镜像与启动说明](https://www.hiascend.com/developer/ascendhub/detail/17da20d1c2b6493cb38765adeba85884)
 
+在云平台新建 910B 容器。在镜像选择页依次选择 **自定义镜像 → ccr-shenligong → 910b_cann8_5_0 → v0_1-20260911T071011Z**。这是当前项目的私有镜像，需要相应访问权限。挂载项目目录、数据和需要复用的环境，启动后可以先执行 `npu-smi info` 确认设备可见。
+
 ```bash
 git clone --single-branch --branch depth-estimation-task-chenzehong \
   https://github.com/gaoyonghan/gpu_arc_exp.git
