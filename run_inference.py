@@ -2,8 +2,11 @@ import argparse
 from pathlib import Path
 
 from src.config import load_json
-from src.pipeline.detection import run
+from src.pipeline import classification, detection
 from src.registry import load_model_record
+
+
+PIPELINES = {"classification": classification.run, "detection": detection.run}
 
 
 def main():
@@ -32,6 +35,10 @@ def main():
         config["input"]["recursive"] = True
     project_dir = Path(__file__).resolve().parent
     model_record = load_model_record(config["model_id"], project_dir)
+    try:
+        run = PIPELINES[model_record["task"]]
+    except KeyError as error:
+        parser.error(f"No inference pipeline registered for task: {model_record['task']}")
     output = args.output or Path(config["output"]["predictions"])
     if not output.is_absolute():
         output = project_dir / output

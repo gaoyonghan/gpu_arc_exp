@@ -1,15 +1,11 @@
 {
-  "task": "detection",
-  "benchmark": "pubtables_detection",
-  "ground_truth": "/data/pubtables/annotations.json",
+  "task": "classification",
+  "benchmark": "cifar100",
   "predictions": "outputs/predictions.jsonl",
-  "category_mapping": {
-    "0": 1,
-    "1": 2
-  },
+  "ground_truth": "/project/classification_full126_20261206/cache/cifar100-c8fc3a60a7cc/ground_truth.jsonl",
   "metrics": [
-    "AP",
-    "AP50"
+    "top1_accuracy",
+    "top5_accuracy"
   ],
   "output": "outputs/metrics.json"
 }

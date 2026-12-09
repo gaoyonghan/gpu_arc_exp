@@ -1,0 +1,17 @@
+{
+  "model_id": "Xenova/detr-resnet-50",
+  "model_path": "/models/Xenova/detr-resnet-50",
+  "input": {
+    "image_dir": "/data/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "onnxruntime",
+    "device": "cuda:0",
+    "batch_size": 1,
+    "score_threshold": 0.25
+  },
+  "output": {
+    "predictions": "outputs/detection-onnx-predictions.jsonl"
+  }
+}

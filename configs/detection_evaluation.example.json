@@ -1,0 +1,8 @@
+{
+  "task": "detection",
+  "benchmark": "coco",
+  "predictions": "outputs/detection-predictions.jsonl",
+  "ground_truth": "/data/annotations/instances.json",
+  "metrics": ["AP", "AP50"],
+  "output": "outputs/detection-metrics.json"
+}

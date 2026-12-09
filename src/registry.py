@@ -5,39 +5,59 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "multiscale_detection": "MultiscaleDetection",
-    "query_box_detection": "QueryBoxDetectionLineage",
-    "prompt_conditioned_detection": "PromptConditionedDetection",
-    "shared_image_template_boxes": "SharedImageTemplateBoxes",
-    "geometry_detection": "WildDet3DBoxes",
-}
-
-
-_MODEL_FIELDS = {
-    'batch', 'batch_policy', 'checkpoint', 'components', 'fixed_inputs', 'forward',
-    'geometry_network', 'lineage', 'network', 'options', 'postprocess', 'preprocess',
-    'serialized', 'text', 'weights',
+    "direct_score_classification": (
+        "src.lineages.classification.direct_score_classification.pipeline",
+        "DirectScoreClassificationLineage",
+    ),
+    "shared_encoder_multi_head": ("src.lineages.classification.shared_encoder_multi_head.pipeline", "SharedEncoderMultiHeadLineage"),
+    "dual_branch_feature_fusion": ("src.lineages.classification.dual_branch_feature_fusion.pipeline", "DualBranchFeatureFusionLineage"),
+    "multiscale_detection": (
+        "src.lineages.detection.multiscale_detection.pipeline",
+        "MultiscaleDetection",
+    ),
+    "query_box_detection": (
+        "src.lineages.detection.query_box_detection.pipeline",
+        "QueryBoxDetectionLineage",
+    ),
+    "prompt_conditioned_detection": (
+        "src.lineages.detection.prompt_conditioned_detection.pipeline",
+        "PromptConditionedDetection",
+    ),
+    "shared_image_template_boxes": (
+        "src.lineages.detection.shared_image_template_boxes.pipeline",
+        "SharedImageTemplateBoxes",
+    ),
+    "geometry_detection": (
+        "src.lineages.detection.geometry_detection.pipeline",
+        "WildDet3DBoxes",
+    ),
 }
 
 
 def load_model_record(model_id, project_dir):
-    records = load_json(Path(project_dir) / "registry" / "models.json")
+    project_dir = Path(project_dir)
+    records = load_json(project_dir / "registry" / "model_registry.json")
     try:
-        record = records[model_id]
+        record = dict(records[model_id])
     except KeyError as error:
         raise KeyError(f"Model id is not registered: {model_id}") from error
-    recipe = load_json(Path(project_dir) / "registry" / record["model_config"])
-    unknown = recipe.keys() - _MODEL_FIELDS
-    if unknown:
-        raise ValueError(f'{model_id}: unknown model configuration fields: {sorted(unknown)}')
-    if 'weights' in recipe and 'checkpoint' in recipe:
-        raise ValueError(f'{model_id}: set either weights or checkpoint')
-    return {**recipe, "model_id": model_id, "task": record["task"]}
+    task = record.get("task")
+    if task not in {"classification", "detection"}:
+        raise ValueError(f"Unsupported model task for {model_id}: {task!r}")
+    if "recipe" in record:
+        recipe = load_json(project_dir / "registry" / record["recipe"])
+        if task == "classification":
+            record["components"] = recipe
+        else:
+            record.update(recipe)
+    record["model_id"] = model_id
+    return record
 
 
 def build_lineage(record, model_path, backend):
-    name = record["lineage"]
-    if name not in LINEAGES:
-        raise ValueError(f"Unsupported detection lineage: {name}")
-    pipeline = import_module(f"src.lineages.detection.{name}.pipeline")
-    return getattr(pipeline, LINEAGES[name]).from_record(record, model_path, backend)
+    try:
+        module_name, class_name = LINEAGES[record["lineage"]]
+    except KeyError as error:
+        raise KeyError(f"No lineage registered for: {record['lineage']}") from error
+    lineage_type = getattr(import_module(module_name), class_name)
+    return lineage_type.from_record(record, model_path, backend)
