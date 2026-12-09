@@ -5,46 +5,8 @@ import torch
 from .registry import bind_slots
 
 
-def bind_image_operations(recipe):
-    slots = {'letterbox': (2, ('auto', 'stride')), 'layout': (1, ()),
-             'stack': (1, ('dtype', 'device')), 'rescale': (1, ())}
-    if recipe['geometry'] in ('validation_rect', 'autoshape'):
-        slots['canvas'] = (3, ())
-    if recipe['geometry'] in ('validation_rect', 'validation_square'):
-        slots.update(resize_hw=(1, ('canvas',)), downsample=(2, ()), upsample=(2, ()))
-    return bind_slots('preprocess', recipe['operations'], slots)
 
 
-def prepare_images(images, model, recipe, operations):
-    sizes = [(im.height, im.width) for im in images]
-    side = recipe['size']
-    stride = int(model.stride)
-    rect = recipe['geometry'] in ('validation_rect', 'validation_square')
-    canvas = operations['canvas'](sizes, side, stride) if recipe['geometry'] == 'validation_rect' else (side, side)
-    if recipe['geometry'] == 'autoshape':
-        canvas = operations['canvas'](sizes, side, stride)
-    auto = not rect and recipe['auto_stride'] and len(set(sizes)) == 1
-    frames, transforms = [], []
-    for image, (h, w) in zip(images, sizes, strict=True):
-        pixels = np.asarray(image)
-        if rect and side != max(h, w):
-            hw = operations['resize_hw']((h, w), canvas=(side, side))
-            resize = operations['downsample' if side < max(h, w) else 'upsample']
-            pixels = resize(pixels, hw)
-        pixels, geom = operations['letterbox'](pixels, canvas, auto=auto, stride=stride)
-        if rect:
-            gain = geom.original_hw[0] / h
-            pad = geom.pad_ltrb[:2]
-        else:
-            ch, cw = geom.canvas_hw
-            gain = min(ch / h, cw / w)
-            pad = ((cw - w * gain) / 2, (ch - h * gain) / 2)
-            if recipe['round_inverse_pad']:
-                pad = tuple(round(v - 0.1) for v in pad)
-        transforms.append(((h, w), gain, pad))
-        frames.append(operations['layout'](pixels))
-    dtype = torch.float16 if model.fp16 else torch.float32
-    return operations['rescale'](operations['stack'](frames, dtype=dtype, device=model.device)), transforms
 
 
 def bind_box_operations(recipe):

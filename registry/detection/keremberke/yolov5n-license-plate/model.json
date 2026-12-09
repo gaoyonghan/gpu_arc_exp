@@ -46,8 +46,8 @@
     "geometry": {
       "type": "yolo_geometry",
       "kwargs": {
-        "gain": "letterbox",
-        "pad": "fractional",
+        "gain": "canvas",
+        "pad": "canvas",
         "round_inverse_pad": false
       }
     }

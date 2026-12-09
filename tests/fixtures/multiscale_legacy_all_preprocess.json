@@ -1,0 +1,1230 @@
+{
+  "registry/detection/Anzhc/Anzhcs_YOLOs/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/plant-leaf-detection-and-classification/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "area"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/thermal-image-object-detection/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "area"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/product-detection-in-shelf-yolov8/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": false,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/table-detection-and-extraction/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/stockmarket-future-prediction/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/foduucom/stockmarket-pattern-detection-yolov8/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/Ultralytics/YOLO26/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/Ultralytics/YOLOv8/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/Ultralytics/YOLO11/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/keremberke/yolov5m-license-plate/model.json": {
+    "size": 640,
+    "operations": {
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "size": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil",
+          "cap_canvas": false
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "area"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "value": 114
+        }
+      },
+      "layout": {
+        "type": "layout"
+      },
+      "stack": {
+        "type": "stack"
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/keremberke/yolov8m-protective-equipment-detection/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/keremberke/yolov5n-construction-safety/model.json": {
+    "size": 640,
+    "operations": {
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "size": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "floor",
+          "cap_canvas": false
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "area"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "value": 114
+        }
+      },
+      "layout": {
+        "type": "layout"
+      },
+      "stack": {
+        "type": "stack"
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/keremberke/yolov5n-license-plate/model.json": {
+    "size": 640,
+    "geometry": "autoshape",
+    "auto_stride": false,
+    "round_inverse_pad": false,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "autoshape_batch_hw",
+        "kwargs": {}
+      }
+    }
+  },
+  "registry/detection/keremberke/yolov8s-table-extraction/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/ultralyticsplus/yolov8s/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/iitolstykh/YOLO-Face-Person-Detector/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/kadirnar/Yolov10/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/tech4humans/yolov8s-signature-detector/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/kittendev/YOLOv8m-smoke-detection/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/atalaydenknalbant/Yolov13/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/qihoo360/360LayoutAnalysis/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/unity/inference-engine-yolo/model.json": {
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "value": 114
+        }
+      },
+      "layout": {
+        "type": "layout"
+      },
+      "rescale": {
+        "type": "rescale_graph_pixels",
+        "kwargs": {
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/morsetechlab/yolov11-license-plate-detection/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/AdamCodd/YOLOv11n-face-detection/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/TommyNgx/YOLOv10-Fire-and-Smoke-Detection/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/nvidia/nemotron-table-structure-v1/model.json": {
+    "size": [
+      1024,
+      1024
+    ],
+    "operations": {
+      "layout": {
+        "type": "layout"
+      },
+      "size": {
+        "type": "resize_hw"
+      },
+      "resize": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "torch"
+        }
+      },
+      "clip": {
+        "type": "clip_pixels"
+      },
+      "pad": {
+        "type": "pad",
+        "kwargs": {
+          "value": 114
+        }
+      }
+    }
+  },
+  "registry/detection/nvidia/nemotron-page-elements-v3/model.json": {
+    "size": [
+      1024,
+      1024
+    ],
+    "operations": {
+      "layout": {
+        "type": "layout"
+      },
+      "size": {
+        "type": "resize_hw"
+      },
+      "resize": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "torch"
+        }
+      },
+      "clip": {
+        "type": "clip_pixels"
+      },
+      "pad": {
+        "type": "pad",
+        "kwargs": {
+          "value": 114
+        }
+      }
+    }
+  },
+  "registry/detection/nvidia/nemotron-graphic-elements-v1/model.json": {
+    "size": [
+      1024,
+      1024
+    ],
+    "operations": {
+      "layout": {
+        "type": "layout"
+      },
+      "size": {
+        "type": "resize_hw"
+      },
+      "resize": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "torch"
+        }
+      },
+      "clip": {
+        "type": "clip_pixels"
+      },
+      "pad": {
+        "type": "pad",
+        "kwargs": {
+          "value": 114
+        }
+      }
+    }
+  },
+  "registry/detection/jameslahm/yolov10n/model.json": {
+    "size": 640,
+    "geometry": "letterbox",
+    "auto_stride": true,
+    "round_inverse_pad": true,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": true
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    }
+  },
+  "registry/detection/jameslahm/yoloe/model.json": {
+    "size": 640,
+    "geometry": "validation_square",
+    "auto_stride": false,
+    "round_inverse_pad": false,
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  },
+  "registry/detection/jameslahm/yolov10x/model.json": {
+    "size": 640,
+    "geometry": "validation_rect",
+    "operations": {
+      "letterbox": {
+        "type": "letterbox",
+        "kwargs": {
+          "scaleup": false
+        }
+      },
+      "layout": {
+        "type": "layout",
+        "kwargs": {}
+      },
+      "stack": {
+        "type": "stack",
+        "kwargs": {}
+      },
+      "rescale": {
+        "type": "rescale",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      },
+      "canvas": {
+        "type": "rect_batch_hw",
+        "kwargs": {
+          "padding": 0.5
+        }
+      },
+      "resize_hw": {
+        "type": "resize_hw",
+        "kwargs": {
+          "rounding": "ceil"
+        }
+      },
+      "downsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      },
+      "upsample": {
+        "type": "resize",
+        "kwargs": {
+          "backend": "cv2",
+          "interpolation": "bilinear"
+        }
+      }
+    }
+  }
+}

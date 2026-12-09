@@ -62,6 +62,28 @@ class MultiscalePreprocessingTests(unittest.TestCase):
             self.assertTrue(preprocess["image_steps"])
             self.assertTrue(preprocess["batch_steps"])
 
+    def test_all_32_preprocessors_bind_and_run_on_cpu(self):
+        for record in self.records:
+            with self.subTest(loader=record["components"]["loader"], preprocess=record["preprocess"]):
+                images = self._images()[:1] if record["batch_policy"] == "single" else self._images()
+                inputs, geometry = build_preprocessor(record["preprocess"], self._model(record), "cpu")(images)
+                values = next(iter(inputs.values())) if isinstance(inputs, dict) else inputs
+                self.assertEqual(values.shape[0], len(images))
+                if isinstance(values, torch.Tensor):
+                    self.assertEqual(values.device.type, "cpu")
+                    self.assertEqual(values.dtype, torch.float32)
+                else:
+                    self.assertEqual(values.dtype, np.float32)
+
+    def test_runtime_device_and_dtype_are_forwarded(self):
+        record = next(r for r in self.by_loader["ultralytics"]
+                      if any(s["type"] == "rescale_batch" for s in r["preprocess"]["batch_steps"]))
+        model = TorchModel()
+        model.fp16 = True
+        values, _ = build_preprocessor(record["preprocess"], model, torch.device("cpu"))(self._images()[:1])
+        self.assertEqual(values.device.type, "cpu")
+        self.assertEqual(values.dtype, torch.float16)
+
     def test_four_legacy_routes_build_from_declared_operations(self):
         expected = {"ultralytics", "yolov5", "nemotron", "onnx_yolo"}
         self.assertTrue(expected.issubset(self.by_loader))
@@ -100,10 +122,23 @@ class MultiscalePreprocessingTests(unittest.TestCase):
 
 
     def test_legacy_and_configured_preprocessing_match(self):
-        from src.lineages.detection.components.configured_yolo import bind_image_operations, prepare_images
-        from src.lineages.detection.components.nemotron_boxes import bind_canvas_images, prepare as prepare_nemotron
-        from src.lineages.detection.components.onnx_yolo import YoloGraph, bind_graph_images, prepare as prepare_graph
-        yolov5_source = ROOT / "src/lineages/detection/components/yolov5_rect.py"
+        import importlib.util
+        def baseline(name):
+            path = ROOT / "tests" / "fixtures" / "multiscale_baseline" / (name + ".py")
+            module_name = "src.lineages.detection.components._baseline_" + name
+            spec = importlib.util.spec_from_file_location(module_name, path)
+            module = importlib.util.module_from_spec(spec)
+            import sys
+            sys.modules[module_name] = module
+            spec.loader.exec_module(module)
+            return module
+        old_yolo = baseline("configured_yolo")
+        old_nemotron = baseline("nemotron_boxes")
+        old_onnx = baseline("onnx_yolo")
+        bind_image_operations, prepare_images = old_yolo.bind_image_operations, old_yolo.prepare_images
+        bind_canvas_images, prepare_nemotron = old_nemotron.bind_canvas_images, old_nemotron.prepare
+        YoloGraph, bind_graph_images, prepare_graph = old_onnx.YoloGraph, old_onnx.bind_graph_images, old_onnx.prepare
+        yolov5_source = ROOT / "tests/fixtures/multiscale_baseline/yolov5_rect.py"
 
         cases = [
             ("yolo_pixels", "registry/detection/Ultralytics/YOLOv8/model.json"),
@@ -165,8 +200,58 @@ class MultiscalePreprocessingTests(unittest.TestCase):
                 torch.testing.assert_close(new_values, old_values, rtol=0, atol=0)
             self.assertEqual(new_geometry, old_geometry, legacy_kind)
 
+    def test_all_32_against_baseline_pixel_values(self):
+        import importlib.util
+        import sys
+        from unittest.mock import patch
+        legacy = json.loads((ROOT / "tests/fixtures/multiscale_legacy_all_preprocess.json").read_text())
+        modules = {}
+        for name in ("configured_yolo", "nemotron_boxes", "onnx_yolo"):
+            module_name = "src.lineages.detection.components._test_baseline_" + name
+            spec = importlib.util.spec_from_file_location(module_name, ROOT / "tests/fixtures/multiscale_baseline" / (name + ".py"))
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_name] = module
+            spec.loader.exec_module(module)
+            modules[name] = module
+        # The legacy YOLOv5 file imports its loader, unused in these pixel tests.
+        source = ROOT / "tests/fixtures/multiscale_baseline/yolov5_rect.py"
+        tree = ast.parse(source.read_text())
+        functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in {"bind_rect_images", "prepare_batch"}]
+        from src.lineages.detection.components import preprocessors as pre
+        from src.lineages.detection.components.registry import bind_slots
+        namespace = {**vars(pre), "bind_slots": bind_slots, "np": np, "torch": torch}
+        exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), "exec"), namespace)
+        for path_string, cfg in legacy.items():
+            record = json.loads((ROOT / path_string).read_text())
+            kind = record["components"]["loader"]
+            model = self._model(record)
+            for images in (self._images()[:1], self._images(), self._images(same_shapes=True)):
+                if kind in ("nemotron", "onnx_yolo"):
+                    images = images[:1]
+                with self.subTest(model=path_string, shapes=[im.size for im in images]):
+                    actual, actual_geo = build_preprocessor(record["preprocess"], model, "cpu")(images)
+                    if kind == "nemotron":
+                        old = modules["nemotron_boxes"]
+                        expected, old_geo = old.prepare(images, config=cfg, operations=old.bind_canvas_images(cfg), device="cpu")
+                    elif kind == "onnx_yolo":
+                        old = modules["onnx_yolo"]
+                        graph = old.YoloGraph(None, model.input_name, model.canvas, model.dtype)
+                        expected, old_geo = old.prepare(images, graph=graph, operations=old.bind_graph_images(cfg))
+                    elif record["components"]["postprocessor"] == "rect_boxes":
+                        expected, old_geo = namespace["prepare_batch"](images, model, cfg, namespace["bind_rect_images"](cfg))
+                    else:
+                        old = modules["configured_yolo"]
+                        expected, old_geo = old.prepare_images(images, model, cfg, old.bind_image_operations(cfg))
+                    if isinstance(actual, dict):
+                        np.testing.assert_array_equal(actual["images"], expected["images"])
+                    else:
+                        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+                    self.assertEqual(actual_geo, old_geo)
+
     def test_config_only_resize_and_rescale_changes(self):
-        record = self.by_loader["ultralytics"][0]
+        record = next(r for r in self.by_loader["ultralytics"]
+                      if any(step["type"] == "image_resize_to_side"
+                             for step in r["preprocess"]["image_steps"]))
         images = self._images()
         baseline, _ = build_preprocessor(record["preprocess"], self._model(record), "cpu")(images)
         changed = copy.deepcopy(record["preprocess"])
@@ -205,3 +290,12 @@ class MultiscalePreprocessingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class InverseGeometryRegression(unittest.TestCase):
+    def test_canvas_inverse_uses_unrounded_original_dimensions(self):
+        path = REGISTRY / 'AdamCodd' / 'YOLOv11n-face-detection' / 'model.json'
+        record = json.loads(path.read_text())
+        image = Image.new('RGB', (1000, 351))
+        pixels, geometry = build_preprocessor(record['preprocess'], TorchModel(), 'cpu')([image])
+        self.assertEqual(tuple(pixels.shape[-2:]), (256, 640))
+        self.assertEqual(geometry, [((351, 1000), 0.64, (0, 16))])

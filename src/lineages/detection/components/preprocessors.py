@@ -557,12 +557,19 @@ def yolo_geometry(samples, *, context, gain="letterbox", pad="fractional",
             scale = sample.pre_letterbox_hw[0] / h
         elif gain == "letterbox":
             scale = geom.ratio_pad[0][0]
+        elif gain == "canvas":
+            ch, cw = geom.canvas_hw
+            scale = min(ch / h, cw / w)
         else:
             raise ValueError(f"unknown YOLO geometry gain: {gain}")
         if pad == "integer":
             offset = geom.pad_ltrb[:2]
-        elif pad == "fractional":
-            dx, dy = geom.ratio_pad[1]
+        elif pad in ("fractional", "canvas"):
+            if pad == "canvas":
+                ch, cw = geom.canvas_hw
+                dx, dy = (cw - w * scale) / 2, (ch - h * scale) / 2
+            else:
+                dx, dy = geom.ratio_pad[1]
             if round_inverse_pad:
                 offset = (round(dx - 0.1), round(dy - 0.1))
             else:
@@ -628,22 +635,13 @@ def build_preprocessor(config, model, device):
         shapes = [(im.height, im.width) if hasattr(im, "height")
                   else tuple(np.asarray(im).shape[:2]) for im in images]
         canvas = tuple(canvas_op(shapes, model=model))
+        # Graph runtimes expose a NumPy dtype; Torch backends expose fp16 or dtype.
         dtype = getattr(model, "dtype", None)
         if dtype is None:
             dtype = getattr(model, "graph_dtype", None)
         if dtype is None:
-            dtype = getattr(model, "fp16", False)
-            if isinstance(dtype, bool):
-                if "numpy" in str(type(model)).lower():
-                    dtype = np.float32
-                else:
-                    try:
-                        import torch
-                        dtype = torch.float16 if dtype else torch.float32
-                    except ImportError:
-                        dtype = np.float32
-        if isinstance(dtype, bool):
-            dtype = np.float16 if dtype else np.float32
+            import torch
+            dtype = torch.float16 if getattr(model, "fp16", False) else torch.float32
         samples = [PreprocessSample(im, hw, hw) for im, hw in zip(images, shapes, strict=True)]
         context = PreprocessContext(canvas, model, device, dtype, tuple(samples))
         samples = [_apply_preprocess_steps(sample, image_ops, context) for sample in samples]

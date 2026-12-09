@@ -30,23 +30,8 @@ def assemble_yolox(package, pyramid, head, *, batch_norm_eps):
 NETWORK_PARTS = {fn.__name__: fn for fn in (yolox_pafpn, yolox_head, assemble_yolox)}
 
 
-def bind_canvas_images(config):
-    return bind_slots('preprocess', config['operations'], {
-        'layout': (1, ()), 'size': (1, ('canvas',)), 'resize': (2, ()),
-        'clip': (1, ()), 'pad': (2, ()),
-    })
 
 
-def prepare(images, *, config, operations, device):
-    image, = images
-    pixels = torch.from_numpy(np.array(image)).to(device)
-    hw = pixels.shape[:2]
-    chw = operations['layout'](pixels).float()
-    resized = operations['resize'](chw, operations['size'](hw, canvas=config['size']))
-    padded, _ = operations['pad'](operations['clip'](resized), config['size'])
-    if padded.max() <= 1:
-        padded = padded * 255
-    return padded.unsqueeze(0), (hw, padded.shape[-2:])
 
 
 def bind_yolox_boxes(config):

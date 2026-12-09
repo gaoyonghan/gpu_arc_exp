@@ -19,31 +19,8 @@ def load_rect_detector(weights, device, recipe):
     return loaders.restore_serialized_module(load, weights, expected_sha256=recipe['sha256'])
 
 
-def bind_rect_images(config):
-    return bind_slots('preprocess', config['operations'], {
-        'canvas': (3, ()), 'size': (1, ('canvas',)), 'downsample': (2, ()),
-        'upsample': (2, ()), 'letterbox': (2, ()), 'layout': (1, ()),
-        'stack': (1, ('dtype', 'device')), 'rescale': (1, ()),
-    })
 
 
-def prepare_batch(images, model, cfg, operations):
-    sizes = [(image.height, image.width) for image in images]
-    side = cfg['size']
-    canvas = operations['canvas'](sizes, side, int(model.stride))
-    frames, geometry = [], []
-    for image, (h, w) in zip(images, sizes, strict=True):
-        pixels = np.asarray(image)
-        rh, rw = operations['size']((h, w), canvas=(side, side))
-        if side != max(h, w):
-            resize = operations['downsample' if side < max(h, w) else 'upsample']
-            pixels = resize(pixels, (rh, rw))
-        pixels, transform = operations['letterbox'](pixels, canvas)
-        frames.append(operations['layout'](pixels))
-        geometry.append(((h, w), rh / h, transform.ratio_pad[1]))
-    dtype = torch.float16 if model.fp16 else torch.float32
-    tensor = operations['stack'](frames, dtype=dtype, device=model.device)
-    return operations['rescale'](tensor), geometry
 
 
 def bind_rect_boxes(config):

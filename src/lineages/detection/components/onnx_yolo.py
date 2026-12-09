@@ -27,21 +27,8 @@ def load_graph(path, backend):
     return YoloGraph(session, input_name, canvas, dtype)
 
 
-def bind_graph_images(config):
-    return bind_slots('preprocess', config['operations'], {
-        'letterbox': (2, ()), 'layout': (1, ()), 'rescale': (1, ('dtype',)),
-    })
 
 
-def prepare(images, *, graph, operations):
-    image, = images
-    frame, transform = operations['letterbox'](np.asarray(image), graph.canvas)
-    pixels = operations['rescale'](operations['layout'](frame)[None], dtype=graph.dtype)
-    gain = transform.ratio_pad[0][0]
-    h, w = transform.original_hw
-    ch, cw = graph.canvas
-    pad = (round((cw - w * gain) / 2 - 0.1), round((ch - h * gain) / 2 - 0.1))
-    return {graph.input_name: pixels}, [(transform.original_hw, gain, pad)]
 
 def graph_tensor_output(run, session, inputs):
     raw, = run(session, inputs)
