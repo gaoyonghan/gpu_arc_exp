@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "ultralytics",
-    "preprocessor": "configured",
-    "postprocessor": "yolo_boxes"
+    "preprocessor": "configured"
   },
   "preprocess": {
     "canvas": {
@@ -73,7 +72,8 @@
           "inclusive": false
         }
       }
-    }
+    },
+    "contract": "ultralytics_rows"
   },
   "batch_policy": "native",
   "forward": {

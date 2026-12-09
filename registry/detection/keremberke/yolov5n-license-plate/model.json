@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov5",
-    "preprocessor": "configured",
-    "postprocessor": "yolo_boxes"
+    "preprocessor": "configured"
   },
   "weights": {
     "sha256": "ece284cc7a4b5f4e7b1d64a11d75cc5ebe98534ebb8f9b46b7a42f843ec30b9f",
@@ -98,8 +97,16 @@
           "source": "cxcywh",
           "target": "xyxy"
         }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true,
+          "stable": false
+        }
       }
-    }
+    },
+    "contract": "ultralytics_rows"
   },
   "batch_policy": "native",
   "forward": {

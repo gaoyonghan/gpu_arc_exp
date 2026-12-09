@@ -3,7 +3,6 @@ from functools import partial
 from pathlib import Path
 import sys
 
-from ..components.configured_yolo import bind_box_operations, decode_boxes
 from ..components.registry import bind_operation
 from ..components.rectangular import RectangularBatches
 from ..components.ultralytics import load_ultralytics_model
@@ -74,18 +73,9 @@ def bind_predictor(spec, model):
     return partial(bind_operation('forward', spec, inputs=('model', 'inputs')), model)
 
 
-def bind_postprocessor(kind, record):
-    recipe = record['postprocess']
-    if kind == 'yolox':
-        from ..components.nemotron_boxes import bind_yolox_boxes, decode
-        return partial(decode, recipe=recipe, labels=record['network']['labels'],
-                       operations=bind_yolox_boxes(recipe))
-    if kind == 'rect_boxes':
-        from ..components.yolov5_rect import bind_rect_boxes, decode_batch
-        return partial(decode_batch, cfg=recipe, operations=bind_rect_boxes(recipe))
-    if kind == 'yolo_boxes':
-        return partial(decode_boxes, recipe=recipe, operations=bind_box_operations(recipe))
-    raise KeyError(f'unknown multiscale postprocessor: {kind}')
+def bind_postprocessor(record):
+    from ..components.postprocessors import build_postprocessor
+    return build_postprocessor(record['postprocess'], labels=record.get('network', {}).get('labels'))
 
 
 class MultiscaleDetection:
@@ -100,7 +90,7 @@ class MultiscaleDetection:
         model, self.threshold_head = load_runtime(stages['loader'], record, model_path, device)
         self.prepare = bind_preprocessor(stages['preprocessor'], model, record['preprocess'], device)
         self.forward = bind_predictor(record['forward'], model)
-        self.decode = bind_postprocessor(stages['postprocessor'], record)
+        self.decode = bind_postprocessor(record)
         self.batch_policy = record['batch_policy']
         if self.batch_policy == 'rectangular':
             self.order_inputs = RectangularBatches().order_inputs

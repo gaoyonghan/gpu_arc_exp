@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "onnx_yolo",
-    "preprocessor": "configured",
-    "postprocessor": "yolo_boxes"
+    "preprocessor": "configured"
   },
   "preprocess": {
     "canvas": {
@@ -82,8 +81,16 @@
           "source": "cxcywh",
           "target": "xyxy"
         }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true,
+          "stable": false
+        }
       }
-    }
+    },
+    "contract": "ultralytics_rows"
   },
   "batch_policy": "single",
   "forward": {

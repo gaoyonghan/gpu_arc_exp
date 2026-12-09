@@ -2,8 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "nemotron",
-    "preprocessor": "configured",
-    "postprocessor": "yolox"
+    "preprocessor": "configured"
   },
   "postprocess": {
     "score_threshold": "threshold",
@@ -71,8 +70,12 @@
             ]
           }
         }
+      },
+      "size_filter": {
+        "type": "minimum_box_size_mask"
       }
-    }
+    },
+    "contract": "yolox_rows"
   },
   "network": {
     "act": "silu",
