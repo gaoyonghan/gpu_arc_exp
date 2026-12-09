@@ -54,5 +54,13 @@ class TorchBackend:
     def move_batch(self, batch):
         return batch.to(self.device)
 
+    def open_session(self, path):
+        """Run a configured ONNX graph through the matching ONNX Runtime provider."""
+        from .onnx_backend import OnnxBackend
+
+        if len(self.devices) != 1:
+            raise ValueError("ONNX Runtime requires exactly one configured device")
+        return OnnxBackend({"device": str(self.device)}).open_session(path)
+
     def inference_context(self):
         return torch.inference_mode()

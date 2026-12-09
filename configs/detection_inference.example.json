@@ -1,0 +1,17 @@
+{
+  "model_id": "facebook/detr-resnet-50",
+  "model_path": "/project/detection/facebook/detr-resnet-50",
+  "input": {
+    "image_dir": "/data/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "cuda:0",
+    "batch_size": 4,
+    "score_threshold": 0.25
+  },
+  "output": {
+    "predictions": "outputs/detection-predictions.jsonl"
+  }
+}

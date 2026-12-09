@@ -7,7 +7,7 @@
 | 目前已适配的GPU型号 | 沐曦 C500 | 昇腾 910B | S5000 | MLU590|
 
 
-目前已适配的任务类型及对应模型，详见[模型注册表](https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/registry/models.json)
+目前已接入分类与检测任务。统一模型注册表位于 [`registry/model_registry.json`](registry/model_registry.json)，每条记录通过 `task` 选择任务 Pipeline，并通过 `lineage` 选择对应谱系。检测模型配置位于 [`registry/detection/`](registry/detection/)。
 
 ## Requirement before start
 
@@ -26,7 +26,9 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ## Start
 
-### 创建镜像	
+### 启动运行环境
+
+以下 Docker 命令是 MX 旧环境的机器相关示例；镜像名和挂载路径需替换为目标机器实际配置。
 
 sudo docker run -it --name mx-classification-new \  
 	  --device /dev/dri --device /dev/mxcd --shm-size=16g \  
@@ -37,19 +39,30 @@ sudo docker run -it --name mx-classification-new \
 若已经创建：  
 sudo docker start mx-classification-new  
 sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash  
-### 填写inference.json
+### 填写推理配置
+
+分类和检测分别参考 [`configs/inference.json`](configs/inference.json)、[`configs/detection_inference.example.json`](configs/detection_inference.example.json) 与 [`configs/detection_onnx_inference.example.json`](configs/detection_onnx_inference.example.json)。配置模型、权重目录、输入图片、运行设备及输出路径。注册表中的 `task` 会自动选择任务 Pipeline。检测模型需要类别提示或模型源码目录时，在推理配置中通过 `request` 提供，例如 `{"request":{"categories":["car","person"],"source_dir":"/project/model-source"}}`；普通闭集检测模型不需要该字段。不同谱系支持的 `request` 键可能不同，应按模型配方和谱系实现填写。
+
+PyTorch 模型使用 `runtime.backend: "torch"`。ONNX 模型使用 `runtime.backend: "onnxruntime"`，并在 `runtime.device` 中填写 `cpu` 或 `cuda:0`。ONNX 图由 ONNX Runtime 执行。检测后处理依赖随谱系而异：Xenova DETR 使用 NumPy；ONNX YOLO 的输出适配使用 PyTorch，因此该路径还需要 PyTorch。选择的 ONNX Execution Provider 必须在目标环境中可用，GPU Provider 不可用时会明确报错。
 
 ### 运行推理
 
+```bash
 python run_inference.py --config configs/inference.json
+```
 
-### `output.predictions` 指定的位置查看结果。
+也可以在命令行覆盖图片目录：`python run_inference.py --config <配置文件> --image-dir <图片目录>`。
+推理结果写入 `output.predictions` 指定的位置。
 
-### 填写evaluate.json
+### 填写评测配置
+
+分类和检测分别参考 [`configs/evaluation.json`](configs/evaluation.json) 与 [`configs/detection_evaluation.example.json`](configs/detection_evaluation.example.json)。评测配置的 `task` 选择独立评测器；推理入口不读取 Ground Truth。
 
 ### 运行评测
 
+```bash
 python evaluate.py --config configs/evaluation.json
+```
 
 
 
@@ -57,7 +70,7 @@ python evaluate.py --config configs/evaluation.json
 
 | 要接入什么 | 从哪里修改 |
 | --- | --- |
-| 新模型 | 在[注册表](registry/models.json)中复用已有谱系和组件。加载或后处理有差异时，补对应组件；推理步骤的组织方式不同时，再新增谱系。 |
+| 新模型 | 在[统一模型注册表](registry/model_registry.json)登记任务和谱系，并在对应任务配置目录添加模型配方。复用已有组件；推理步骤的组织方式确实不同时，再新增谱系。 |
 | 新评测集 | 在[对应任务的评测目录](src/evaluation/)提供标注转换脚本，生成该任务的标准标注。推理入口无需读取评测集标签。 |
 | 新任务 | 定义任务的输入、预测和标注格式，实现任务 pipeline 与评测器，并接入推理、评测入口。 |
 | 新 GPU | 先在目标设备的运行环境中验证已有后端。若设备放置或张量操作需要适配，从[运行时](src/runtime/)接入。
