@@ -1,19 +1,16 @@
+from pathlib import Path
+
 from PIL import Image
 
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 
-def list_images(root, recursive=False, image_list=None):
-    if image_list is not None:
-        # Preserve benchmark order and exclude depth PNGs from the RGB input.
-        return [
-            root / name
-            for name in image_list.read_text(encoding="utf-8").splitlines()
-            if name
-        ]
-    paths = root.glob("**/*" if recursive else "*")
+
+def list_images(image_dir, recursive=False):
+    image_dir = Path(image_dir)
+    paths = image_dir.rglob("*") if recursive else image_dir.iterdir()
     return sorted(
-        p
-        for p in paths
-        if p.is_file() and p.suffix.lower() in {".png", ".jpeg", ".jpg"}
+        path for path in paths
+        if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
     )
 
 
@@ -25,5 +22,5 @@ def load_rgb_images(paths):
     return images
 
 
-def sample_id(path, root):
-    return path.relative_to(root).as_posix()
+def sample_id(path, image_root):
+    return Path(path).relative_to(image_root).with_suffix("").as_posix()

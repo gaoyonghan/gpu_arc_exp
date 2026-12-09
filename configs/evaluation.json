@@ -1,11 +1,11 @@
 {
-  "task": "depth_estimation",
-  "benchmark": "nyuv2_test",
-  "predictions": "outputs/dpt-large/predictions.jsonl",
-  "ground_truth": "assets/datasets/NYUv2/ground_truth.jsonl",
+  "task": "classification",
+  "benchmark": "cifar100",
+  "predictions": "outputs/predictions.jsonl",
+  "ground_truth": "/project/classification_full126_20261206/cache/cifar100-c8fc3a60a7cc/ground_truth.jsonl",
   "metrics": [
-    "abs_rel",
-    "delta1"
+    "top1_accuracy",
+    "top5_accuracy"
   ],
-  "output": "outputs/dpt-large/metrics.json"
+  "output": "outputs/metrics.json"
 }
