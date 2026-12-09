@@ -6,12 +6,12 @@
 
 | GPU 型号 | 本项目统一入口的验证状态 |
 | --- | --- |
-| 摩尔线程 S5000 | ViTPose Base Simple 和 LightGlue DISK 已通过小样本推理和评测 |
+| 摩尔线程 S5000 | 下表 8 个模型均通过小样本推理和评测 |
 | 沐曦 C500 | 待接入运行环境并验证 |
 | 昇腾 910B | 待接入运行环境并验证 |
 | 寒武纪 MLU590 | 设备选择支持 `mlu:N`，统一入口待验证 |
 
-推理配置通过 `runtime.backend` 和 `runtime.device` 选择后端与设备。当前样例使用 `torch` 和 `musa:0`。新平台的设备选择与同步在 [src/runtime/](src/runtime/) 中接入，评测入口和配置按任务共用。
+推理配置通过 `runtime.backend` 和 `runtime.device` 选择后端与设备。当前样例使用 `torch` 和 `musa:0`。新平台的 Torch 设备选择和同步在 [torch_backend.py](src/runtime/torch_backend.py) 中接入，评测入口和配置按任务共用。
 
 ## 1. 准备 S5000 镜像和数据
 
@@ -53,11 +53,29 @@ bash environment/run-s5000.sh cpu evaluate --config configs/matching/evaluation.
 
 评测其他模型或全量结果时，用 `--run-dir` 覆盖配置的结果目录。也可用 `--predictions`、`--ground-truth`、`--output` 覆盖具体路径。已有预测包可以继续使用 `evaluate.py --run-dir <结果目录> --dataset <数据集目录>` 评测。
 
-| 模型 | 评测数据与选用理由 | 指标与计时 |
-|---|---|---|
-| ViTPose Base Simple | Microsoft COCO 2017 验证集。5,000 张图像、6,352 个可评测 GT 人框。使用标准 COCO 人体关键点标注隔离姿态网络误差。 | 官方 pycocotools 的 OKS AP；同步网络前向 ms/人。 |
-| LightGlue DISK | HPatches（Balntas 等，CVPR 2017）。沿用历史对比协议排除 8 个序列，评测 108 个序列的 540 对图像。光照、视角分组和真实单应矩阵用于核对匹配的几何一致性。 | 单应性 AUC@5 px；同步 DISK 和 LightGlue 前向 ms/对。 |
+| 传给 `--model-id` 的值 | 任务配置 | 数据集和主指标 |
+| --- | --- | --- |
+| `usyd-community_vitpose-base-simple` | `pose` | COCO 2017，17 点 OKS AP |
+| `usyd-community_vitpose-plus-base` | `pose` | COCO 2017，17 点 OKS AP |
+| `usyd-community_vitpose-plus-huge` | `pose` | COCO 2017，17 点 OKS AP |
+| `qualcomm_LiteHRNet` | `pose` | COCO 2017，17 点 OKS AP |
+| `qualcomm_MediaPipe-Pose-Estimation` | `pose` | COCO 2017，上半身 13 点 OKS AP |
+| `ETH-CVG_lightglue_disk` | `matching` | HPatches，单应性 AUC@5 px |
+| `ETH-CVG_lightglue_superpoint` | `matching` | HPatches，单应性 AUC@5 px |
+| `magic-leap-community_superpoint` | `matching` | HPatches，单应性 AUC@5 px |
 
-HPatches 的排除列表在 `src/data/hpatches.py`。两模型均使用单卡 FP32。姿态按 32 人批次运行，匹配逐对运行并预热 5 次。小样本只用于检查流程。
+切换模型时使用其任务的公共配置，并用同一运行目录接续评测。
 
-`registry/model_registry.json` 记录模型的任务、推理谱系和 `recipe` 路径。各模型的 `model.json` 放在 `registry/pose/` 或 `registry/matching/` 下，记录权重、网络、预处理、前向参数和输出格式。两个任务的运行配置仍分别放在 `configs/pose/` 和 `configs/matching/`。推理调度和结果保存位于 `src/pipeline/`，模型加载和预测位于 `src/lineages/`。MUSA 选择、同步和兼容处理在 `src/runtime/`，数据集适配位于 `src/data/`。评测入口通过 `src/evaluation/registry.py` 分发，`pose/` 和 `matching/` 分别维护标注核验、评分流程和指标计算。
+```bash
+RUN=outputs/lightglue-superpoint-smoke
+bash environment/run-s5000.sh "$GPU" infer --config configs/matching/inference.json \
+  --model-id ETH-CVG_lightglue_superpoint --output "$RUN"
+bash environment/run-s5000.sh cpu evaluate --config configs/matching/evaluation.json \
+  --run-dir "$RUN"
+```
+
+COCO 全量包含 5,000 张验证图像和 6,352 个可评测 GT 人框。MediaPipe 在 GT 人框内运行检测和 ROI 对齐，它的前向耗时包含检测与关键点网络。LiteHRNet 和 MediaPipe 还依赖各自资产目录 `inference/` 下的上游模型源码，MediaPipe 同时使用该目录下的 anchor 文件。独立 SuperPoint 使用描述子互为最近邻匹配。三种匹配模型均沿用 HPatches 的 108 个序列和 540 对图像。
+
+HPatches 的排除列表在 `src/data/hpatches.py`。当前模型均使用单卡 FP32。姿态按 32 人批次运行，匹配逐对运行并预热 5 次。小样本只用于检查流程。
+
+`registry/model_registry.json` 记录模型的任务、推理谱系和 `recipe` 路径。各模型的 `model.json` 放在 `registry/pose/` 或 `registry/matching/` 下，记录权重、网络、预处理、前向参数和输出格式。两个任务的运行配置仍分别放在 `configs/pose/` 和 `configs/matching/`。姿态和匹配的推理调度与结果保存共用 `src/pipeline/keypoint.py`。注册表通过 `load_model_record()` 加载模型配方，再由 `build_lineage()` 按分类示例的 `from_record()` 接口创建推理谱系。模型加载和预测位于 `src/lineages/`。设备选择、张量迁移和同步由 `src/runtime/torch_backend.py` 处理。`src/runtime/__init__.py` 根据配置创建后端。LightGlue 和 DISK 的 MUSA 算子适配位于 `src/lineages/matching/disk_lightglue/`，数据集适配位于 `src/data/`。评测入口通过 `src/evaluation/registry.py` 分发，`pose/` 和 `matching/` 分别维护标注核验、评分流程和指标计算。

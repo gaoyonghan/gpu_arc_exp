@@ -43,10 +43,14 @@ def main():
     parser.add_argument("--limit", type=int, help="Positive image or pair limit for smoke")
     args = parser.parse_args()
 
-    config = load_json(args.config)
+    config_path = args.config.resolve()
+    config = load_json(config_path)
     model_id, record, weights = configured_model(config, args.model_id, args.model_path)
     runtime = config["runtime"]
-    require(runtime.get("backend", "torch") == "torch", "Only the torch backend is supported")
+    runtime_config = {"backend": "torch", **runtime}
+    if args.device:
+        runtime_config.pop("devices", None)
+        runtime_config["device"] = args.device
     phase = args.phase or runtime.get("phase", "full")
     limit = args.limit if args.limit is not None else (10 if phase == "smoke" else 0)
     require(
@@ -62,10 +66,11 @@ def main():
     require(task != "matching" or batch_size == 1, "Matching requires batch size 1")
     dataset = project_path(args.dataset or config["input"]["dataset"])
     output = output_directory(config, args.output, model_id, phase, task)
-    prediction_path = keypoint.run(
-        model_id, record, weights, dataset, output,
-        args.device or runtime["device"], batch_size, limit,
-    )
+    config["model_path"] = weights
+    config["input"]["dataset"] = dataset
+    runtime_config["batch_size"] = batch_size
+    config["runtime"] = runtime_config
+    prediction_path = keypoint.run(config, record, output, limit or None)
     print(f"Predictions saved to {prediction_path}")
 
 

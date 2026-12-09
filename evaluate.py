@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.config import load_json
-from src.evaluation.registry import get_evaluator
+from src.evaluation.registry import EVALUATORS
 from src.io import file_hash, read, require, write
 from src.pipeline.keypoint import PREDICTION_FILES
 from src.registry import project_path
@@ -89,7 +89,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    config = load_json(args.config) if args.config else {}
+    config = load_json(args.config.resolve()) if args.config else {}
     run = args.run_dir
     if run is None and args.predictions and args.predictions.parent != Path("."):
         run = args.predictions.parent
@@ -106,7 +106,8 @@ def main():
     predictions = prediction_path(run, args.predictions, config.get("predictions"), task)
     ground_truth = ground_truth_path(args, config, task)
     output = output_path(run, args.output, config.get("output"), predictions, ground_truth)
-    metrics = get_evaluator(task)({
+    evaluate = EVALUATORS[task]
+    metrics = evaluate({
         "run_dir": run,
         "protocol": protocol,
         "predictions": predictions,
