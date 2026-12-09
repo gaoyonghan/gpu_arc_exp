@@ -1,0 +1,45 @@
+{
+  "benchmark": "coco2017",
+  "checkpoint": {
+    "type": "safetensors",
+    "path": "/assets/Keypoint_Detection/zhangqiao/models/usyd-community_vitpose-plus-huge/weights",
+    "file": "model.safetensors",
+    "required_files": [
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  },
+  "network": {
+    "type": "vitpose",
+    "joint_order": [
+      "Nose",
+      "L_Eye",
+      "R_Eye",
+      "L_Ear",
+      "R_Ear",
+      "L_Shoulder",
+      "R_Shoulder",
+      "L_Elbow",
+      "R_Elbow",
+      "L_Wrist",
+      "R_Wrist",
+      "L_Hip",
+      "R_Hip",
+      "L_Knee",
+      "R_Knee",
+      "L_Ankle",
+      "R_Ankle"
+    ]
+  },
+  "preprocess": {
+    "processor": "checkpoint"
+  },
+  "forward": {
+    "batch_size": 32,
+    "expert_index": 0
+  },
+  "postprocess": {
+    "format": "coco_keypoints"
+  },
+  "subtask": "pose"
+}

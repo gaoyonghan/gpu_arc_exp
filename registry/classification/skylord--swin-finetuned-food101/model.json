@@ -1,0 +1,201 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "attention_probs_dropout_prob": 0.0,
+        "depths": [
+          2,
+          2,
+          18,
+          2
+        ],
+        "drop_path_rate": 0.1,
+        "embed_dim": 128,
+        "encoder_stride": 32,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 1024,
+        "id2label": {
+          "0": "apple_pie",
+          "1": "baby_back_ribs",
+          "10": "bruschetta",
+          "100": "waffles",
+          "11": "caesar_salad",
+          "12": "cannoli",
+          "13": "caprese_salad",
+          "14": "carrot_cake",
+          "15": "ceviche",
+          "16": "cheesecake",
+          "17": "cheese_plate",
+          "18": "chicken_curry",
+          "19": "chicken_quesadilla",
+          "2": "baklava",
+          "20": "chicken_wings",
+          "21": "chocolate_cake",
+          "22": "chocolate_mousse",
+          "23": "churros",
+          "24": "clam_chowder",
+          "25": "club_sandwich",
+          "26": "crab_cakes",
+          "27": "creme_brulee",
+          "28": "croque_madame",
+          "29": "cup_cakes",
+          "3": "beef_carpaccio",
+          "30": "deviled_eggs",
+          "31": "donuts",
+          "32": "dumplings",
+          "33": "edamame",
+          "34": "eggs_benedict",
+          "35": "escargots",
+          "36": "falafel",
+          "37": "filet_mignon",
+          "38": "fish_and_chips",
+          "39": "foie_gras",
+          "4": "beef_tartare",
+          "40": "french_fries",
+          "41": "french_onion_soup",
+          "42": "french_toast",
+          "43": "fried_calamari",
+          "44": "fried_rice",
+          "45": "frozen_yogurt",
+          "46": "garlic_bread",
+          "47": "gnocchi",
+          "48": "greek_salad",
+          "49": "grilled_cheese_sandwich",
+          "5": "beet_salad",
+          "50": "grilled_salmon",
+          "51": "guacamole",
+          "52": "gyoza",
+          "53": "hamburger",
+          "54": "hot_and_sour_soup",
+          "55": "hot_dog",
+          "56": "huevos_rancheros",
+          "57": "hummus",
+          "58": "ice_cream",
+          "59": "lasagna",
+          "6": "beignets",
+          "60": "lobster_bisque",
+          "61": "lobster_roll_sandwich",
+          "62": "macaroni_and_cheese",
+          "63": "macarons",
+          "64": "miso_soup",
+          "65": "mussels",
+          "66": "nachos",
+          "67": "omelette",
+          "68": "onion_rings",
+          "69": "oysters",
+          "7": "bibimbap",
+          "70": "pad_thai",
+          "71": "paella",
+          "72": "pancakes",
+          "73": "panna_cotta",
+          "74": "peking_duck",
+          "75": "pho",
+          "76": "pizza",
+          "77": "pork_chop",
+          "78": "poutine",
+          "79": "prime_rib",
+          "8": "bread_pudding",
+          "80": "pulled_pork_sandwich",
+          "81": "ramen",
+          "82": "ravioli",
+          "83": "red_velvet_cake",
+          "84": "risotto",
+          "85": "samosa",
+          "86": "sashimi",
+          "87": "scallops",
+          "88": "seaweed_salad",
+          "89": "shrimp_and_grits",
+          "9": "breakfast_burrito",
+          "90": "spaghetti_bolognese",
+          "91": "spaghetti_carbonara",
+          "92": "spring_rolls",
+          "93": "steak",
+          "94": "strawberry_shortcake",
+          "95": "sushi",
+          "96": "tacos",
+          "97": "takoyaki",
+          "98": "tiramisu",
+          "99": "tuna_tartare"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "layer_norm_eps": 1e-05,
+        "mlp_ratio": 4.0,
+        "model_type": "swin",
+        "num_channels": 3,
+        "num_heads": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "num_layers": 4,
+        "patch_size": 4,
+        "path_norm": true,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "use_absolute_embeddings": false,
+        "window_size": 7
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "A",
+          "1": "B",
+          "10": "L",
+          "11": "M",
+          "12": "N",
+          "13": "O",
+          "14": "P",
+          "15": "Q",
+          "16": "R",
+          "17": "S",
+          "18": "T",
+          "19": "U",
+          "2": "C",
+          "20": "V",
+          "21": "W",
+          "22": "X",
+          "23": "Y",
+          "3": "D",
+          "4": "E",
+          "5": "F",
+          "6": "G",
+          "7": "H",
+          "8": "I",
+          "9": "K"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "A": "0",
+          "B": "1",
+          "C": "2",
+          "D": "3",
+          "E": "4",
+          "F": "5",
+          "G": "6",
+          "H": "7",
+          "I": "8",
+          "K": "9",
+          "L": "10",
+          "M": "11",
+          "N": "12",
+          "O": "13",
+          "P": "14",
+          "Q": "15",
+          "R": "16",
+          "S": "17",
+          "T": "18",
+          "U": "19",
+          "V": "20",
+          "W": "21",
+          "X": "22",
+          "Y": "23"
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.25.1",
+        "num_labels": 24
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

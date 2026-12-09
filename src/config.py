@@ -1,9 +1,6 @@
-"""Read JSON configuration objects for the command-line entry points."""
-
-from src.io import read, require
+import json
+from pathlib import Path
 
 
 def load_json(path):
-    config = read(path)
-    require(isinstance(config, dict), f"Expected a JSON object in {path}")
-    return config
+    return json.loads(Path(path).read_text(encoding="utf-8"))

@@ -1,0 +1,20 @@
+{
+  "task": "keypoint_detection",
+  "benchmark": "coco2017",
+  "ground_truth": "/assets/dataset/coco2017/annotations/person_keypoints_val2017.json",
+  "metrics": [
+    "AP",
+    "AP50",
+    "AP75",
+    "AP_medium",
+    "AP_large",
+    "AR",
+    "AR50",
+    "AR75",
+    "AR_medium",
+    "AR_large",
+    "PCK_bboxmax_0.2"
+  ],
+  "predictions": "outputs/keypoint_detection/vitpose-base-simple-config-smoke/predictions.json",
+  "output": "outputs/keypoint_detection/vitpose-base-simple-config-smoke/metrics.json"
+}

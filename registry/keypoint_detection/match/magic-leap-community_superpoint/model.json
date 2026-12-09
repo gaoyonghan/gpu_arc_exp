@@ -1,0 +1,28 @@
+{
+  "benchmark": "hpatches",
+  "checkpoint": {
+    "type": "safetensors",
+    "path": "/assets/Keypoint_Detection/zhangqiao/models/magic-leap-community_superpoint/weights",
+    "file": "model.safetensors",
+    "required_files": [
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  },
+  "network": {
+    "type": "superpoint_mnn"
+  },
+  "preprocess": {
+    "resize_long_edge_max": 1024,
+    "color": "grayscale_rgb"
+  },
+  "forward": {
+    "batch_size": 1,
+    "max_keypoints": 1024,
+    "warmup_pairs": 5
+  },
+  "postprocess": {
+    "coordinates": "original_image_pixels"
+  },
+  "subtask": "match"
+}

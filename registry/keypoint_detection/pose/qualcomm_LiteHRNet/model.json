@@ -1,0 +1,23 @@
+{
+  "benchmark": "coco2017",
+  "checkpoint": {
+    "type": "torch",
+    "path": "/assets/Keypoint_Detection/zhangqiao/models/qualcomm_LiteHRNet/weights",
+    "file": "litehrnet_18_coco_256x192.pth",
+    "required_files": []
+  },
+  "network": {
+    "type": "litehrnet",
+    "source_dir": "src/lineages/keypoint_detection/pose/qualcomm/vendor/litehrnet"
+  },
+  "preprocess": {
+    "processor": "gt_person_crop"
+  },
+  "forward": {
+    "batch_size": 32
+  },
+  "postprocess": {
+    "format": "coco_keypoints"
+  },
+  "subtask": "pose"
+}

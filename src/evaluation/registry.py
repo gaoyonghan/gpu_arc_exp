@@ -1,13 +1,5 @@
-"""Map evaluation tasks to their scoring implementations."""
-
-from importlib import import_module
-
-EVALUATORS = {
-    "pose": "src.evaluation.pose.evaluator",
-    "matching": "src.evaluation.matching.evaluator",
-}
+from src.evaluation.classification.evaluator import evaluate
+from src.evaluation.keypoint_detection.evaluator import evaluate as evaluate_keypoints
 
 
-def get_evaluator(task):
-    """Load only the dependencies for the selected scoring task."""
-    return import_module(EVALUATORS[task]).evaluate
+EVALUATORS = {"classification": evaluate, "keypoint_detection": evaluate_keypoints}

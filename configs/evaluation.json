@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/classification/shared-config-smoke-uQk2mjCK/facebook--convnext-small-224/predictions.jsonl",
+  "ground_truth": "outputs/classification/shared-config-smoke-uQk2mjCK/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/classification/shared-config-smoke-uQk2mjCK/facebook--convnext-small-224/metrics.json"
+}

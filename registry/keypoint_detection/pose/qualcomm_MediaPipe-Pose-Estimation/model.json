@@ -1,0 +1,25 @@
+{
+  "benchmark": "coco2017",
+  "checkpoint": {
+    "type": "torch",
+    "path": "/assets/Keypoint_Detection/zhangqiao/models/qualcomm_MediaPipe-Pose-Estimation/weights",
+    "file": "blazepose_landmark.pth",
+    "required_files": [
+      "blazepose.pth"
+    ]
+  },
+  "network": {
+    "type": "mediapipe",
+    "source_dir": "src/lineages/keypoint_detection/pose/qualcomm/vendor/mediapipe"
+  },
+  "preprocess": {
+    "processor": "gt_person_crop"
+  },
+  "forward": {
+    "batch_size": 32
+  },
+  "postprocess": {
+    "format": "coco_keypoints"
+  },
+  "subtask": "pose"
+}
