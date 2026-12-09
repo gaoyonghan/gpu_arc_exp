@@ -1,0 +1,183 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "A10",
+          "1": "A400M",
+          "2": "AG600",
+          "3": "AV8B",
+          "4": "B1",
+          "5": "B2",
+          "6": "B52",
+          "7": "Be200",
+          "8": "C130",
+          "9": "C17",
+          "10": "C2",
+          "11": "C5",
+          "12": "E2",
+          "13": "E7",
+          "14": "EF2000",
+          "15": "F117",
+          "16": "F14",
+          "17": "F15",
+          "18": "F16",
+          "19": "F18",
+          "20": "F22",
+          "21": "F35",
+          "22": "F4",
+          "23": "J10",
+          "24": "J20",
+          "25": "JAS39",
+          "26": "KC135",
+          "27": "MQ9",
+          "28": "Mig31",
+          "29": "Mirage2000",
+          "30": "P3",
+          "31": "RQ4",
+          "32": "Rafale",
+          "33": "SR71",
+          "34": "Su25",
+          "35": "Su34",
+          "36": "Su57",
+          "37": "Tornado",
+          "38": "Tu160",
+          "39": "Tu95",
+          "40": "U2",
+          "41": "US2",
+          "42": "V22",
+          "43": "Vulcan",
+          "44": "XB70",
+          "45": "YF23"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "A10": 0,
+          "A400M": 1,
+          "AG600": 2,
+          "AV8B": 3,
+          "B1": 4,
+          "B2": 5,
+          "B52": 6,
+          "Be200": 7,
+          "C130": 8,
+          "C17": 9,
+          "C2": 10,
+          "C5": 11,
+          "E2": 12,
+          "E7": 13,
+          "EF2000": 14,
+          "F117": 15,
+          "F14": 16,
+          "F15": 17,
+          "F16": 18,
+          "F18": 19,
+          "F22": 20,
+          "F35": 21,
+          "F4": 22,
+          "J10": 23,
+          "J20": 24,
+          "JAS39": 25,
+          "KC135": 26,
+          "MQ9": 27,
+          "Mig31": 28,
+          "Mirage2000": 29,
+          "P3": 30,
+          "RQ4": 31,
+          "Rafale": 32,
+          "SR71": 33,
+          "Su25": 34,
+          "Su34": 35,
+          "Su57": 36,
+          "Tornado": 37,
+          "Tu160": 38,
+          "Tu95": 39,
+          "U2": 40,
+          "US2": 41,
+          "V22": 42,
+          "Vulcan": 43,
+          "XB70": 44,
+          "YF23": 45
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.35.2",
+        "num_labels": 46
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}
