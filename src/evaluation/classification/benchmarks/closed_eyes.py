@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('closeEye', 'openEye')
+CLASS_NAMES = ("closeEye", "openEye")
 
 
 def main():

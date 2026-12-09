@@ -5,7 +5,12 @@ from ..ground_truth import convert_parquet, parquet_parser
 
 def main():
     parser = parquet_parser(__doc__)
-    parser.add_argument("--attributes", nargs="+", choices=("age", "gender", "race"), default=["age", "gender", "race"])
+    parser.add_argument(
+        "--attributes",
+        nargs="+",
+        choices=("age", "gender", "race"),
+        default=["age", "gender", "race"],
+    )
     args = parser.parse_args()
     convert_parquet(args, columns=args.attributes, image_column="image")
 

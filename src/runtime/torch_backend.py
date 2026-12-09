@@ -13,15 +13,23 @@ class TorchBackend:
             if "devices" in device_config
             else [device_config.get("device", "cpu")]
         )
-        if not isinstance(names, list) or not names or not all(isinstance(name, str) for name in names):
+        if (
+            not isinstance(names, list)
+            or not names
+            or not all(isinstance(name, str) for name in names)
+        ):
             raise ValueError("runtime.devices must be a non-empty list of device names")
         if len(set(names)) != len(names):
             raise ValueError("runtime.devices must not contain duplicates")
 
         if any(name.partition(":")[0] == "npu" for name in names):
             if len(names) != 1:
-                raise ValueError("Ascend inference currently supports one NPU per process")
-            import torch_npu  # Register the npu device type before parsing its name.
+                raise ValueError(
+                    "Ascend inference currently supports one NPU per process"
+                )
+
+            # Importing torch_npu registers the NPU device type.
+            import torch_npu  # noqa: F401
 
             if not torch.npu.is_available():
                 raise RuntimeError("Configured an NPU, but Torch NPU is unavailable")
@@ -33,14 +41,22 @@ class TorchBackend:
 
         self.devices = [torch.device(name) for name in names]
         self.device = self.devices[0]
-        if len(self.devices) > 1 and any(device.type != "cuda" for device in self.devices):
-            raise ValueError("Multiple devices are currently supported only for CUDA devices")
+        if len(self.devices) > 1 and any(
+            device.type != "cuda" for device in self.devices
+        ):
+            raise ValueError(
+                "Multiple devices are currently supported only for CUDA devices"
+            )
         if self.device.type == "cuda":
             if not torch.cuda.is_available():
-                raise RuntimeError(f"Configured device(s) {names}, but Torch CUDA is unavailable")
+                raise RuntimeError(
+                    f"Configured device(s) {names}, but Torch CUDA is unavailable"
+                )
             device_count = torch.cuda.device_count()
             indices = [
-                device.index if device.index is not None else torch.cuda.current_device()
+                device.index
+                if device.index is not None
+                else torch.cuda.current_device()
                 for device in self.devices
             ]
             if len(set(indices)) != len(indices):

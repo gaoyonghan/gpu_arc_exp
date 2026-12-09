@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('NORMAL', 'PNEUMONIA')
+CLASS_NAMES = ("NORMAL", "PNEUMONIA")
 
 
 def main():

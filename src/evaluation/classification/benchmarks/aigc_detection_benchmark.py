@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('0_real', '1_fake')
+CLASS_NAMES = ("0_real", "1_fake")
 
 
 def main():

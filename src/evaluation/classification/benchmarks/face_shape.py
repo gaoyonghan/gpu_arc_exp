@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('Heart', 'Oblong', 'Oval', 'Round', 'Square')
+CLASS_NAMES = ("Heart", "Oblong", "Oval", "Round", "Square")
 
 
 def main():

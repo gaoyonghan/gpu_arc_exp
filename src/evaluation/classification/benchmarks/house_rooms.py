@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('Bathroom', 'Bedroom', 'Dinning', 'Kitchen', 'Livingroom')
+CLASS_NAMES = ("Bathroom", "Bedroom", "Dinning", "Kitchen", "Livingroom")
 
 
 def main():

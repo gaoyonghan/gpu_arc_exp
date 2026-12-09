@@ -16,7 +16,9 @@ def main():
     root = args.root.resolve()
     rows = [
         line.split()
-        for line in (root / "filename_list_test.txt").read_text(encoding="utf-8").splitlines()
+        for line in (root / "filename_list_test.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
         if line.strip()
     ][: args.max_images]
     images, targets = [], []
@@ -28,7 +30,9 @@ def main():
     if not images:
         raise ValueError("No NYUv2 test samples found")
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    (args.output_dir / "images.txt").write_text("\n".join(images) + "\n", encoding="utf-8")
+    (args.output_dir / "images.txt").write_text(
+        "\n".join(images) + "\n", encoding="utf-8"
+    )
     (args.output_dir / "ground_truth.jsonl").write_text(
         "\n".join(targets) + "\n", encoding="utf-8"
     )

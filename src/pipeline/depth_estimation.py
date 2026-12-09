@@ -28,7 +28,9 @@ def run(config, model_record, output_path, max_images=None):
     batch_size = int(runtime["batch_size"])
     warmup = int(runtime.get("warmup_batches", 0))
     if batch_size < 1 or warmup < 0 or (max_images is not None and max_images < 1):
-        raise ValueError("Expected positive image and batch counts and nonnegative warmup")
+        raise ValueError(
+            "Expected positive image and batch counts and nonnegative warmup"
+        )
     inputs = config["input"]
     root = PROJECT / inputs["image_dir"]
     manifest = inputs.get("image_list")
@@ -65,12 +67,19 @@ def run(config, model_record, output_path, max_images=None):
                     destination = output_path.parent / relative
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     np.save(destination, depth, allow_pickle=False)
-                    stream.write(json.dumps({
-                        "sample_id": sample_id,
-                        "model_id": config["model_id"],
-                        "prediction_path": relative.as_posix(),
-                        "prediction_type": model_record["components"]["prediction_type"],
-                    }) + "\n")
+                    stream.write(
+                        json.dumps(
+                            {
+                                "sample_id": sample_id,
+                                "model_id": config["model_id"],
+                                "prediction_path": relative.as_posix(),
+                                "prediction_type": model_record["components"][
+                                    "prediction_type"
+                                ],
+                            }
+                        )
+                        + "\n"
+                    )
         pending.rename(output_path)
         seconds = perf_counter() - start
     summary = {

@@ -1,4 +1,5 @@
 """Per-image transforms. Sizes in recipes are [height, width]."""
+
 from functools import partial
 
 import numpy as np
@@ -8,30 +9,45 @@ from torchvision.transforms import functional as tv
 
 
 def resize(image, resample, size=None, shortest_edge=None, layout=None):
-    if layout == 'chw':
-        return tv.resize(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
-                         tv.InterpolationMode(Image.Resampling(resample).name.lower()), antialias=True).numpy()
+    if layout == "chw":
+        return tv.resize(
+            torch.from_numpy(np.ascontiguousarray(image)),
+            size or shortest_edge,
+            tv.InterpolationMode(Image.Resampling(resample).name.lower()),
+            antialias=True,
+        ).numpy()
     if isinstance(image, np.ndarray):
         image = Image.fromarray(np.ascontiguousarray(image))
     if shortest_edge is not None:
         w, h = image.size
-        size = (shortest_edge, int(w * shortest_edge / h)) if h < w else (int(h * shortest_edge / w), shortest_edge)
+        size = (
+            (shortest_edge, int(w * shortest_edge / h))
+            if h < w
+            else (int(h * shortest_edge / w), shortest_edge)
+        )
     return image.resize((size[1], size[0]), Image.Resampling(resample))
 
 
 def center_crop(image, size, rounding="floor", layout=None):
     if isinstance(image, np.ndarray):
-        channels_last = image.ndim == 3 and layout != 'chw'
+        channels_last = image.ndim == 3 and layout != "chw"
         array = np.moveaxis(image, -1, 0) if channels_last else image
-        if rounding == 'nearest':
-            crop = tv.center_crop(torch.from_numpy(np.ascontiguousarray(array)), size).numpy()
+        if rounding == "nearest":
+            crop = tv.center_crop(
+                torch.from_numpy(np.ascontiguousarray(array)), size
+            ).numpy()
         else:
-            h, w = array.shape[-2:]; ch, cw = size
-            pad_h, pad_w = max(ch-h, 0), max(cw-w, 0)
+            h, w = array.shape[-2:]
+            ch, cw = size
+            pad_h, pad_w = max(ch - h, 0), max(cw - w, 0)
             if pad_h or pad_w:
-                array = np.pad(array, [(0, 0)] * (array.ndim - 2) + [((pad_h+1)//2, pad_h//2), ((pad_w+1)//2, pad_w//2)])
-            y, x = (array.shape[-2]-ch)//2, (array.shape[-1]-cw)//2
-            crop = array[..., y:y+ch, x:x+cw]
+                array = np.pad(
+                    array,
+                    [(0, 0)] * (array.ndim - 2)
+                    + [((pad_h + 1) // 2, pad_h // 2), ((pad_w + 1) // 2, pad_w // 2)],
+                )
+            y, x = (array.shape[-2] - ch) // 2, (array.shape[-1] - cw) // 2
+            crop = array[..., y : y + ch, x : x + cw]
         return np.moveaxis(crop, 0, -1) if channels_last else crop
     if rounding == "nearest":
         return tv.center_crop(image, size)
@@ -52,7 +68,9 @@ def conditional_crop_resize(pixels, size):
     cropped = tv.center_crop(tensor, [side, side])
     if side == size:
         return cropped.numpy()
-    return torch.nn.functional.interpolate(cropped[None], (size, size), mode="bilinear", align_corners=False)[0].numpy()
+    return torch.nn.functional.interpolate(
+        cropped[None], (size, size), mode="bilinear", align_corners=False
+    )[0].numpy()
 
 
 def rescale(pixels, factor):
@@ -63,7 +81,9 @@ def normalize(pixels, mean, std, axis=-1):
     values = np.asarray(pixels, dtype=np.float32)
     shape = [1] * values.ndim
     shape[axis] = len(mean)
-    return (values - np.asarray(mean, np.float32).reshape(shape)) / np.asarray(std, np.float32).reshape(shape)
+    return (values - np.asarray(mean, np.float32).reshape(shape)) / np.asarray(
+        std, np.float32
+    ).reshape(shape)
 
 
 def fused_normalize(pixels, factor, mean, std, axis=-1):
@@ -76,18 +96,31 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
-    "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
-    "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
-    "rescale_normalize_fused": fused_normalize, "to_chw": to_chw,
-    "ensure_rgb": lambda im: im.convert("RGB"), "convert_gray": lambda im: im.convert("L"),
+    "resize": resize,
+    "center_crop": center_crop,
+    "relative_center_crop": relative_center_crop,
+    "conditional_crop_resize": conditional_crop_resize,
+    "rescale": rescale,
+    "normalize": normalize,
+    "rescale_normalize_fused": fused_normalize,
+    "to_chw": to_chw,
+    "ensure_rgb": lambda im: im.convert("RGB"),
+    "convert_gray": lambda im: im.convert("L"),
     "cast_float": lambda x: np.asarray(x, dtype=np.float32),
-    "affine_pixels": lambda x, divisor, offset: np.asarray(x, dtype=np.float32) / divisor + offset,
-    "reverse_channels": lambda x, axis: np.flip(x, axis), "transpose_hw": lambda x: np.swapaxes(x, -2, -1),
+    "affine_pixels": lambda x, divisor, offset: (
+        np.asarray(x, dtype=np.float32) / divisor + offset
+    ),
+    "reverse_channels": lambda x, axis: np.flip(x, axis),
+    "transpose_hw": lambda x: np.swapaxes(x, -2, -1),
 }
 
 
 def build_preprocessor(steps):
-    operations = [partial(OPERATIONS[s['type']], **s.get('kwargs', {})) for s in steps if s.get('enabled', True)]
+    operations = [
+        partial(OPERATIONS[s["type"]], **s.get("kwargs", {}))
+        for s in steps
+        if s.get("enabled", True)
+    ]
 
     def prepare(images):
         batch = []

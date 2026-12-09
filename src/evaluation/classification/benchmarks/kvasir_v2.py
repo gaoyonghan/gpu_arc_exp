@@ -2,9 +2,16 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('dyed-lifted-polyps', 'dyed-resection-margins', 'esophagitis', 'normal-cecum',
- 'normal-pylorus', 'normal-z-line', 'polyps', 'ulcerative-colitis')
+CLASS_NAMES = (
+    "dyed-lifted-polyps",
+    "dyed-resection-margins",
+    "esophagitis",
+    "normal-cecum",
+    "normal-pylorus",
+    "normal-z-line",
+    "polyps",
+    "ulcerative-colitis",
+)
 
 
 def main():

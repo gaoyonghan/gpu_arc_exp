@@ -9,7 +9,8 @@ def list_images(image_dir, recursive=False):
     image_dir = Path(image_dir)
     paths = image_dir.rglob("*") if recursive else image_dir.iterdir()
     return sorted(
-        path for path in paths
+        path
+        for path in paths
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
     )
 

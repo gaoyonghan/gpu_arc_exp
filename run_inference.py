@@ -22,17 +22,29 @@ def main():
     parser = argparse.ArgumentParser(description="Run inference for a registered model")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--model-id", help="Override the model_id from the user config")
-    parser.add_argument("--model-path", help="Override the local weights path from the user config")
-    parser.add_argument("--image-dir", type=Path, help="Override input.image_dir from the user config")
-    parser.add_argument("--recursive", action="store_true", help="Recursively enumerate images")
-    parser.add_argument("--max-images", type=int, help="Limit inputs for an inference smoke run")
-    parser.add_argument("--output", type=Path, help="Override the prediction output path")
+    parser.add_argument(
+        "--model-path", help="Override the local weights path from the user config"
+    )
+    parser.add_argument(
+        "--image-dir", type=Path, help="Override input.image_dir from the user config"
+    )
+    parser.add_argument(
+        "--recursive", action="store_true", help="Recursively enumerate images"
+    )
+    parser.add_argument(
+        "--max-images", type=int, help="Limit inputs for an inference smoke run"
+    )
+    parser.add_argument(
+        "--output", type=Path, help="Override the prediction output path"
+    )
     args = parser.parse_args()
 
     config_path = args.config.resolve()
     config = load_json(config_path)
     if args.model_id and args.model_id != config["model_id"] and not args.model_path:
-        parser.error("Switching --model-id also requires --model-path for the new model")
+        parser.error(
+            "Switching --model-id also requires --model-path for the new model"
+        )
     if args.model_path:
         config["model_path"] = args.model_path
     if args.model_id:

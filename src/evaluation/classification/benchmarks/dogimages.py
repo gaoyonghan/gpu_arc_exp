@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.data.image_folder import list_images, sample_id
+
 from ..ground_truth import write_gt
 
 

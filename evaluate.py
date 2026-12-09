@@ -7,10 +7,16 @@ from src.evaluation.registry import EVALUATORS
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Evaluate normalized task predictions on a benchmark")
+    parser = argparse.ArgumentParser(
+        description="Evaluate normalized task predictions on a benchmark"
+    )
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--predictions", type=Path, help="Override predictions from the config")
-    parser.add_argument("--output", type=Path, help="Override metrics output from the config")
+    parser.add_argument(
+        "--predictions", type=Path, help="Override predictions from the config"
+    )
+    parser.add_argument(
+        "--output", type=Path, help="Override metrics output from the config"
+    )
     args = parser.parse_args()
 
     config_path = args.config.resolve()

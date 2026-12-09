@@ -15,11 +15,18 @@ def sample_field(output, index, image, name):
 
 def resize_to_rgb(depth, index, image, mode, align_corners):
     return F.interpolate(
-        depth[None, None], size=(image.height, image.width), mode=mode, align_corners=align_corners
+        depth[None, None],
+        size=(image.height, image.width),
+        mode=mode,
+        align_corners=align_corners,
     )[0, 0]
 
 
-OPERATIONS = {"sample": sample, "sample_field": sample_field, "resize_to_rgb": resize_to_rgb}
+OPERATIONS = {
+    "sample": sample,
+    "sample_field": sample_field,
+    "resize_to_rgb": resize_to_rgb,
+}
 
 
 def build_postprocessor(spec):
@@ -33,7 +40,9 @@ def build_postprocessor(spec):
             output = operation(output, index, image)
         expected_shape = (image.height, image.width)
         if tuple(output.shape) != expected_shape:
-            raise ValueError(f"Expected depth shape {expected_shape}, got {tuple(output.shape)}")
+            raise ValueError(
+                f"Expected depth shape {expected_shape}, got {tuple(output.shape)}"
+            )
         return output.float().cpu().numpy()
 
     return postprocess

@@ -12,18 +12,24 @@ from torchvision.transforms.v2 import functional as vision
 def resize(tensor, size, multiple, keep_aspect, mode, align_corners):
     if keep_aspect:
         height, width = tensor.shape[-2:]
-        scale = min((size[0] / height, size[1] / width), key=lambda value: abs(value - 1))
+        scale = min(
+            (size[0] / height, size[1] / width), key=lambda value: abs(value - 1)
+        )
         size = [round(side * scale / multiple) * multiple for side in (height, width)]
     if align_corners:
         return F.interpolate(tensor[None], size=size, mode=mode, align_corners=True)[0]
-    return vision.resize(tensor, size, interpolation=InterpolationMode(mode), antialias=True)
+    return vision.resize(
+        tensor, size, interpolation=InterpolationMode(mode), antialias=True
+    )
 
 
 def resize_floor(tensor, multiple, mode):
     size = [side // multiple * multiple for side in tensor.shape[-2:]]
     if min(size) == 0:
         raise ValueError(f"Image height and width must be at least {multiple} pixels")
-    return vision.resize(tensor, size, interpolation=InterpolationMode(mode), antialias=True)
+    return vision.resize(
+        tensor, size, interpolation=InterpolationMode(mode), antialias=True
+    )
 
 
 def rescale(tensor, factor):
@@ -32,7 +38,9 @@ def rescale(tensor, factor):
 
 def normalize(tensor, mean, std, factor):
     return vision.normalize(
-        tensor.float(), torch.tensor(mean) * (1 / factor), torch.tensor(std) * (1 / factor)
+        tensor.float(),
+        torch.tensor(mean) * (1 / factor),
+        torch.tensor(std) * (1 / factor),
     )
 
 
@@ -45,7 +53,9 @@ def opencv_lower_bound(image, size, multiple):
 
     height, width = image.shape[:2]
     scale = max(size / height, size / width)
-    dimensions = [max(size, round(side * scale / multiple) * multiple) for side in (width, height)]
+    dimensions = [
+        max(size, round(side * scale / multiple) * multiple) for side in (width, height)
+    ]
     return cv2.resize(image, tuple(dimensions), interpolation=cv2.INTER_CUBIC)
 
 
@@ -54,7 +64,9 @@ def channel_normalize(image, mean, std):
 
 
 def chw(image):
-    return torch.from_numpy(np.ascontiguousarray(image.transpose(2, 0, 1), dtype=np.float32))
+    return torch.from_numpy(
+        np.ascontiguousarray(image.transpose(2, 0, 1), dtype=np.float32)
+    )
 
 
 OPERATIONS = {

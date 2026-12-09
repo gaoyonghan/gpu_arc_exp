@@ -14,7 +14,9 @@ def load_depth_anything_v2(path, checkpoint, network):
 
     constructor = import_module("depth_anything_v2.dpt").DepthAnythingV2
     model = constructor(**network)
-    model.load_state_dict(torch.load(path / checkpoint, map_location="cpu", weights_only=True))
+    model.load_state_dict(
+        torch.load(path / checkpoint, map_location="cpu", weights_only=True)
+    )
     return model
 
 

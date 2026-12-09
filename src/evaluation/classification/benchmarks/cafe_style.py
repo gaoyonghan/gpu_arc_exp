@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('3d', 'anime', 'manga_like', 'other', 'real_life')
+CLASS_NAMES = ("3d", "anime", "manga_like", "other", "real_life")
 
 
 def main():

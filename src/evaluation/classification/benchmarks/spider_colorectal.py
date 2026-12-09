@@ -6,11 +6,20 @@ from pathlib import Path
 
 from ..ground_truth import write_gt
 
-
 CLASSES = (
-    "Adenocarcinoma high grade", "Adenocarcinoma low grade", "Adenoma high grade", "Adenoma low grade",
-    "Fat", "Hyperplastic polyp", "Inflammation", "Mucus", "Muscle", "Necrosis", "Sessile serrated lesion",
-    "Stroma healthy", "Vessels",
+    "Adenocarcinoma high grade",
+    "Adenocarcinoma low grade",
+    "Adenoma high grade",
+    "Adenoma low grade",
+    "Fat",
+    "Hyperplastic polyp",
+    "Inflammation",
+    "Mucus",
+    "Muscle",
+    "Necrosis",
+    "Sessile serrated lesion",
+    "Stroma healthy",
+    "Vessels",
 )
 
 
@@ -18,7 +27,10 @@ def spider_targets(metadata, split):
     class_ids = {name: index for index, name in enumerate(CLASSES)}
     for tile in json.loads(metadata.read_text(encoding="utf-8")):
         if tile["split"] == split:
-            yield Path(tile["image_name"]).with_suffix("").as_posix(), class_ids[tile["class"]]
+            yield (
+                Path(tile["image_name"]).with_suffix("").as_posix(),
+                class_ids[tile["class"]],
+            )
 
 
 def main():

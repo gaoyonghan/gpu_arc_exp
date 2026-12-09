@@ -29,7 +29,9 @@ class ImageNet1KAdapter:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Convert ImageNet-1K validation labels to classification GT JSONL.")
+    parser = argparse.ArgumentParser(
+        description="Convert ImageNet-1K validation labels to classification GT JSONL."
+    )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--labels-csv", type=Path)
     source.add_argument("--image-dir", type=Path, help="Image tree organised by WNID")
@@ -40,10 +42,11 @@ def main():
     if args.image_dir:
         rows = synset_targets(args.image_dir, args.synset_mapping)
     else:
-        adapter = ImageNet1KAdapter({"labels_csv": args.labels_csv, "synset_mapping": args.synset_mapping})
+        adapter = ImageNet1KAdapter(
+            {"labels_csv": args.labels_csv, "synset_mapping": args.synset_mapping}
+        )
         rows = adapter.load_targets().items()
     write_gt(rows, args.output)
-
 
 
 if __name__ == "__main__":

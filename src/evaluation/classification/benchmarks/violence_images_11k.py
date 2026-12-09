@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('non_violence', 'violence')
+CLASS_NAMES = ("non_violence", "violence")
 
 
 def main():

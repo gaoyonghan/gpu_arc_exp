@@ -13,13 +13,13 @@ class DirectScoreClassificationLineage(ClassificationStages):
 
     @classmethod
     def from_record(cls, record, model_path, runtime):
-        spec = record['components']
+        spec = record["components"]
         model = load_model(spec, model_path, runtime, cls.build_network)
         return cls(
             model=model,
             preprocess=build_batch_preprocessor(spec, runtime),
-            predict=cls.bind_forward(forward, runtime, spec['forward']),
-            postprocess=build_postprocessor(spec['postprocess']),
+            predict=cls.bind_forward(forward, runtime, spec["forward"]),
+            postprocess=build_postprocessor(spec["postprocess"]),
         )
 
     def predict_batch(self, images, top_k):

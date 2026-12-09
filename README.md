@@ -6,8 +6,6 @@
 
 在已分配 910B 的 Linux 容器内，从任意可写目录开始。自建容器可使用 AscendHub 的 CANN 8.5.0、Ubuntu 22.04、Python 3.11 基础镜像，按宿主机配置映射 NPU 与驱动。[昇腾镜像与启动说明](https://www.hiascend.com/developer/ascendhub/detail/17da20d1c2b6493cb38765adeba85884)
 
-在云平台新建 910B 容器。在镜像选择页依次选择 **自定义镜像 → ccr-shenligong → 910b_cann8_5_0 → v0_1-20260911T071011Z**。这是当前项目的私有镜像，需要相应访问权限。挂载项目目录、数据和需要复用的环境，启动后可以先执行 `npu-smi info` 确认设备可见。
-
 ```bash
 git clone --single-branch --branch depth-estimation-task-chenzehong \
   https://github.com/gaoyonghan/gpu_arc_exp.git
@@ -19,6 +17,8 @@ source "$CANN_ENV"
 ```
 
 保持在仓库根目录，选择下方任一任务，再按 A（公开下载）或 B（共享资产）准备资产。后续命令在同一个 Bash 会话中执行。容器只有一张可见卡时用 `npu:0`，使用其他可见卡时修改推理 JSON 的 `runtime.device`。切换任务时建议开启新的 Bash 会话并重新加载 CANN，避免两套 Python 环境交叉。
+
+每个示例会覆盖 `configs/inference.json` 和 `configs/evaluation.json`。切换任务时运行对应的配置块，也可以直接编辑这两个文件。
 
 ## 2. 图像分类 · ViT / CIFAR-100
 
@@ -53,7 +53,8 @@ python -m src.evaluation.classification.benchmarks.cifar100 \
 生成两份配置，路径对应上面准备的资产。容器无法访问 Hugging Face 时，可在其他机器下载这两个文件，再传到示例指定的位置并校验。
 
 ```bash
-cat > "$RUN/inference.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/inference.json" <<EOF
 {
   "model_id": "Ahmed9275/Vit-Cifar100",
   "model_path": "assets/weights",
@@ -62,7 +63,8 @@ cat > "$RUN/inference.json" <<EOF
   "output": {"predictions": "$RUN/predictions.jsonl"}
 }
 EOF
-cat > "$RUN/evaluation.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/evaluation.json" <<EOF
 {
   "task": "classification",
   "benchmark": "cifar100",
@@ -97,7 +99,8 @@ python -m src.evaluation.classification.benchmarks.cifar100 \
 ```
 
 ```bash
-cat > "$RUN/inference.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/inference.json" <<EOF
 {
   "model_id": "Ahmed9275/Vit-Cifar100",
   "model_path": "$WEIGHTS",
@@ -106,7 +109,8 @@ cat > "$RUN/inference.json" <<EOF
   "output": {"predictions": "$RUN/predictions.jsonl"}
 }
 EOF
-cat > "$RUN/evaluation.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/evaluation.json" <<EOF
 {
   "task": "classification",
   "benchmark": "cifar100",
@@ -123,8 +127,8 @@ EOF
 两条路线使用同一组命令。`RUN` 沿用所选路线的值。
 
 ```bash
-python -B run_inference.py --config "$RUN/inference.json" --max-images 8 &&
-  python -B evaluate.py --config "$RUN/evaluation.json"
+python -B run_inference.py --config "configs/inference.json" --max-images 8 &&
+  python -B evaluate.py --config "configs/evaluation.json"
 ```
 
 查看 `$RUN/metrics.json`，小样本运行的 `scored_samples` 应为 8。全量运行时去掉 `--max-images 8`，再执行评分，`scored_samples` 应为 10000。重复使用同一组配置会覆盖对应的预测和评分文件。
@@ -233,7 +237,8 @@ mkdir -p "$RUN"
 "$PYTHON" -B -m src.evaluation.depth_estimation.benchmarks.nyuv2 \
   --root "$NYU_ROOT" --output-dir "$RUN/input" "${LIMIT[@]}"
 
-cat > "$RUN/inference.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/inference.json" <<EOF
 {
   "model_id": "Intel/dpt-large",
   "model_path": "$WEIGHTS",
@@ -243,7 +248,8 @@ cat > "$RUN/inference.json" <<EOF
 }
 EOF
 
-cat > "$RUN/evaluation.json" <<EOF
+# cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
+cat > "configs/evaluation.json" <<EOF
 {
   "task": "depth_estimation",
   "benchmark": "nyuv2_test",
@@ -258,8 +264,8 @@ EOF
 ### 深度推理与评分
 
 ```bash
-"$PYTHON" -B run_inference.py --config "$RUN/inference.json" &&
-  "$PYTHON" -B evaluate.py --config "$RUN/evaluation.json" &&
+"$PYTHON" -B run_inference.py --config "configs/inference.json" &&
+  "$PYTHON" -B evaluate.py --config "configs/evaluation.json" &&
   cat "$RUN/metrics.json"
 ```
 

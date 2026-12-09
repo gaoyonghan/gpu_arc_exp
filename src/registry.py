@@ -3,7 +3,6 @@ from pathlib import Path
 
 from src.config import load_json
 
-
 LINEAGES = {
     "single_image_depth": (
         "src.lineages.depth_estimation.single_image_depth.pipeline",
@@ -13,8 +12,14 @@ LINEAGES = {
         "src.lineages.classification.direct_score_classification.pipeline",
         "DirectScoreClassificationLineage",
     ),
-    "shared_encoder_multi_head": ("src.lineages.classification.shared_encoder_multi_head.pipeline", "SharedEncoderMultiHeadLineage"),
-    "dual_branch_feature_fusion": ("src.lineages.classification.dual_branch_feature_fusion.pipeline", "DualBranchFeatureFusionLineage"),
+    "shared_encoder_multi_head": (
+        "src.lineages.classification.shared_encoder_multi_head.pipeline",
+        "SharedEncoderMultiHeadLineage",
+    ),
+    "dual_branch_feature_fusion": (
+        "src.lineages.classification.dual_branch_feature_fusion.pipeline",
+        "DualBranchFeatureFusionLineage",
+    ),
 }
 
 
@@ -25,7 +30,9 @@ def load_model_record(model_id, project_dir):
     except KeyError as error:
         raise KeyError(f"Model id is not registered: {model_id}") from error
     if "recipe" in record:
-        record["components"] = load_json(Path(project_dir) / "registry" / record["recipe"])
+        record["components"] = load_json(
+            Path(project_dir) / "registry" / record["recipe"]
+        )
     record["model_id"] = model_id
     return record
 

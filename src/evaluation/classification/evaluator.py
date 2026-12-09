@@ -26,11 +26,15 @@ def evaluate(config):
     result = {"benchmark": config["benchmark"]}
     if isinstance(next(iter(targets.values()), None), dict):
         # Canonical multi-head GT stores model class IDs by attribute for each image.
-        attributes = dict.fromkeys(name for labels in targets.values() for name in labels)
+        attributes = dict.fromkeys(
+            name for labels in targets.values() for name in labels
+        )
         result["attributes"] = {}
         for name in attributes:
             labels = {key: row[name] for key, row in targets.items() if name in row}
-            ranked = {key: predictions[key][name] for key in labels if key in predictions}
+            ranked = {
+                key: predictions[key][name] for key in labels if key in predictions
+            }
             result["attributes"][name] = _score(labels, ranked, metrics)
     else:
         result.update(_score(targets, predictions, metrics))

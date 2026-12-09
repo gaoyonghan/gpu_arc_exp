@@ -29,7 +29,11 @@ def chart_targets(archive, image_dir=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--export-images", type=Path, help="Write matching inference inputs as cis_<index>.png")
+    parser.add_argument(
+        "--export-images",
+        type=Path,
+        help="Write matching inference inputs as cis_<index>.png",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     write_gt(chart_targets(args.archive, args.export_images), args.output)

@@ -2,8 +2,7 @@
 
 from ..ground_truth import convert_class_folders
 
-
-CLASS_NAMES = ('Ahegao', 'Angry', 'Happy', 'Neutral', 'Sad', 'Surprise')
+CLASS_NAMES = ("Ahegao", "Angry", "Happy", "Neutral", "Sad", "Surprise")
 
 
 def main():
