@@ -119,11 +119,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/Suzana--new-york-tokyo-london/model.json"
   },
-  "Tanneru/Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/Tanneru--Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/model.json"
-  },
   "WT-MM/vit-base-blur": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -514,11 +509,6 @@
     "lineage": "shared_encoder_multi_head",
     "recipe": "classification/syntheticbot--clip-face-attribute-classifier/model.json"
   },
-  "therealcyberlord/stanford-car-vit-patch16": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/therealcyberlord--stanford-car-vit-patch16/model.json"
-  },
   "timm/convnext_tiny.fb_in22k": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -613,11 +603,6 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/touchtech--fashion-images-gender-age-vit-large-patch16-224-in21k-v2/model.json"
-  },
-  "wasmdashai/vit-face-expression-v1": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/wasmdashai--vit-face-expression-v1/model.json"
   },
   "wesleyacheng/dog-breeds-multiclass-image-classification-with-vit": {
     "task": "classification",
