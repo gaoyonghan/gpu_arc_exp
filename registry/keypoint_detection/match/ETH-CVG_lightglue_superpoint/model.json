@@ -1,0 +1,31 @@
+{
+  "benchmark": "hpatches",
+  "checkpoint": {
+    "type": "safetensors",
+    "path": "/assets/Keypoint_Detection/zhangqiao/models/ETH-CVG_lightglue_superpoint/weights",
+    "file": "model.safetensors",
+    "required_files": [
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  },
+  "network": {
+    "type": "lightglue_superpoint",
+    "attention": "eager",
+    "depth_confidence": -1,
+    "width_confidence": -1
+  },
+  "preprocess": {
+    "resize_long_edge_max": 1024,
+    "color": "grayscale_rgb"
+  },
+  "forward": {
+    "batch_size": 1,
+    "max_keypoints": 1024,
+    "warmup_pairs": 5
+  },
+  "postprocess": {
+    "coordinates": "original_image_pixels"
+  },
+  "subtask": "match"
+}
