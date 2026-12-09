@@ -2,25 +2,47 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "onnx_yolo",
-    "preprocessor": "graph_letterbox",
+    "preprocessor": "configured",
     "postprocessor": "yolo_boxes"
   },
   "preprocess": {
-    "operations": {
-      "letterbox": {
-        "type": "letterbox",
+    "canvas": {
+      "type": "model_input_canvas"
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
         "kwargs": {
           "value": 114
         }
       },
-      "layout": {
-        "type": "layout"
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "graph_batch"
       },
-      "rescale": {
-        "type": "rescale_graph_pixels",
+      {
+        "type": "graph_rescale_batch",
         "kwargs": {
           "divisor": 255
         }
+      },
+      {
+        "type": "graph_feed"
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "letterbox",
+        "pad": "fractional",
+        "round_inverse_pad": true
       }
     }
   },

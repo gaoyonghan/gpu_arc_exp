@@ -2,7 +2,7 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "nemotron",
-    "preprocessor": "fit_canvas",
+    "preprocessor": "configured",
     "postprocessor": "yolox"
   },
   "postprocess": {
@@ -129,31 +129,58 @@
     }
   },
   "preprocess": {
-    "size": [
-      1024,
-      1024
-    ],
-    "operations": {
-      "layout": {
-        "type": "layout"
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_to_tensor"
       },
-      "size": {
-        "type": "resize_hw"
+      {
+        "type": "image_layout"
       },
-      "resize": {
-        "type": "resize",
+      {
+        "type": "image_float"
+      },
+      {
+        "type": "image_resize",
         "kwargs": {
-          "backend": "torch"
+          "backend": "torch",
+          "use_inverse_ratio": true,
+          "rounding": "floor"
         }
       },
-      "clip": {
-        "type": "clip_pixels"
+      {
+        "type": "image_clip"
       },
-      "pad": {
-        "type": "pad",
+      {
+        "type": "image_pad",
         "kwargs": {
           "value": 114
         }
+      },
+      {
+        "type": "image_rescale_if_max",
+        "kwargs": {
+          "factor": 255
+        }
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      }
+    ],
+    "geometry": {
+      "type": "canvas_geometry",
+      "kwargs": {
+        "single_pair": true
       }
     }
   },

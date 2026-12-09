@@ -2,59 +2,67 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "yolov10",
-    "preprocessor": "yolo_pixels",
+    "preprocessor": "configured",
     "postprocessor": "yolo_boxes"
   },
   "preprocess": {
-    "size": 640,
-    "geometry": "validation_rect",
-    "operations": {
-      "letterbox": {
-        "type": "letterbox",
+    "canvas": {
+      "type": "rect_model_canvas",
+      "kwargs": {
+        "size": 640,
+        "padding": 0.5
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_resize_to_side",
         "kwargs": {
-          "scaleup": false
+          "size": 640,
+          "resize_kwargs": {
+            "rounding": "ceil"
+          },
+          "downsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          },
+          "upsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          }
         }
       },
-      "layout": {
-        "type": "layout",
-        "kwargs": {}
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "auto_same_shapes": false
+        }
       },
-      "stack": {
-        "type": "stack",
-        "kwargs": {}
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
       },
-      "rescale": {
-        "type": "rescale",
+      {
+        "type": "rescale_batch",
         "kwargs": {
           "factor": null,
           "divisor": 255
         }
-      },
-      "canvas": {
-        "type": "rect_batch_hw",
-        "kwargs": {
-          "padding": 0.5
-        }
-      },
-      "resize_hw": {
-        "type": "resize_hw",
-        "kwargs": {
-          "rounding": "ceil"
-        }
-      },
-      "downsample": {
-        "type": "resize",
-        "kwargs": {
-          "backend": "cv2",
-          "interpolation": "bilinear"
-        }
-      },
-      "upsample": {
-        "type": "resize",
-        "kwargs": {
-          "backend": "cv2",
-          "interpolation": "bilinear"
-        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "pre_resize",
+        "pad": "integer",
+        "round_inverse_pad": false
       }
     }
   },

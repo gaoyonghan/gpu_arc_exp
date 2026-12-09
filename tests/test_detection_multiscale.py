@@ -57,14 +57,16 @@ class MultiscaleContract(unittest.TestCase):
         # Odd total pad: an unrounded inverse removes 16.5 pixels, versus 16 for a rounded inverse.
         image = Image.new('RGB', (64, 31))
         record = load_model_record('Ultralytics/YOLO26', ROOT)
-        record['preprocess'].update(size=64, auto_stride=False)
+        record['preprocess']['canvas']['kwargs']['size'] = 64
+        record['preprocess']['image_steps'][1]['kwargs']['auto_same_shapes'] = False
+        record['preprocess']['geometry']['kwargs']['round_inverse_pad'] = False
         class FixedOutput:
             stride, fp16, device = 32, False, 'cpu'
             def __call__(self, tensor, *, augment):
                 return torch.tensor([[[2., 20., 12., 30., .9, 0.]]])
         with patch.object(pipeline, 'load_runtime', return_value=(FixedOutput(), None)):
             for rounded, expected_y in [(False, 3.5), (True, 4.)]:
-                record['preprocess']['round_inverse_pad'] = rounded
+                record['preprocess']['geometry']['kwargs']['round_inverse_pad'] = rounded
                 lineage = build_lineage(record, ROOT, BACKEND)
                 row, = lineage.predict_batch([image], .1)[0]
                 self.assertEqual(row['bbox_xyxy'], [2., expected_y, 12., expected_y+10])

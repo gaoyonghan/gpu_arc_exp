@@ -3,7 +3,7 @@ from functools import partial
 from pathlib import Path
 import sys
 
-from ..components.configured_yolo import bind_box_operations, bind_image_operations, decode_boxes, prepare_images
+from ..components.configured_yolo import bind_box_operations, decode_boxes
 from ..components.registry import bind_operation
 from ..components.rectangular import RectangularBatches
 from ..components.ultralytics import load_ultralytics_model
@@ -59,18 +59,10 @@ def load_runtime(kind, record, model_path, device):
 
 
 def bind_preprocessor(kind, model, config, device):
-    if kind == 'fit_canvas':
-        from ..components.nemotron_boxes import bind_canvas_images, prepare
-        return partial(prepare, device=device, config=config, operations=bind_canvas_images(config))
-    if kind == 'graph_letterbox':
-        from ..components.onnx_yolo import bind_graph_images, prepare
-        return partial(prepare, graph=model, operations=bind_graph_images(config))
-    if kind == 'yolov5_rect':
-        from ..components.yolov5_rect import bind_rect_images, prepare_batch
-        return partial(prepare_batch, model=model, cfg=config, operations=bind_rect_images(config))
-    if kind == 'yolo_pixels':
-        return partial(prepare_images, model=model, recipe=config, operations=bind_image_operations(config))
-    raise KeyError(f'unknown multiscale preprocessor: {kind}')
+    if kind != 'configured':
+        raise KeyError(f'unknown multiscale preprocessor: {kind}')
+    from ..components.preprocessors import build_preprocessor
+    return build_preprocessor(config, model, device)
 
 
 def bind_predictor(spec, model):

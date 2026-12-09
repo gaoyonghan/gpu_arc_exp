@@ -2,35 +2,49 @@
   "lineage": "multiscale_detection",
   "components": {
     "loader": "configured_tensor_model",
-    "preprocessor": "yolo_pixels",
+    "preprocessor": "configured",
     "postprocessor": "yolo_boxes"
   },
   "preprocess": {
-    "size": 640,
-    "geometry": "letterbox",
-    "auto_stride": true,
-    "round_inverse_pad": true,
-    "operations": {
-      "letterbox": {
-        "type": "letterbox",
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": 640
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
         "kwargs": {
-          "scaleup": true
+          "scaleup": true,
+          "auto_same_shapes": true
         }
       },
-      "layout": {
-        "type": "layout",
-        "kwargs": {}
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
       },
-      "stack": {
-        "type": "stack",
-        "kwargs": {}
-      },
-      "rescale": {
-        "type": "rescale",
+      {
+        "type": "rescale_batch",
         "kwargs": {
           "factor": null,
           "divisor": 255
         }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "letterbox",
+        "pad": "fractional",
+        "round_inverse_pad": true
       }
     }
   },
