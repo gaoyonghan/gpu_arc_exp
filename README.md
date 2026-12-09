@@ -1,6 +1,6 @@
 # 昇腾 910B 推理与评测
 
-图像分类示例使用 `Ahmed9275/Vit-Cifar100` 和 CIFAR-100，深度估计示例使用 `Intel/dpt-large` 和 NYUv2。两项任务共用 `run_inference.py` 和 `evaluate.py`，各自生成推理与评分 JSON。对两类任务我们分别提供两种数据准备方式: A 从全新的环境中准备相关资产， B 复用容器挂载的AFS上的现有资产 。
+图像分类示例使用 `Ahmed9275/Vit-Cifar100` 和 CIFAR-100，深度估计示例使用 `vinvino02/glpn-nyu` 和 NYUv2。两项任务共用 `run_inference.py` 和 `evaluate.py`，各自生成推理与评分 JSON。对两类任务我们分别提供两种数据准备方式: A 从全新的环境中准备相关资产， B 复用容器挂载的AFS上的现有资产 。
 
 ## 1. 准备仓库与容器
 
@@ -133,7 +133,7 @@ python -B run_inference.py --config "configs/inference.json" --max-images 8 &&
 
 查看 `$RUN/metrics.json`，小样本运行的 `scored_samples` 应为 8。全量运行时去掉 `--max-images 8`，再执行评分，`scored_samples` 应为 10000。重复使用同一组配置会覆盖对应的预测和评分文件。
 
-## 3. 深度估计 · DPT-Large / NYUv2
+## 3. 深度估计 · GLPN / NYUv2
 
 ### 深度 A · 公开环境、权重和测试集
 
@@ -147,16 +147,16 @@ python -m pip install torch-npu==2.7.1.post2 transformers==5.17.0 \
 PYTHON="$PWD/.venv-depth-910b/bin/python"
 
 # 权重下载位置。已有权重时改此行并跳过下载。
-WEIGHTS="$PWD/assets/weights/dpt-large"
+WEIGHTS="$PWD/assets/weights/glpn-nyu"
 # NYUv2 整理后的目录，包含 filename_list_test.txt。
 NYU_ROOT="$PWD/assets/NYUv2"
 # 改为本次运行的新目录，推理和评分配置自动使用该路径。
-RUN="$PWD/outputs/dpt-large-public"
-hf download Intel/dpt-large config.json preprocessor_config.json model.safetensors \
+RUN="$PWD/outputs/glpn-nyu-public"
+hf download vinvino02/glpn-nyu --revision cb8ce03174424af9a3315da175ead88667f0578c config.json preprocessor_config.json model.safetensors \
   --local-dir "$WEIGHTS"
 ```
 
-无外网时，可在能联网的机器下载 HF 模型文件并复制到 `WEIGHTS`。发布复现时可给 `hf download` 加 `--revision <模型仓库提交 SHA>` 固定模型快照。 [DPT-Large 权重与配置](https://huggingface.co/Intel/dpt-large/tree/main)
+无外网时，可在能联网的机器下载 HF 模型文件并复制到 `WEIGHTS`。 [GLPN 权重与配置](https://huggingface.co/vinvino02/glpn-nyu/tree/cb8ce03174424af9a3315da175ead88667f0578c)
 
 #### 整理 NYUv2 并生成配对清单
 
@@ -220,10 +220,10 @@ AFS 挂载在 `/data` 时使用下列路径。解释器、模型权重和数据�
 AFS_ROOT=/data/lijianxu
 # 环境、权重或数据单独挂载时，修改下方对应变量。
 PYTHON="$AFS_ROOT/env/shared/npu-m03-depth/bin/python"
-WEIGHTS="$AFS_ROOT/depth-estimation/zehong/models/Intel--dpt-large/weights"
+WEIGHTS="$AFS_ROOT/depth-estimation/zehong/models/vinvino02--glpn-nyu/weights"
 NYU_ROOT="$AFS_ROOT/dataset/NYUv2"
 # 每次使用新的输出目录。
-RUN="$PWD/outputs/dpt-large-afs"
+RUN="$PWD/outputs/glpn-nyu-afs"
 ```
 
 ### 深度数据清单与配置
@@ -240,7 +240,7 @@ mkdir -p "$RUN"
 # cat > 覆盖下方配置文件。单独一行 EOF 结束输入。
 cat > "configs/inference.json" <<EOF
 {
-  "model_id": "Intel/dpt-large",
+  "model_id": "vinvino02/glpn-nyu",
   "model_path": "$WEIGHTS",
   "input": {"image_dir": "$NYU_ROOT", "image_list": "$RUN/input/images.txt"},
   "runtime": {"backend": "torch", "device": "npu:0", "batch_size": 1, "warmup_batches": 1},
@@ -271,4 +271,4 @@ EOF
 
 两图运行的 `samples` 应为 2，NYUv2 全量应为 654。每次推理使用新的 `RUN`。评分可以在另一台 CPU 主机执行，配置需指向实际可读的预测、GT 清单及其引用的文件。
 
-910B 全量记录为 654 图、AbsRel `0.092300`、δ1 `0.914830`。预测图与索引位于 `$RUN/inference/`，指标保存在 `$RUN/metrics.json`。
+预测图与索引位于 `$RUN/inference/`，指标保存在 `$RUN/metrics.json`。
