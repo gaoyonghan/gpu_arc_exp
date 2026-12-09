@@ -25,6 +25,8 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 
 ## Start
+### 拉取仓库代码
+git clone -b classification-task-gaoyonghan --single-branch https://github.com/gaoyonghan/gpu_arc_exp.git
 
 ### 创建镜像	
 
