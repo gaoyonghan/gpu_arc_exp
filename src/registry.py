@@ -5,6 +5,10 @@ from src.config import load_json
 
 
 LINEAGES = {
+    "single_image_depth": (
+        "src.lineages.depth_estimation.single_image_depth.pipeline",
+        "SingleImageDepthLineage",
+    ),
     "direct_score_classification": (
         "src.lineages.classification.direct_score_classification.pipeline",
         "DirectScoreClassificationLineage",

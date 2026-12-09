@@ -6,7 +6,16 @@ from src.pipeline import classification
 from src.registry import load_model_record
 
 
-PIPELINES = {"classification": classification.run}
+def run_depth_estimation(*args, **kwargs):
+    from src.pipeline.depth_estimation import run
+
+    return run(*args, **kwargs)
+
+
+PIPELINES = {
+    "classification": classification.run,
+    "depth_estimation": run_depth_estimation,
+}
 
 
 def main():
@@ -29,6 +38,7 @@ def main():
     if args.model_id:
         config["model_id"] = args.model_id
     if args.image_dir:
+        config["input"].pop("image_list", None)
         config["input"]["image_dir"] = str(args.image_dir)
     if args.recursive:
         config["input"]["recursive"] = True

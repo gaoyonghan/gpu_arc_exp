@@ -613,5 +613,20 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/yangy50--garbage-classification/model.json"
+  },
+  "Intel/dpt-large": {
+    "task": "depth_estimation",
+    "lineage": "single_image_depth",
+    "recipe": "depth_estimation/Intel--dpt-large/model.json"
+  },
+  "depth-anything/Depth-Anything-V2-Small": {
+    "task": "depth_estimation",
+    "lineage": "single_image_depth",
+    "recipe": "depth_estimation/depth-anything--Depth-Anything-V2-Small/model.json"
+  },
+  "vinvino02/glpn-nyu": {
+    "task": "depth_estimation",
+    "lineage": "single_image_depth",
+    "recipe": "depth_estimation/vinvino02--glpn-nyu/model.json"
   }
 }
