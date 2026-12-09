@@ -1,0 +1,208 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "configured_tensor_model",
+    "preprocessor": "configured",
+    "postprocessor": "yolo_boxes"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "rect_model_canvas",
+      "kwargs": {
+        "size": 640,
+        "padding": 0.5
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_resize_to_side",
+        "kwargs": {
+          "size": 640,
+          "resize_kwargs": {
+            "rounding": "ceil"
+          },
+          "downsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          },
+          "upsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          }
+        }
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "auto_same_shapes": false
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "pre_resize",
+        "pad": "integer",
+        "round_inverse_pad": false
+      }
+    }
+  },
+  "postprocess": {
+    "head": "one_to_one",
+    "filter_by_score": false,
+    "max_det": 300,
+    "round_export": true,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "round": {
+        "type": "round_export",
+        "kwargs": {}
+      }
+    }
+  },
+  "batch_policy": "rectangular",
+  "network": {
+    "type": "build_yolov10",
+    "kwargs": {
+      "model": "yolov10x.yaml",
+      "names": {
+        "0": "person",
+        "1": "bicycle",
+        "2": "car",
+        "3": "motorcycle",
+        "4": "airplane",
+        "5": "bus",
+        "6": "train",
+        "7": "truck",
+        "8": "boat",
+        "9": "traffic light",
+        "10": "fire hydrant",
+        "11": "stop sign",
+        "12": "parking meter",
+        "13": "bench",
+        "14": "bird",
+        "15": "cat",
+        "16": "dog",
+        "17": "horse",
+        "18": "sheep",
+        "19": "cow",
+        "20": "elephant",
+        "21": "bear",
+        "22": "zebra",
+        "23": "giraffe",
+        "24": "backpack",
+        "25": "umbrella",
+        "26": "handbag",
+        "27": "tie",
+        "28": "suitcase",
+        "29": "frisbee",
+        "30": "skis",
+        "31": "snowboard",
+        "32": "sports ball",
+        "33": "kite",
+        "34": "baseball bat",
+        "35": "baseball glove",
+        "36": "skateboard",
+        "37": "surfboard",
+        "38": "tennis racket",
+        "39": "bottle",
+        "40": "wine glass",
+        "41": "cup",
+        "42": "fork",
+        "43": "knife",
+        "44": "spoon",
+        "45": "bowl",
+        "46": "banana",
+        "47": "apple",
+        "48": "sandwich",
+        "49": "orange",
+        "50": "broccoli",
+        "51": "carrot",
+        "52": "hot dog",
+        "53": "pizza",
+        "54": "donut",
+        "55": "cake",
+        "56": "chair",
+        "57": "couch",
+        "58": "potted plant",
+        "59": "bed",
+        "60": "dining table",
+        "61": "toilet",
+        "62": "tv",
+        "63": "laptop",
+        "64": "mouse",
+        "65": "remote",
+        "66": "keyboard",
+        "67": "cell phone",
+        "68": "microwave",
+        "69": "oven",
+        "70": "toaster",
+        "71": "sink",
+        "72": "refrigerator",
+        "73": "book",
+        "74": "clock",
+        "75": "vase",
+        "76": "scissors",
+        "77": "teddy bear",
+        "78": "hair drier",
+        "79": "toothbrush"
+      },
+      "task": "detect"
+    }
+  },
+  "checkpoint": {
+    "reader": {
+      "type": "read_checkpoint"
+    },
+    "extract": {
+      "type": "extract_state_dict"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
+  },
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  }
+}

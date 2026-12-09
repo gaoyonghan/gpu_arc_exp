@@ -1,0 +1,92 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "onnx_yolo",
+    "preprocessor": "configured",
+    "postprocessor": "yolo_boxes"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "model_input_canvas"
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "value": 114
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "graph_batch"
+      },
+      {
+        "type": "graph_rescale_batch",
+        "kwargs": {
+          "divisor": 255
+        }
+      },
+      {
+        "type": "graph_feed"
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "letterbox",
+        "pad": "fractional",
+        "round_inverse_pad": true
+      }
+    }
+  },
+  "postprocess": {
+    "head": "class_scores",
+    "max_det": 300,
+    "round_export": false,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "select": {
+        "type": "positive_candidates",
+        "kwargs": {
+          "multi_label": false
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.7,
+          "max_wh": 7680
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      }
+    }
+  },
+  "batch_policy": "single",
+  "forward": {
+    "type": "run_graph"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "ultralytics",
+    "preprocessor": "configured",
+    "postprocessor": "yolo_boxes"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": 640
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": true,
+          "auto_same_shapes": true
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "canvas",
+        "pad": "canvas",
+        "round_inverse_pad": true
+      }
+    }
+  },
+  "postprocess": {
+    "head": "end_to_end",
+    "multi_label": false,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": false,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": false
+        }
+      }
+    }
+  },
+  "batch_policy": "native",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "yolo26n.pt": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+    }
+  }
+}

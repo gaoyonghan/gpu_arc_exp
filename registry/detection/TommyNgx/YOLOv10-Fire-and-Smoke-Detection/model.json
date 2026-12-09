@@ -1,0 +1,112 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "ultralytics",
+    "preprocessor": "configured",
+    "postprocessor": "yolo_boxes"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "rect_model_canvas",
+      "kwargs": {
+        "size": 640,
+        "padding": 0.5
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_resize_to_side",
+        "kwargs": {
+          "size": 640,
+          "resize_kwargs": {
+            "rounding": "ceil"
+          },
+          "downsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          },
+          "upsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          }
+        }
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "auto_same_shapes": false
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "pre_resize",
+        "pad": "integer",
+        "round_inverse_pad": false
+      }
+    }
+  },
+  "postprocess": {
+    "head": "end_to_end",
+    "multi_label": true,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": true,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": false
+        }
+      },
+      "round": {
+        "type": "round_export",
+        "kwargs": {}
+      }
+    }
+  },
+  "batch_policy": "rectangular",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "best.pt": "5f4bf49497480dcb78baeeefbf12119e4b45344d5644aa2bbed1a20017e14ca8"
+    }
+  }
+}

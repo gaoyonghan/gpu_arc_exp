@@ -1,0 +1,176 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "nemotron",
+    "preprocessor": "configured",
+    "postprocessor": "yolox"
+  },
+  "postprocess": {
+    "score_threshold": "threshold",
+    "parameters": {
+      "min_bbox_size": 0,
+      "normalize_boxes": true,
+      "threshold": 0.05
+    },
+    "operations": {
+      "select": {
+        "type": "best_per_query"
+      },
+      "combine": {
+        "type": "combine_objectness"
+      },
+      "initial_filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "threshold": 0.01,
+          "inclusive": true
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.25,
+          "agnostic": false
+        }
+      },
+      "clip": {
+        "type": "clip_xyxy"
+      },
+      "class_filter": {
+        "type": "threshold_mask"
+      },
+      "request_filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": true
+        }
+      },
+      "format": {
+        "type": "detection_rows"
+      },
+      "reading_order": {
+        "type": "reorder_groups",
+        "kwargs": {
+          "rules": {
+            "column": [
+              [
+                0,
+                true
+              ],
+              [
+                1,
+                true
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "network": {
+    "act": "silu",
+    "depth": 1.0,
+    "width": 1.0,
+    "labels": [
+      "border",
+      "cell",
+      "row",
+      "column",
+      "header"
+    ],
+    "in_channels": [
+      256,
+      512,
+      1024
+    ],
+    "batch_norm_eps": 0.001,
+    "package": "nemotron_table_structure_v1",
+    "components": {
+      "feature_pyramid": "yolox_pafpn",
+      "head": "yolox_head"
+    },
+    "assemble": "assemble_yolox"
+  },
+  "weights": {
+    "file": "nemotron_table_structure_v1/weights.pth",
+    "reader": {
+      "type": "read_checkpoint",
+      "numpy_scalar_metadata": true
+    },
+    "extract": {
+      "type": "extract_state_dict",
+      "key": "model"
+    },
+    "transforms": [],
+    "bind": {
+      "type": "bind_state_dict"
+    }
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_to_tensor"
+      },
+      {
+        "type": "image_layout"
+      },
+      {
+        "type": "image_float"
+      },
+      {
+        "type": "image_resize",
+        "kwargs": {
+          "backend": "torch",
+          "use_inverse_ratio": true,
+          "rounding": "floor"
+        }
+      },
+      {
+        "type": "image_clip"
+      },
+      {
+        "type": "image_pad",
+        "kwargs": {
+          "value": 114
+        }
+      },
+      {
+        "type": "image_rescale_if_max",
+        "kwargs": {
+          "factor": 255
+        }
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      }
+    ],
+    "geometry": {
+      "type": "canvas_geometry",
+      "kwargs": {
+        "single_pair": true
+      }
+    }
+  },
+  "batch_policy": "single",
+  "forward": {
+    "type": "forward_first"
+  }
+}

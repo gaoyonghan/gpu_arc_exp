@@ -1,0 +1,131 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "yolov5",
+    "preprocessor": "configured",
+    "postprocessor": "rect_boxes"
+  },
+  "weights": {
+    "sha256": "3ce9a9eaf22c56759786ff7a52952d0d09c38877a53ce3eb016db2b2baceb989",
+    "half": true
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "rect_model_canvas",
+      "kwargs": {
+        "size": 640,
+        "padding": 0.5
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_resize_to_side",
+        "kwargs": {
+          "size": 640,
+          "resize_kwargs": {
+            "rounding": "floor",
+            "cap_canvas": false
+          },
+          "downsample": {
+            "backend": "cv2",
+            "interpolation": "area"
+          },
+          "upsample": {
+            "backend": "cv2",
+            "interpolation": "bilinear"
+          }
+        }
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": false,
+          "value": 114
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "pre_resize",
+        "pad": "fractional"
+      }
+    }
+  },
+  "postprocess": {
+    "max_candidates": 30000,
+    "max_det": 300,
+    "operations": {
+      "filter": {
+        "type": "threshold_mask"
+      },
+      "combine": {
+        "type": "combine_objectness"
+      },
+      "select": {
+        "type": "positive_candidates",
+        "kwargs": {
+          "multi_label": true
+        }
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true,
+          "stable": false
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.6,
+          "max_wh": 7680
+        }
+      },
+      "restore": {
+        "type": "undo_letterbox"
+      },
+      "clip": {
+        "type": "clip_xyxy"
+      },
+      "round": {
+        "type": "round_export"
+      },
+      "format": {
+        "type": "detection_rows"
+      }
+    }
+  },
+  "batch_policy": "rectangular",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  }
+}
