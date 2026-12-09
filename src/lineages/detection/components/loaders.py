@@ -232,3 +232,55 @@ OPERATIONS = {f.__name__: f for f in (
     strip_state_prefix, bind_state_dict, restore_serialized_module, prepare_module,
     open_onnx_session, read_graph_signature, install_vocabulary,
 )}
+
+
+def load_rect_detector(weights, device, recipe):
+    """Restore the verified YOLOv5 serialized detector with its required globals."""
+    from yolov5.models.common import DetectMultiBackend, Bottleneck, C3, Concat, Conv, SPPF
+    from yolov5.models.yolo import Detect, DetectionModel
+
+    nn = torch.nn
+    modules = [set, nn.SiLU, nn.BatchNorm2d, nn.ModuleList, nn.Sequential, nn.Conv2d,
+               nn.MaxPool2d, nn.Upsample, Bottleneck, C3, Concat, Conv, SPPF, Detect, DetectionModel]
+
+    def load(path):
+        with torch.serialization.safe_globals(modules):
+            return DetectMultiBackend(path, device=device, fp16=recipe['half'] and device.type == 'cuda')
+
+    return restore_serialized_module(load, weights, expected_sha256=recipe['sha256'])
+
+
+def yolox_pafpn(package, network):
+    from importlib import import_module
+    ctor = import_module(f'{package}.yolox.yolo_pafpn').YOLOPAFPN
+    return ctor(network['depth'], network['width'], in_channels=network['in_channels'], act=network['act'])
+
+
+def yolox_head(package, network):
+    from importlib import import_module
+    ctor = import_module(f'{package}.yolox.yolo_head').YOLOXHead
+    return ctor(len(network['labels']), network['width'], in_channels=network['in_channels'], act=network['act'])
+
+
+def assemble_yolox(package, pyramid, head, *, batch_norm_eps):
+    from importlib import import_module
+    model = import_module(f'{package}.yolox.yolox').YOLOX(pyramid, head)
+    for layer in model.modules():
+        if isinstance(layer, torch.nn.BatchNorm2d):
+            layer.eps = batch_norm_eps
+    return model
+
+
+def load_yolo_graph(path, backend):
+    """Open a graph and expose its fixed input contract to preprocessing."""
+    from types import SimpleNamespace
+    import numpy as np
+
+    session = backend.open_session(path)
+    signature = read_graph_signature(session)
+    (input_name, field), = signature['inputs'].items()
+    batch, channels, height, width = field['shape']
+    if (batch, channels) != (1, 3) or not all(isinstance(s, int) for s in (height, width)):
+        raise ValueError(f'Expected a fixed 1×3×H×W graph input, got {field["shape"]}')
+    dtype = {'tensor(float16)': np.float16, 'tensor(float)': np.float32}[field['type']]
+    return SimpleNamespace(session=session, input_name=input_name, canvas=(height, width), dtype=dtype)

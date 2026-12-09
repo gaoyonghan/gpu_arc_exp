@@ -12,11 +12,12 @@ from ..components.yolov5 import local_yolov5_weights
 
 def load_runtime(kind, record, model_path, device):
     if kind == 'onnx_yolo':
-        from ..components.onnx_yolo import load_graph
-        return load_graph(model_path, device), None
+        from ..components.loaders import load_yolo_graph
+        return load_yolo_graph(model_path, device), None
     if kind == 'nemotron':
         from ..components.loaders import bind_checkpoint
-        from ..components.nemotron_boxes import NETWORK_PARTS
+        from ..components.loaders import yolox_pafpn, yolox_head, assemble_yolox
+        NETWORK_PARTS = {fn.__name__: fn for fn in (yolox_pafpn, yolox_head, assemble_yolox)}
         root = Path(model_path).resolve()
         # Publisher modules use absolute imports from the local model package.
         sys.path.insert(0, str(root))
@@ -30,7 +31,7 @@ def load_runtime(kind, record, model_path, device):
         bind_checkpoint(model, root / weights['file'], weights)
         return model.eval().to(device), None
     if kind == 'yolov5':
-        from ..components.yolov5_rect import load_rect_detector
+        from ..components.loaders import load_rect_detector
         with local_yolov5_weights(model_path) as weights:
             return load_rect_detector(weights, device, record['weights']), None
     head = None
@@ -67,7 +68,7 @@ def bind_preprocessor(kind, model, config, device):
 
 def bind_predictor(spec, model):
     if spec['type'] == 'run_graph':
-        from ..components.onnx_yolo import graph_tensor_output
+        from ..components.predictors import graph_tensor_output
         run = bind_operation('forward', spec, inputs=('session', 'feeds'))
         return partial(graph_tensor_output, run, model.session)
     return partial(bind_operation('forward', spec, inputs=('model', 'inputs')), model)
