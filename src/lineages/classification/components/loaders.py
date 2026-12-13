@@ -1,6 +1,9 @@
 """Construct registered networks, then bind local checkpoint tensors strictly."""
 from collections import OrderedDict
-from hashlib import file_digest
+from hashlib import file_digest, sha256
+from importlib import import_module
+from types import ModuleType
+import sys
 from pathlib import Path
 import re
 import timm
@@ -16,6 +19,15 @@ from peft import LoraConfig, get_peft_model
 from torchvision.models import resnet18
 
 def read_checkpoint(directory, spec):
+    if spec['type'] == 'grouped':
+        tensors = {}
+        for prefix, part in spec['parts'].items():
+            for key, tensor in read_checkpoint(directory, part).items():
+                name = prefix + key
+                if name in tensors:
+                    raise ValueError(f'Duplicate checkpoint tensor: {name}')
+                tensors[name] = tensor
+        return tensors
     path = Path(directory) / spec['file']
     if spec['type'] == 'verified_module':
         # These legacy checkpoints embed a Python module, not just tensors.
@@ -135,6 +147,17 @@ def named_sequential(layers):
     return nn.Sequential(OrderedDict((name, FACTORIES[s['type']](**s.get('kwargs', {}))) for name, s in layers.items()))
 
 
+class PrototypeHead(nn.Linear):
+    """Score unit-length class prototypes against normalized image embeddings."""
+
+    def __init__(self, in_features, out_features, scale=1.0):
+        super().__init__(in_features, out_features, bias=False)
+        self.scale = scale
+
+    def forward(self, inputs):
+        return super().forward(nn.functional.normalize(inputs, dim=-1) * self.scale)
+
+
 def small_image_resnet18(num_classes):
     
     model = resnet18(num_classes=num_classes)
@@ -149,16 +172,38 @@ def local_auto_network(directory, model_class, config):
     return network(network.config_class.from_dict(config))
 
 
-FACTORIES = {'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
+FACTORIES = {'prototype_head': PrototypeHead, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
              'siglip_lora': siglip_lora, 'timm_lora': timm_lora, 'linear': nn.Linear,
              'sequential': sequential, 'named_sequential': named_sequential, 'small_image_resnet18': small_image_resnet18}
+
+
+def local_constructor(directory, target, parameters, sources):
+    """Import a pinned local network in its own package, without changing sys.path."""
+    root = Path(directory).resolve()
+    for name, digest in sources.items():
+        with (root / name).open('rb') as stream:
+            if file_digest(stream, 'sha256').hexdigest() != digest:
+                raise ValueError(f'Network source checksum mismatch: {name}')
+    module, symbol = target.rsplit('.', 1)
+    if module.replace('.', '/') + '.py' not in sources:
+        raise ValueError(f'Unpinned network module: {module}')
+    identity = (root, sorted(sources.items()))
+    package = '_local_network_' + sha256(repr(identity).encode()).hexdigest()
+    if package not in sys.modules:
+        namespace = ModuleType(package)
+        namespace.__path__ = [str(root)]
+        sys.modules[package] = namespace
+    constructor = getattr(import_module(f'{package}.{module}'), symbol)
+    return constructor(**parameters)
 
 
 def build_module(spec, remaining, directory=None):
     kind = spec['type']
     if kind == 'serialized_module':
         return remaining.pop('module')
-    if kind == 'local_auto_network':
+    if kind == 'local_constructor':
+        model = local_constructor(directory, **spec['kwargs'])
+    elif kind == 'local_auto_network':
         model = local_auto_network(directory, **spec['kwargs'])
     else:
         model = FACTORIES[kind](**spec.get('kwargs', {}))
@@ -177,10 +222,16 @@ def build_module(spec, remaining, directory=None):
     # Older checkpoints may store an integer index rebuilt by the current network.
     derived = set(spec.get('recomputed_indices', []))
     official_rules = getattr(model, '_keys_to_ignore_on_load_unexpected', None) or ()
+    buffers = dict(model.named_buffers()) if derived else {}
     for key in state.keys() - expected.keys():
-        if (key.rsplit('.', 1)[-1] in derived
-                and state[key].dtype in (torch.int32, torch.int64)
-                and any(re.fullmatch(rule, key) for rule in official_rules)):
+        value = state[key]
+        if key.rsplit('.', 1)[-1] not in derived or value.dtype not in (torch.int32, torch.int64):
+            continue
+        if key in buffers:
+            buffer = buffers[key]
+            if value.dtype == buffer.dtype and torch.equal(value, buffer):
+                del state[key]
+        elif any(re.fullmatch(rule, key) for rule in official_rules):
             del state[key]
     model.load_state_dict(state, strict=True)
     return model
