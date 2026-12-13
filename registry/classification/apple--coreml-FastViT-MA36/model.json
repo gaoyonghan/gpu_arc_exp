@@ -1,0 +1,78 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "fastvit_ma36_reparam.pth.tar",
+    "key_path": [
+      "state_dict"
+    ]
+  },
+  "network": {
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "models.fastvit.fastvit_ma36",
+      "parameters": {
+        "pretrained": false,
+        "inference_mode": true
+      },
+      "sources": {
+        "models/__init__.py": "5bad4be791a30e066fc794b04176fc15366725126eb2727589801a3984149989",
+        "models/fastvit.py": "8fd378b3798f2e5fae7f845d3cf6d09c9f3f90a67b58dd5d19e7323b822ff3cf",
+        "models/modules/__init__.py": "0f09f6d62290abfb072d2d87965148050676f54b9dd5d6f068b45037ebb18c2a",
+        "models/modules/mobileone.py": "e881b6c921fddf6b44acf0230d585460c7d443931aa4984cbdf1015ac7d71b3a",
+        "models/modules/replknet.py": "6a85668cf1c9870bac04149040f0e4198f5408b49f355cf688f4d4c7838c3da7"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "shortest_edge": 269
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            256,
+            256
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

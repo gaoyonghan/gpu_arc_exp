@@ -1,0 +1,78 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "local_auto_network",
+    "kwargs": {
+      "model_class": "modeling_arabichar.ArabiCharModelForImageClassification",
+      "config": {
+        "architectures": [
+          "ArabiCharModelForImageClassification"
+        ],
+        "auto_map": {
+          "AutoConfig": "configuration_arabichar.ArabiCharModelConfig",
+          "AutoModelForImageClassification": "modeling_arabichar.ArabiCharModelForImageClassification"
+        },
+        "conv1_channels": 32,
+        "conv2_channels": 64,
+        "dropout_prob": 0.4,
+        "fc1_units": 128,
+        "num_classes": 28,
+        "torch_dtype": "float32",
+        "transformers_version": "4.32.1"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "convert_gray"
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            32,
+            32
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5
+          ],
+          "std": [
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

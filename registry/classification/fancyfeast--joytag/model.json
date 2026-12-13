@@ -1,0 +1,105 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "Models.ViT",
+      "parameters": {
+        "num_blocks": 12,
+        "patch_size": 16,
+        "d_model": 768,
+        "mlp_dim": 3072,
+        "num_heads": 12,
+        "stochdepth_rate": 0.05,
+        "use_sine": true,
+        "cnn_stem": "conv:c=64;ln;relu;conv:c=128;ln;relu;conv:c=256;ln;relu;conv:c=512;ln;relu;conv:c=768,s=1,k=1,p=0",
+        "image_size": 448,
+        "n_tags": 5822,
+        "loss_type": "focal2"
+      },
+      "sources": {
+        "Models.py": "3b624104636aa1beba2aba60c79748cadcf04808d6b375f96c1b5ec19e684783"
+      }
+    }
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "pad_square",
+        "kwargs": {
+          "color": [
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            448,
+            448
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {
+    "unpack_single": false
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "tags"
+      }
+    },
+    {
+      "type": "class_slice",
+      "kwargs": {
+        "start": 0,
+        "count": 5813
+      }
+    },
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "multilabel_predictions",
+      "kwargs": {
+        "threshold": 0.4,
+        "inclusive": false
+      }
+    }
+  ]
+}
