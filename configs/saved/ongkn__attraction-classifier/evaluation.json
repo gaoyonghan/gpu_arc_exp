@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "scut-fbp5500-s5000-threshold-3-test",
+  "predictions": "outputs/ongkn__attraction-classifier/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/ongkn__attraction-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/ongkn__attraction-classifier/metrics.json"
+}

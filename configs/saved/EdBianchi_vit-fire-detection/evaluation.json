@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "smokefire-test",
+  "predictions": "outputs/EdBianchi_vit-fire-detection/predictions.jsonl",
+  "ground_truth": "outputs/EdBianchi_vit-fire-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/EdBianchi_vit-fire-detection/metrics.json"
+}

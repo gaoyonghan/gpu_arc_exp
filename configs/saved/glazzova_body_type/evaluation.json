@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Body Type三类36图代理集",
+  "predictions": "outputs/glazzova_body_type/predictions.jsonl",
+  "ground_truth": "outputs/glazzova_body_type/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/glazzova_body_type/metrics.json"
+}

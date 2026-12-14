@@ -1,0 +1,17 @@
+{
+  "model_id": "lxyuan/vit-xray-pneumonia-classification",
+  "model_path": "/models-liubingxin/lxyuan_vit-xray-pneumonia-classification/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-3a583f70ab2f8e91/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/lxyuan_vit-xray-pneumonia-classification/predictions.jsonl"
+  }
+}

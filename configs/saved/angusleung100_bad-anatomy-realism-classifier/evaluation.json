@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "anatomy-classifier",
+  "predictions": "outputs/angusleung100_bad-anatomy-realism-classifier/predictions.jsonl",
+  "ground_truth": "outputs/angusleung100_bad-anatomy-realism-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/angusleung100_bad-anatomy-realism-classifier/metrics.json"
+}

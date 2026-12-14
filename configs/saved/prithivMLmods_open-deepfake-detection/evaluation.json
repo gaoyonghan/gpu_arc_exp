@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "AIGCDetectionBenchmark",
+  "predictions": "outputs/prithivMLmods_open-deepfake-detection/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_open-deepfake-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_open-deepfake-detection/metrics.json"
+}

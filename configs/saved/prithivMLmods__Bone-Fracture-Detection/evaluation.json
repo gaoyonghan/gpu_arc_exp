@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "bone-fracture-available-train",
+  "predictions": "outputs/prithivMLmods__Bone-Fracture-Detection/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__Bone-Fracture-Detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__Bone-Fracture-Detection/metrics.json"
+}

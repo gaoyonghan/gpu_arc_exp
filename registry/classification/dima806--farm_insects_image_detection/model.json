@@ -1,0 +1,130 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "b6adf6563a7b1d649bb68bb57b02cc8213804663d2f182b1607d306b54b82dd1"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "dima806/farm_insects_image_detection",
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "Fall Armyworms",
+          "1": "Western Corn Rootworms",
+          "2": "Colorado Potato Beetles",
+          "3": "Thrips",
+          "4": "Corn Earworms",
+          "5": "Cabbage Loopers",
+          "6": "Armyworms",
+          "7": "Brown Marmorated Stink Bugs",
+          "8": "Tomato Hornworms",
+          "9": "Citrus Canker",
+          "10": "Aphids",
+          "11": "Corn Borers",
+          "12": "Fruit Flies",
+          "13": "Africanized Honey Bees (Killer Bees)",
+          "14": "Spider Mites"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "Africanized Honey Bees (Killer Bees)": 13,
+          "Aphids": 10,
+          "Armyworms": 6,
+          "Brown Marmorated Stink Bugs": 7,
+          "Cabbage Loopers": 5,
+          "Citrus Canker": 9,
+          "Colorado Potato Beetles": 2,
+          "Corn Borers": 11,
+          "Corn Earworms": 4,
+          "Fall Armyworms": 0,
+          "Fruit Flies": 12,
+          "Spider Mites": 14,
+          "Thrips": 3,
+          "Tomato Hornworms": 8,
+          "Western Corn Rootworms": 1
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.38.2"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  }
+}

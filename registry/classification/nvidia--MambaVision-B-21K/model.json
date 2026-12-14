@@ -4,9 +4,8 @@
     "file": "model.safetensors"
   },
   "network": {
-    "type": "local_auto_network",
+    "type": "mambavision",
     "kwargs": {
-      "model_class": "modeling_mambavision.MambaVisionModelForImageClassification",
       "config": {
         "depths": [
           3,

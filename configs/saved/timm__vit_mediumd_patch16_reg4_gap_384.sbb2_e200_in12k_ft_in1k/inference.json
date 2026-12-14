@@ -1,0 +1,17 @@
+{
+  "model_id": "timm/vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k",
+  "model_path": "/models/timm__vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k/weights",
+  "input": {
+    "image_dir": "/datasets/ImageNet2012/val",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/timm__vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k/predictions.jsonl"
+  }
+}

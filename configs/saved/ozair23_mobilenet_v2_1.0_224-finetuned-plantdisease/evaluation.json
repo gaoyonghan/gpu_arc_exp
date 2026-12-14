@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "PlantVillage",
+  "predictions": "outputs/ozair23_mobilenet_v2_1.0_224-finetuned-plantdisease/predictions.jsonl",
+  "ground_truth": "outputs/ozair23_mobilenet_v2_1.0_224-finetuned-plantdisease/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/ozair23_mobilenet_v2_1.0_224-finetuned-plantdisease/metrics.json"
+}

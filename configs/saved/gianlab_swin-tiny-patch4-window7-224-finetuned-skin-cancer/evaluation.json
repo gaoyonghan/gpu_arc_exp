@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "HAM10000",
+  "predictions": "outputs/gianlab_swin-tiny-patch4-window7-224-finetuned-skin-cancer/predictions.jsonl",
+  "ground_truth": "outputs/gianlab_swin-tiny-patch4-window7-224-finetuned-skin-cancer/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/gianlab_swin-tiny-patch4-window7-224-finetuned-skin-cancer/metrics.json"
+}

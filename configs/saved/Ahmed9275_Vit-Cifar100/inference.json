@@ -1,0 +1,17 @@
+{
+  "model_id": "Ahmed9275/Vit-Cifar100",
+  "model_path": "/models-liubingxin/Ahmed9275_Vit-Cifar100/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Ahmed9275_Vit-Cifar100-cbc60298c7e78524/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/Ahmed9275_Vit-Cifar100/predictions.jsonl"
+  }
+}

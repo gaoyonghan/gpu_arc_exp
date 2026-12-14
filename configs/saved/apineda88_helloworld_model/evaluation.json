@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "oxford_pets",
+  "predictions": "outputs/apineda88_helloworld_model/predictions.jsonl",
+  "ground_truth": "outputs/apineda88_helloworld_model/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/apineda88_helloworld_model/metrics.json"
+}

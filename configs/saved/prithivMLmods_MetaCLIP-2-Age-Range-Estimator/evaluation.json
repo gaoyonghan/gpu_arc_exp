@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Age Classification Set（公开train）",
+  "predictions": "outputs/prithivMLmods_MetaCLIP-2-Age-Range-Estimator/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_MetaCLIP-2-Age-Range-Estimator/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_MetaCLIP-2-Age-Range-Estimator/metrics.json"
+}

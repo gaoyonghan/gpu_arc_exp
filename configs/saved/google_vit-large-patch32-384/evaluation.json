@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/google_vit-large-patch32-384/predictions.jsonl",
+  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/google_vit-large-patch32-384/metrics.json"
+}

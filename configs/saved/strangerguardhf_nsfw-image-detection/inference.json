@@ -1,0 +1,17 @@
+{
+  "model_id": "strangerguardhf/nsfw-image-detection",
+  "model_path": "/models/strangerguardhf_nsfw-image-detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/strangerguardhf_nsfw-image-detection",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 1
+  },
+  "output": {
+    "predictions": "outputs/strangerguardhf_nsfw-image-detection/predictions.jsonl"
+  }
+}

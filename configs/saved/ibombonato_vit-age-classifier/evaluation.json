@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FairFace 0.25（支持年龄范围子集）",
+  "predictions": "outputs/ibombonato_vit-age-classifier/predictions.jsonl",
+  "ground_truth": "outputs/ibombonato_vit-age-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/ibombonato_vit-age-classifier/metrics.json"
+}

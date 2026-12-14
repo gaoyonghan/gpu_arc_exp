@@ -1,0 +1,17 @@
+{
+  "model_id": "haywoodsloan/ai-image-detector-dev-deploy",
+  "model_path": "/models-liubingxin/haywoodsloan_ai-image-detector-dev-deploy/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-d21c90310f849565/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/haywoodsloan_ai-image-detector-dev-deploy/predictions.jsonl"
+  }
+}

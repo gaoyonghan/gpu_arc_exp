@@ -1,0 +1,18 @@
+{
+  "model_id": "Anzhc/Race-Classification-FairFace-YOLOv8",
+  "model_path": "/models-liubingxin/Anzhc_Race-Classification-FairFace-YOLOv8/weights/Race-CLS-FairFace_yolo11l.pt",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Anzhc_Race-Classification-FairFace-YOLOv8-d79f4dfb41dd9240/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "image": "liubingxin-mlu590-classification-ultralytics:8.4.155"
+  },
+  "output": {
+    "predictions": "outputs/Anzhc_Race-Classification-FairFace-YOLOv8/predictions.jsonl"
+  }
+}

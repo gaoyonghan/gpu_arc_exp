@@ -1,0 +1,118 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "2b6035521f4ef7db454b2df5411a13ec7722fb17a6f12a1c4b455e52599b9219"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "dima806/yoga_pose_image_classification",
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "Bridge",
+          "1": "Child",
+          "2": "Cobra",
+          "3": "Downward-Dog",
+          "4": "Pigeon",
+          "5": "Standing-Mountain",
+          "6": "Tree",
+          "7": "Triangle",
+          "8": "Warrior"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "Bridge": 0,
+          "Child": 1,
+          "Cobra": 2,
+          "Downward-Dog": 3,
+          "Pigeon": 4,
+          "Standing-Mountain": 5,
+          "Tree": 6,
+          "Triangle": 7,
+          "Warrior": 8
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.38.2"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  }
+}

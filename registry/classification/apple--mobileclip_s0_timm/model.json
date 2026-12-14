@@ -1,0 +1,48 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "fastvit_mci0",
+      "num_classes": 512,
+      "pretrained_cfg_overlay": {
+        "tag": "apple_mclip",
+        "custom_load": false,
+        "input_size": [
+          3,
+          256,
+          256
+        ],
+        "fixed_input_size": false,
+        "interpolation": "bicubic",
+        "crop_pct": 0.95,
+        "crop_mode": "center",
+        "mean": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "std": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "num_classes": 512,
+        "pool_size": [
+          8,
+          8
+        ],
+        "first_conv": [
+          "stem.0.conv_kxk.0.conv",
+          "stem.0.conv_scale.conv"
+        ],
+        "classifier": "head.fc"
+      }
+    }
+  },
+  "paired_checkpoint": "mobileclip_s0.pt",
+  "source_dir": "inference/ml-mobileclip-main"
+}

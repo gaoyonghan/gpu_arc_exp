@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "SPIDER-colorectal",
+  "predictions": "outputs/histai_SPIDER-colorectal-model/predictions.jsonl",
+  "ground_truth": "outputs/histai_SPIDER-colorectal-model/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/histai_SPIDER-colorectal-model/metrics.json"
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+  "model_path": "/models-liubingxin/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/PlantVillage-071b2bbd634b9f34/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/predictions.jsonl"
+  }
+}

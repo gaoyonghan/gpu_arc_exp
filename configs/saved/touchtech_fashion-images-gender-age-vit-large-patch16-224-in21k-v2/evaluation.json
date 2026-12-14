@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "PA-100K + ImageNet五类50图代理集",
+  "predictions": "outputs/touchtech_fashion-images-gender-age-vit-large-patch16-224-in21k-v2/predictions.jsonl",
+  "ground_truth": "outputs/touchtech_fashion-images-gender-age-vit-large-patch16-224-in21k-v2/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/touchtech_fashion-images-gender-age-vit-large-patch16-224-in21k-v2/metrics.json"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/google_efficientnet-b3/predictions.jsonl",
+  "ground_truth": "outputs/google_efficientnet-b3/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/google_efficientnet-b3/metrics.json"
+}

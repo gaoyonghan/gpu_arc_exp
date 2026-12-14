@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "CIFAR100",
+  "predictions": "outputs/Ahmed9275_Vit-Cifar100/predictions.jsonl",
+  "ground_truth": "outputs/Ahmed9275_Vit-Cifar100/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Ahmed9275_Vit-Cifar100/metrics.json"
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "Marqo/nsfw-image-detection-384",
+  "model_path": "/models-liubingxin/Marqo_nsfw-image-detection-384/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/MV-VDB-photos-small-d0f9ef736a214d38/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/Marqo_nsfw-image-detection-384/predictions.jsonl"
+  }
+}

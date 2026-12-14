@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "classification171_186",
+  "predictions": "outputs/HHousen_household-rooms/predictions.jsonl",
+  "ground_truth": "outputs/HHousen_household-rooms/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/HHousen_household-rooms/metrics.json"
+}

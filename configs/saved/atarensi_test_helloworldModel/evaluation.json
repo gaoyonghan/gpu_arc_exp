@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "oxford_pets",
+  "predictions": "outputs/atarensi_test_helloworldModel/predictions.jsonl",
+  "ground_truth": "outputs/atarensi_test_helloworldModel/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/atarensi_test_helloworldModel/metrics.json"
+}

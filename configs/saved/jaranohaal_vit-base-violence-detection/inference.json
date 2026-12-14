@@ -1,0 +1,17 @@
+{
+  "model_id": "jaranohaal/vit-base-violence-detection",
+  "model_path": "/models-liubingxin/jaranohaal_vit-base-violence-detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-90c7ba828fdb3c68/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/jaranohaal_vit-base-violence-detection/predictions.jsonl"
+  }
+}

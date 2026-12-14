@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "open-scene-published-release",
+  "predictions": "outputs/prithivMLmods__open-scene-detection/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__open-scene-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__open-scene-detection/metrics.json"
+}

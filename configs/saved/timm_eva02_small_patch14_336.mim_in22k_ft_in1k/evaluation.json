@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet-1k",
+  "predictions": "outputs/timm_eva02_small_patch14_336.mim_in22k_ft_in1k/predictions.jsonl",
+  "ground_truth": "outputs/timm_eva02_small_patch14_336.mim_in22k_ft_in1k/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm_eva02_small_patch14_336.mim_in22k_ft_in1k/metrics.json"
+}

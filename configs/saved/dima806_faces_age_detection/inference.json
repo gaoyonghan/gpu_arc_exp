@@ -1,0 +1,17 @@
+{
+  "model_id": "dima806/faces_age_detection",
+  "model_path": "/models-liubingxin/dima806_faces_age_detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-116b8b77966901bf/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 3
+  },
+  "output": {
+    "predictions": "outputs/dima806_faces_age_detection/predictions.jsonl"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "saltacc/anime-ai-detect",
+  "model_path": "/models-liubingxin/saltacc_anime-ai-detect/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/AniPro-e781c51cf107006a/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/saltacc_anime-ai-detect/predictions.jsonl"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "ongkn/attraction-classifier",
+  "model_path": "/models/ongkn__attraction-classifier/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/ongkn__attraction-classifier/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/ongkn__attraction-classifier/predictions.jsonl"
+  }
+}

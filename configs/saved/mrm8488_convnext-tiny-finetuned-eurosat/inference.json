@@ -1,0 +1,17 @@
+{
+  "model_id": "mrm8488/convnext-tiny-finetuned-eurosat",
+  "model_path": "/models-liubingxin/mrm8488_convnext-tiny-finetuned-eurosat/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-c820a4bf52433001/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/mrm8488_convnext-tiny-finetuned-eurosat/predictions.jsonl"
+  }
+}

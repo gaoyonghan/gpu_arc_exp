@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "brain-tumor-binary-s5000-protocol-test",
+  "predictions": "outputs/ShimaGh__Brain-Tumor-Detection/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/ShimaGh__Brain-Tumor-Detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/ShimaGh__Brain-Tumor-Detection/metrics.json"
+}

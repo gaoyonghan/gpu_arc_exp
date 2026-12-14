@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "plantvillage",
+  "predictions": "outputs/Diginsa_Plant-Disease-Detection-Project/predictions.jsonl",
+  "ground_truth": "outputs/Diginsa_Plant-Disease-Detection-Project/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Diginsa_Plant-Disease-Detection-Project/metrics.json"
+}

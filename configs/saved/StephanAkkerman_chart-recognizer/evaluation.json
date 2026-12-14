@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "HVPD Chart Identification Subset (CIS)",
+  "predictions": "outputs/StephanAkkerman_chart-recognizer/predictions.jsonl",
+  "ground_truth": "outputs/StephanAkkerman_chart-recognizer/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/StephanAkkerman_chart-recognizer/metrics.json"
+}

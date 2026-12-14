@@ -1,0 +1,17 @@
+{
+  "model_id": "prithivMLmods/Watermark-Detection-SigLIP2",
+  "model_path": "/models-liubingxin/prithivMLmods_Watermark-Detection-SigLIP2/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/watermark-benchmark-v18-17f3ea002c9fe112/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/prithivMLmods_Watermark-Detection-SigLIP2/predictions.jsonl"
+  }
+}

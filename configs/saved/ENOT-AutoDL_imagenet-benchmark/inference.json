@@ -1,0 +1,17 @@
+{
+  "model_id": "ENOT-AutoDL/imagenet-benchmark",
+  "model_path": "/models-liubingxin/ENOT-AutoDL_imagenet-benchmark/weights/ResNet50-ENOT-x2.pth",
+  "input": {
+    "image_dir": "/datasets/ImageNet2012/val",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/ENOT-AutoDL_imagenet-benchmark/predictions.jsonl"
+  }
+}

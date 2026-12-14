@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/timm_davit_base.msft_in1k/predictions.jsonl",
+  "ground_truth": "outputs/timm_davit_base.msft_in1k/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm_davit_base.msft_in1k/metrics.json"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FER2013",
+  "predictions": "outputs/Tanneru_Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/predictions.jsonl",
+  "ground_truth": "outputs/Tanneru_Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Tanneru_Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/metrics.json"
+}

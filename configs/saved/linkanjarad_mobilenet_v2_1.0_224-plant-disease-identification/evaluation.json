@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "mohanty/PlantVillage",
+  "predictions": "outputs/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/predictions.jsonl",
+  "ground_truth": "outputs/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/metrics.json"
+}

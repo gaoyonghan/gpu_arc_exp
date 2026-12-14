@@ -1,0 +1,17 @@
+{
+  "model_id": "prithivMLmods/facial-age-detection",
+  "model_path": "/models-liubingxin/prithivMLmods_facial-age-detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-f6f3cb1872bb5bcb/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/prithivMLmods_facial-age-detection/predictions.jsonl"
+  }
+}

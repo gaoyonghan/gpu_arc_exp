@@ -1,0 +1,17 @@
+{
+  "model_id": "qipchip31/electronic-components-model",
+  "model_path": "/models-liubingxin/qipchip31_electronic-components-model/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-0b78a275a0ba91ac/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 4
+  },
+  "output": {
+    "predictions": "outputs/qipchip31_electronic-components-model/predictions.jsonl"
+  }
+}

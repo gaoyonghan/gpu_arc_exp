@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K → 22K输出映射子集",
+  "predictions": "outputs/microsoft_swin-large-patch4-window12-384-in22k/predictions.jsonl",
+  "ground_truth": "outputs/microsoft_swin-large-patch4-window12-384-in22k/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/microsoft_swin-large-patch4-window12-384-in22k/metrics.json"
+}

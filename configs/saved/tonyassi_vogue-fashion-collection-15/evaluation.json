@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Vogue Runway（公开train）",
+  "predictions": "outputs/tonyassi_vogue-fashion-collection-15/predictions.jsonl",
+  "ground_truth": "outputs/tonyassi_vogue-fashion-collection-15/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/tonyassi_vogue-fashion-collection-15/metrics.json"
+}

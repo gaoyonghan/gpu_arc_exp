@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Udacity dogImages",
+  "predictions": "outputs/Pavarissy_ConvNextV2-large-DogBreed/predictions.jsonl",
+  "ground_truth": "outputs/Pavarissy_ConvNextV2-large-DogBreed/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Pavarissy_ConvNextV2-large-DogBreed/metrics.json"
+}

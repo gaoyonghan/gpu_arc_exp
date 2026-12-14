@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "deepfake-vs-real-available-train",
+  "predictions": "outputs/prithivMLmods__Deepfake-Detection-Exp-02-22/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__Deepfake-Detection-Exp-02-22/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__Deepfake-Detection-Exp-02-22/metrics.json"
+}

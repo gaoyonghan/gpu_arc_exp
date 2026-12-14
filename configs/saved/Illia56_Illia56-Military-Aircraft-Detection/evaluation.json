@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "military-aircraft-crops",
+  "predictions": "outputs/Illia56_Illia56-Military-Aircraft-Detection/predictions.jsonl",
+  "ground_truth": "outputs/Illia56_Illia56-Military-Aircraft-Detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Illia56_Illia56-Military-Aircraft-Detection/metrics.json"
+}

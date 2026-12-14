@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "TrashNet",
+  "predictions": "outputs/yangy50_garbage-classification/predictions.jsonl",
+  "ground_truth": "outputs/yangy50_garbage-classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/yangy50_garbage-classification/metrics.json"
+}

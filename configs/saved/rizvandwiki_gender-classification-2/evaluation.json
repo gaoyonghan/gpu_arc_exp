@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "HuggingFaceM4/FairFace",
+  "predictions": "outputs/rizvandwiki_gender-classification-2/predictions.jsonl",
+  "ground_truth": "outputs/rizvandwiki_gender-classification-2/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/rizvandwiki_gender-classification-2/metrics.json"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ethz/food101",
+  "predictions": "outputs/nateraw_food/predictions.jsonl",
+  "ground_truth": "outputs/nateraw_food/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/nateraw_food/metrics.json"
+}

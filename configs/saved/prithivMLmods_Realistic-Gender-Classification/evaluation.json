@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Realistic Portrait Gender（公开Train）",
+  "predictions": "outputs/prithivMLmods_Realistic-Gender-Classification/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_Realistic-Gender-Classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_Realistic-Gender-Classification/metrics.json"
+}

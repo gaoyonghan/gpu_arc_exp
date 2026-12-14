@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K val",
+  "predictions": "outputs/facebook_deit-small-distilled-patch16-224/predictions.jsonl",
+  "ground_truth": "outputs/facebook_deit-small-distilled-patch16-224/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/facebook_deit-small-distilled-patch16-224/metrics.json"
+}

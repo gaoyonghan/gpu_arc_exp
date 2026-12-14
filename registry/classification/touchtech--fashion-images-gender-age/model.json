@@ -1,0 +1,73 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin",
+    "sha256": "359a967060e832737fbaf35ec06ebbe5dc534eff002817edf106cdcb1665dcfe"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "google/vit-base-patch16-224-in21k",
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "finetuning_task": "image-classification",
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "model-female-adult",
+          "1": "model-female-child",
+          "2": "model-male-adult",
+          "3": "model-male-child",
+          "4": "pack"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "model-female-adult": "0",
+          "model-female-child": "1",
+          "model-male-adult": "2",
+          "model-male-child": "3",
+          "pack": "4"
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.33.0.dev0"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "hf_image_processor": {},
+  "forward": {
+    "unpack_inputs": true
+  }
+}

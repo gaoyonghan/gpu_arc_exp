@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ASL Alphabet test",
+  "predictions": "outputs/prithivMLmods_Alphabet-Sign-Language-Detection/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_Alphabet-Sign-Language-Detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_Alphabet-Sign-Language-Detection/metrics.json"
+}

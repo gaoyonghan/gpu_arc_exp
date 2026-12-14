@@ -25,8 +25,31 @@ def topk_per_head(outputs, k):
     return [dict(zip(by_head, sample, strict=True)) for sample in zip(*by_head.values(), strict=True)]
 
 
+def mapped_imagenet1k_topk(scores, k, native_ids):
+    mapped = [(index, native_id) for index, native_id in enumerate(native_ids) if native_id is not None]
+    class_ids, columns = zip(*mapped, strict=True)
+    column_tensor = torch.tensor(columns, device=scores.device, dtype=torch.long)
+    restricted = scores.index_select(1, column_tensor)
+    values, positions = restricted.topk(min(k, len(columns)), dim=-1)
+    lookup = torch.tensor(class_ids, device=scores.device, dtype=torch.long)
+    return format_ranked(values, lookup[positions])
+
+
+def group_logsumexp(scores, k, groups):
+    return torch.stack([torch.logsumexp(scores[:, ids], dim=1) for ids in groups], dim=1)
+
+
+def map_class_ids(ranked, k, native_to_target):
+    return [[{**item, "class_id": native_to_target[item["class_id"]]} for item in row]
+            for row in ranked]
+
+
 OPERATIONS = {
+    "group_logsumexp": group_logsumexp,
+    "map_class_ids": map_class_ids,
+    "mapped_imagenet1k_topk": mapped_imagenet1k_topk,
     "select_output": lambda out, k, field: out[field], "topk": topk,
+    "softmax": lambda scores, k: scores.float().softmax(dim=-1),
     "binary_sigmoid": lambda out, k: out.squeeze(-1).sigmoid().float(),
     "expand_binary": lambda p, k: torch.stack((1 - p, p), dim=1),
     "rank_binary_threshold": rank_binary_threshold,

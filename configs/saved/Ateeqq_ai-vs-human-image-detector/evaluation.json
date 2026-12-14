@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "dragonintelligence/CIFAKE-image-dataset",
+  "predictions": "outputs/Ateeqq_ai-vs-human-image-detector/predictions.jsonl",
+  "ground_truth": "outputs/Ateeqq_ai-vs-human-image-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Ateeqq_ai-vs-human-image-detector/metrics.json"
+}

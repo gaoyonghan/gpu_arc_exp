@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/ENOT-AutoDL_imagenet-benchmark/predictions.jsonl",
+  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/ENOT-AutoDL_imagenet-benchmark/metrics.json"
+}

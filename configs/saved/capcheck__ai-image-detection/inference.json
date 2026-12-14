@@ -1,0 +1,17 @@
+{
+  "model_id": "capcheck/ai-image-detection",
+  "model_path": "/models/capcheck__ai-image-detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/capcheck__ai-image-detection/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/capcheck__ai-image-detection/predictions.jsonl"
+  }
+}

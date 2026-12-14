@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "elpv-four-severity-test",
+  "predictions": "outputs/Bazaar__cv_solar_panel_defect_detection/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/Bazaar__cv_solar_panel_defect_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Bazaar__cv_solar_panel_defect_detection/metrics.json"
+}

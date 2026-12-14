@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/timm__inception_v4.tf_in1k/predictions.jsonl",
+  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm__inception_v4.tf_in1k/metrics.json"
+}

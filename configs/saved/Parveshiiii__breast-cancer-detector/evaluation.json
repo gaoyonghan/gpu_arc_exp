@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "breast-external-benchmark",
+  "predictions": "outputs/Parveshiiii__breast-cancer-detector/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/Parveshiiii__breast-cancer-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Parveshiiii__breast-cancer-detector/metrics.json"
+}

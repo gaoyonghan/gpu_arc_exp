@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "MNIST",
+  "predictions": "outputs/fxmarty_resnet-tiny-mnist/predictions.jsonl",
+  "ground_truth": "outputs/fxmarty_resnet-tiny-mnist/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/fxmarty_resnet-tiny-mnist/metrics.json"
+}

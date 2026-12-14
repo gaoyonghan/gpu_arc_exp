@@ -1,0 +1,17 @@
+{
+  "model_id": "tonyassi/celebrity-classifier",
+  "model_path": "/models-liubingxin/tonyassi_celebrity-classifier/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-21abdb58d44670f7/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/tonyassi_celebrity-classifier/predictions.jsonl"
+  }
+}

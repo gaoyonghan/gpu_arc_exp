@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "15 Crop / 45 Disease and Healthy Leaf",
+  "predictions": "outputs/LishaV01_agriculture-crop-disease-detection/predictions.jsonl",
+  "ground_truth": "outputs/LishaV01_agriculture-crop-disease-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/LishaV01_agriculture-crop-disease-detection/metrics.json"
+}

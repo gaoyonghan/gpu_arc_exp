@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Architectural Styles（有限类别代理）",
+  "predictions": "outputs/gatecitypreservation_architectural_styles/predictions.jsonl",
+  "ground_truth": "outputs/gatecitypreservation_architectural_styles/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/gatecitypreservation_architectural_styles/metrics.json"
+}

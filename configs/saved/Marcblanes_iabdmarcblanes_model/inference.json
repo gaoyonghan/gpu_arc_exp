@@ -1,0 +1,17 @@
+{
+  "model_id": "Marcblanes/iabdmarcblanes_model",
+  "model_path": "/models-liubingxin/Marcblanes_iabdmarcblanes_model/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Marcblanes_iabdmarcblanes_model-9db48c26b403b9e2/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/Marcblanes_iabdmarcblanes_model/predictions.jsonl"
+  }
+}

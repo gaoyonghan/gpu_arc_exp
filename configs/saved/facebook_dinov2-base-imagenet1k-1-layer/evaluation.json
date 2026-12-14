@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/facebook_dinov2-base-imagenet1k-1-layer/predictions.jsonl",
+  "ground_truth": "outputs/facebook_dinov2-base-imagenet1k-1-layer/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/facebook_dinov2-base-imagenet1k-1-layer/metrics.json"
+}

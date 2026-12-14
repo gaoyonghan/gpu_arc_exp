@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "scenery-watermarks-all",
+  "predictions": "outputs/amrul-hzz--watermark_detector/predictions.jsonl",
+  "ground_truth": "outputs/amrul-hzz--watermark_detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/amrul-hzz--watermark_detector/metrics.json"
+}

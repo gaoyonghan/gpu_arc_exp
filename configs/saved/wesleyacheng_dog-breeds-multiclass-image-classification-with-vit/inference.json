@@ -1,0 +1,17 @@
+{
+  "model_id": "wesleyacheng/dog-breeds-multiclass-image-classification-with-vit",
+  "model_path": "/models-liubingxin/wesleyacheng_dog-breeds-multiclass-image-classification-with-vit/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-7b5fb470d28fabaf/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/wesleyacheng_dog-breeds-multiclass-image-classification-with-vit/predictions.jsonl"
+  }
+}

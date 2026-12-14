@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Real Life Violence Situations",
+  "predictions": "outputs/jaranohaal_vit-base-violence-detection/predictions.jsonl",
+  "ground_truth": "outputs/jaranohaal_vit-base-violence-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/jaranohaal_vit-base-violence-detection/metrics.json"
+}

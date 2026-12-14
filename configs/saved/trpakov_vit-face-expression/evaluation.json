@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "DerrickUnleashed/FER-2013",
+  "predictions": "outputs/trpakov_vit-face-expression/predictions.jsonl",
+  "ground_truth": "outputs/trpakov_vit-face-expression/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/trpakov_vit-face-expression/metrics.json"
+}

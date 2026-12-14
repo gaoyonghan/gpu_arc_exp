@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FairFace（age/gender/race三个任务）",
+  "predictions": "outputs/syntheticbot_clip-face-attribute-classifier/predictions.jsonl",
+  "ground_truth": "outputs/syntheticbot_clip-face-attribute-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/syntheticbot_clip-face-attribute-classifier/metrics.json"
+}

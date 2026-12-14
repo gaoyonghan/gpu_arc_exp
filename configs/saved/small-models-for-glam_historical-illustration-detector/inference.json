@@ -1,0 +1,17 @@
+{
+  "model_id": "small-models-for-glam/historical-illustration-detector",
+  "model_path": "/models-liubingxin/small-models-for-glam_historical-illustration-detector/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-158c3196227c7d42/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/small-models-for-glam_historical-illustration-detector/predictions.jsonl"
+  }
+}

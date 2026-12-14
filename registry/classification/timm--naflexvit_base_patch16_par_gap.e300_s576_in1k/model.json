@@ -1,0 +1,37 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "79f93a1d9cc3f7ae71efa58d323e6e0d363b4f891037b3c152ea7489c7300acc"
+  },
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "naflexvit_base_patch16_par_gap.e300_s576_in1k",
+      "num_classes": 1000
+    }
+  },
+  "naflex_preprocess": {
+    "patch_size": 16,
+    "max_seq_len": 576,
+    "interpolation": "bicubic",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "crop_mode": "center",
+    "crop_pct": 1
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

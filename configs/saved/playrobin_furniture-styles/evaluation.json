@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Interior Design（3类test子集）",
+  "predictions": "outputs/playrobin_furniture-styles/predictions.jsonl",
+  "ground_truth": "outputs/playrobin_furniture-styles/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/playrobin_furniture-styles/metrics.json"
+}

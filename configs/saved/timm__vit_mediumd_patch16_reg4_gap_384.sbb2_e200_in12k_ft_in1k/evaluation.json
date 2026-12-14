@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/timm__vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k/predictions.jsonl",
+  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm__vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k/metrics.json"
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "subh71/medical",
+  "model_path": "/models/subh71__medical/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/subh71__medical/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/subh71__medical/predictions.jsonl"
+  }
+}

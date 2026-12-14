@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Kaludi/food-category-classification-v2.0",
+  "predictions": "outputs/Kaludi_food-category-classification-v2.0/predictions.jsonl",
+  "ground_truth": "outputs/Kaludi_food-category-classification-v2.0/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Kaludi_food-category-classification-v2.0/metrics.json"
+}

@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "oxford_pets",
+  "predictions": "outputs/mperalsapa_helloworld_model/predictions.jsonl",
+  "ground_truth": "outputs/mperalsapa_helloworld_model/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/mperalsapa_helloworld_model/metrics.json"
+}

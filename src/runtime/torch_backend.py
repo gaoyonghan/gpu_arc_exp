@@ -1,5 +1,3 @@
-from importlib import import_module
-
 import torch
 
 
@@ -20,11 +18,11 @@ class TorchBackend:
         if len(set(names)) != len(names):
             raise ValueError("runtime.devices must not contain duplicates")
 
-        if any(name.partition(":")[0] == "musa" for name in names):
+        if any(name.split(":", 1)[0] == "mlu" for name in names):
             try:
-                import_module("torch_musa")
+                import torch_mlu  # Registers the MLU device type.
             except ImportError as error:
-                raise RuntimeError("Configured MUSA device requires torch_musa") from error
+                raise RuntimeError("MLU devices require torch_mlu") from error
 
         self.devices = [torch.device(name) for name in names]
         self.device = self.devices[0]
@@ -45,18 +43,19 @@ class TorchBackend:
                     f"Configured CUDA devices {names}, but Torch reports {device_count} device(s)"
                 )
             self.device_ids = indices
-        elif self.device.type == "musa":
-            if not torch.musa.is_available():
-                raise RuntimeError(f"Configured device(s) {names}, but Torch MUSA is unavailable")
-            index = self.device.index if self.device.index is not None else torch.musa.current_device()
-            if not 0 <= index < torch.musa.device_count():
-                raise RuntimeError(f"Configured MUSA device {self.device} is not visible")
-            self.device = torch.device("musa", index)
+            
+        elif self.device.type == "mlu":
+            if not torch.mlu.is_available():
+                raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
+            index = self.device.index
+            if index is None:
+                index = torch.mlu.current_device()
+            if not 0 <= index < torch.mlu.device_count():
+                raise RuntimeError(f"Configured MLU device {self.device} is not visible")
+            self.device = torch.device("mlu", index)
             self.devices = [self.device]
             self.device_ids = []
-            torch.musa.set_device(self.device)
-            torch.backends.musa.matmul.allow_tf32 = False
-            torch.backends.mudnn.allow_tf32 = False
+            torch.mlu.set_device(self.device)
         else:
             self.device_ids = []
 

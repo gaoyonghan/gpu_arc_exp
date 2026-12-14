@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "TheKernel01/140k-Real-and-Fake-Faces",
+  "predictions": "outputs/dima806_deepfake_vs_real_image_detection/predictions.jsonl",
+  "ground_truth": "outputs/dima806_deepfake_vs_real_image_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/dima806_deepfake_vs_real_image_detection/metrics.json"
+}

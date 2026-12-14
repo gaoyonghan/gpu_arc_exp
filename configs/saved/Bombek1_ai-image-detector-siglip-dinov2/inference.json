@@ -1,0 +1,17 @@
+{
+  "model_id": "Bombek1/ai-image-detector-siglip-dinov2",
+  "model_path": "/models-liubingxin/Bombek1_ai-image-detector-siglip-dinov2/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6d3a15e34698d431/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/Bombek1_ai-image-detector-siglip-dinov2/predictions.jsonl"
+  }
+}

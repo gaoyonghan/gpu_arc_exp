@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "MNIST",
+  "predictions": "outputs/farleyknight-org-username_vit-base-mnist/predictions.jsonl",
+  "ground_truth": "outputs/farleyknight-org-username_vit-base-mnist/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/farleyknight-org-username_vit-base-mnist/metrics.json"
+}

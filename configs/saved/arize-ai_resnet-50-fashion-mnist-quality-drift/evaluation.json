@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Fashion-MNIST",
+  "predictions": "outputs/arize-ai_resnet-50-fashion-mnist-quality-drift/predictions.jsonl",
+  "ground_truth": "outputs/arize-ai_resnet-50-fashion-mnist-quality-drift/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/arize-ai_resnet-50-fashion-mnist-quality-drift/metrics.json"
+}

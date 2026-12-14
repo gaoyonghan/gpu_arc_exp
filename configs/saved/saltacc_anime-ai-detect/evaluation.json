@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "YAN-LIU05/AniPro",
+  "predictions": "outputs/saltacc_anime-ai-detect/predictions.jsonl",
+  "ground_truth": "outputs/saltacc_anime-ai-detect/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/saltacc_anime-ai-detect/metrics.json"
+}

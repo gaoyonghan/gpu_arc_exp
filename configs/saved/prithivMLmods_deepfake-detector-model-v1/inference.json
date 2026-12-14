@@ -1,0 +1,17 @@
+{
+  "model_id": "prithivMLmods/deepfake-detector-model-v1",
+  "model_path": "/models-liubingxin/prithivMLmods_deepfake-detector-model-v1/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/.downloads-af638664c5cbfdc9/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/prithivMLmods_deepfake-detector-model-v1/predictions.jsonl"
+  }
+}

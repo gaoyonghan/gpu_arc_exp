@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "facial-skin-conditions-available",
+  "predictions": "outputs/varun1505__face-characteristics/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/varun1505__face-characteristics/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/varun1505__face-characteristics/metrics.json"
+}

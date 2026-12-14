@@ -7,6 +7,7 @@
     "type": "hf_classifier",
     "kwargs": {
       "config": {
+        "_name_or_path": "google/vit-base-patch16-224-in21k",
         "architectures": [
           "ViTForImageClassification"
         ],
@@ -35,8 +36,7 @@
         "problem_type": "single_label_classification",
         "qkv_bias": true,
         "torch_dtype": "float32",
-        "transformers_version": "4.33.3",
-        "num_labels": 2
+        "transformers_version": "4.33.3"
       }
     }
   },
@@ -45,11 +45,11 @@
       {
         "type": "resize",
         "kwargs": {
-          "resample": 2,
           "size": [
             224,
             224
-          ]
+          ],
+          "resample": 2
         }
       },
       {

@@ -1,0 +1,17 @@
+{
+  "model_id": "nickmuchi/vit-finetuned-chest-xray-pneumonia",
+  "model_path": "/models/nickmuchi_vit-finetuned-chest-xray-pneumonia/weights",
+  "input": {
+    "image_dir": "/datasets/chest-xray-pneumonia/chest_xray/test",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 1
+  },
+  "output": {
+    "predictions": "outputs/nickmuchi_vit-finetuned-chest-xray-pneumonia/predictions.jsonl"
+  }
+}

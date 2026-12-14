@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FER2013",
+  "predictions": "outputs/wasmdashai_vit-face-expression-v1/predictions.jsonl",
+  "ground_truth": "outputs/wasmdashai_vit-face-expression-v1/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/wasmdashai_vit-face-expression-v1/metrics.json"
+}

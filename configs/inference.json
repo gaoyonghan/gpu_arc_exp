@@ -1,17 +1,17 @@
 {
-  "model_id": "facebook/convnext-small-224",
-  "model_path": "/assets/classification/zhangqiao/models/facebook--convnext-small-224/weights",
+  "model_id": "microsoft/resnet-18",
+  "model_path": "/models/microsoft_resnet-18/weights",
   "input": {
-    "image_dir": "/assets/dataset/imagenet-1k/val",
-    "recursive": false
+    "image_dir": "/datasets/ImageNet2012/val",
+    "recursive": true
   },
   "runtime": {
     "backend": "torch",
-    "device": "musa:0",
+    "device": "mlu:0",
     "batch_size": 32,
-    "top_k": 1
+    "top_k": 5
   },
   "output": {
-    "predictions": "outputs/classification/shared-config-smoke-uQk2mjCK/facebook--convnext-small-224/predictions.jsonl"
+    "predictions": "outputs/microsoft_resnet-18/predictions.jsonl"
   }
 }

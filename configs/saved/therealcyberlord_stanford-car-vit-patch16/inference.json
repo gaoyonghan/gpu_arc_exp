@@ -1,0 +1,17 @@
+{
+  "model_id": "therealcyberlord/stanford-car-vit-patch16",
+  "model_path": "/models-liubingxin/therealcyberlord_stanford-car-vit-patch16/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-38a1ee6ddf3c1a20/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/therealcyberlord_stanford-car-vit-patch16/predictions.jsonl"
+  }
+}

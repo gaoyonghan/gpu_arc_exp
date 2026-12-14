@@ -1,0 +1,17 @@
+{
+  "model_id": "Sumsub/Sumsub-ffs-synthetic-1.0_mj_200",
+  "model_path": "/models-liubingxin/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200-f68e278dafd30e89/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200/predictions.jsonl"
+  }
+}

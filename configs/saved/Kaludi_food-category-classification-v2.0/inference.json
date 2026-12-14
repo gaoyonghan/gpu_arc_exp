@@ -1,0 +1,17 @@
+{
+  "model_id": "Kaludi/food-category-classification-v2.0",
+  "model_path": "/models-liubingxin/Kaludi_food-category-classification-v2.0/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Kaludi_food-category-classification-v2.0_valid-9470d91febecb3ac/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/Kaludi_food-category-classification-v2.0/predictions.jsonl"
+  }
+}

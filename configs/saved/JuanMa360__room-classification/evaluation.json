@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "indoor-scene-full-test",
+  "predictions": "outputs/JuanMa360__room-classification/s5000-full-test/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/JuanMa360__room-classification-s5000-full/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/JuanMa360__room-classification/s5000-full-test/metrics.json"
+}

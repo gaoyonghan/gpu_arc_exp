@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Kvasir-v2（800图候选test）",
+  "predictions": "outputs/mrm8488_vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/predictions.jsonl",
+  "ground_truth": "outputs/mrm8488_vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/mrm8488_vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/metrics.json"
+}
