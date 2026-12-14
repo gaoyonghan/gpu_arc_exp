@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "human-action-recognition-fixed-eval",
+  "predictions": "outputs/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224/predictions.jsonl",
+  "ground_truth": "outputs/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224/metrics.json"
+}

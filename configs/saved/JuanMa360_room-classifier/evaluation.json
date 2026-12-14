@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "house-rooms",
+  "predictions": "outputs/JuanMa360_room-classifier/predictions.jsonl",
+  "ground_truth": "outputs/JuanMa360_room-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/JuanMa360_room-classifier/metrics.json"
+}

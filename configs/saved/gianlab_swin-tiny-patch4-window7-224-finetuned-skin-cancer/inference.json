@@ -1,0 +1,17 @@
+{
+  "model_id": "gianlab/swin-tiny-patch4-window7-224-finetuned-skin-cancer",
+  "model_path": "/models-liubingxin/gianlab_swin-tiny-patch4-window7-224-finetuned-skin-cancer/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-9f026d4f5f7cded8/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/gianlab_swin-tiny-patch4-window7-224-finetuned-skin-cancer/predictions.jsonl"
+  }
+}

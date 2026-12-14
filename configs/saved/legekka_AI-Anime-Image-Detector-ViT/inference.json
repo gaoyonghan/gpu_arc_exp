@@ -1,0 +1,17 @@
+{
+  "model_id": "legekka/AI-Anime-Image-Detector-ViT",
+  "model_path": "/models-liubingxin/legekka_AI-Anime-Image-Detector-ViT/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-93c8a54cd0049059/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/legekka_AI-Anime-Image-Detector-ViT/predictions.jsonl"
+  }
+}

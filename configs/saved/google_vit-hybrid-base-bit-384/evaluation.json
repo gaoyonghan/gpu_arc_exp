@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/google_vit-hybrid-base-bit-384/predictions.jsonl",
+  "ground_truth": "outputs/google_vit-hybrid-base-bit-384/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/google_vit-hybrid-base-bit-384/metrics.json"
+}

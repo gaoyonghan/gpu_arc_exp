@@ -1,0 +1,78 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "cce12538350687ecb37adfaedc1362d0df538e8f4a22769eb70664da0f7be3d8"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "google/vit-base-patch16-224-in21k",
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "acne",
+          "1": "eyes dark circles",
+          "2": "puffy eyes",
+          "3": "skin pigmentation",
+          "4": "skin redness",
+          "5": "skin texture",
+          "6": "wrinkled face"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "label2id": {
+          "acne": "0",
+          "eyes dark circles": "1",
+          "puffy eyes": "2",
+          "skin pigmentation": "3",
+          "skin redness": "4",
+          "skin texture": "5",
+          "wrinkled face": "6"
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.30.2"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "hf_image_processor": {
+    "type": "vit"
+  },
+  "forward": {
+    "unpack_inputs": true
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin",
+    "sha256": "361ee48b48b1e86ff499c2f29d816180ebfc967ae5744f8bfde97e7d6b15f530"
+  },
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "resnet18",
+      "in_chans": 1,
+      "num_classes": 5
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "convert_gray"
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5
+          ],
+          "std": [
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "plantvillage",
+  "predictions": "outputs/SanketJadhav_PlantDiseaseClassifier-Resnet50/predictions.jsonl",
+  "ground_truth": "outputs/SanketJadhav_PlantDiseaseClassifier-Resnet50/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/SanketJadhav_PlantDiseaseClassifier-Resnet50/metrics.json"
+}

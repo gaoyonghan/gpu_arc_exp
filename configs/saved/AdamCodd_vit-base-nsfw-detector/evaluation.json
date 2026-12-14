@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "SamoXXX/MV-VDB-photos-small",
+  "predictions": "outputs/AdamCodd_vit-base-nsfw-detector/predictions.jsonl",
+  "ground_truth": "outputs/AdamCodd_vit-base-nsfw-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/AdamCodd_vit-base-nsfw-detector/metrics.json"
+}

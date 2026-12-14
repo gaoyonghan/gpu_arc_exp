@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/deepmind_vision-perceiver-conv/predictions.jsonl",
+  "ground_truth": "outputs/deepmind_vision-perceiver-conv/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/deepmind_vision-perceiver-conv/metrics.json"
+}

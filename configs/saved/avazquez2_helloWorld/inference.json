@@ -1,0 +1,17 @@
+{
+  "model_id": "avazquez2/helloWorld",
+  "model_path": "/models-liubingxin/avazquez2_helloWorld/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-bbaaf77ac07cc348/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/avazquez2_helloWorld/predictions.jsonl"
+  }
+}

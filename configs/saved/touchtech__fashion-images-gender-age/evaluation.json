@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "utkface-s5000-age18-four-observed-classes",
+  "predictions": "outputs/touchtech__fashion-images-gender-age/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/touchtech__fashion-images-gender-age/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/touchtech__fashion-images-gender-age/metrics.json"
+}

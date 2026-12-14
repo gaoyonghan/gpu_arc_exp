@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Dogs vs Cats Redux（带标签train）",
+  "predictions": "outputs/avazquez2_helloWorld/predictions.jsonl",
+  "ground_truth": "outputs/avazquez2_helloWorld/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/avazquez2_helloWorld/metrics.json"
+}

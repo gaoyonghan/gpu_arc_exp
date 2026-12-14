@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FER2013",
+  "predictions": "outputs/mo-thecreator_vit-Facial-Expression-Recognition/predictions.jsonl",
+  "ground_truth": "outputs/mo-thecreator_vit-Facial-Expression-Recognition/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/mo-thecreator_vit-Facial-Expression-Recognition/metrics.json"
+}

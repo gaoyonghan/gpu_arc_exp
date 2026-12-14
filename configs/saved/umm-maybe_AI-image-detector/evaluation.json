@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "dragonintelligence/CIFAKE-image-dataset",
+  "predictions": "outputs/umm-maybe_AI-image-detector/predictions.jsonl",
+  "ground_truth": "outputs/umm-maybe_AI-image-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/umm-maybe_AI-image-detector/metrics.json"
+}

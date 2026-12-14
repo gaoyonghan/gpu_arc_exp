@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "FER2013",
+  "predictions": "outputs/PriyamSheta_EmotionClassModel/predictions.jsonl",
+  "ground_truth": "outputs/PriyamSheta_EmotionClassModel/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/PriyamSheta_EmotionClassModel/metrics.json"
+}

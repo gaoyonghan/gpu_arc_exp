@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "trashnet-original-and-resized-s5000-aligned",
+  "predictions": "outputs/prithivMLmods__Trash-Net/s5000-aligned/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__Trash-Net-s5000-aligned/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__Trash-Net/s5000-aligned/metrics.json"
+}

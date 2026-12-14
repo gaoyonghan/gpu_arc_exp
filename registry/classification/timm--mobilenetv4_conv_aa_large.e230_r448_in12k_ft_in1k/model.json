@@ -1,0 +1,66 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "ee86b338fa38bacea7e2b91ab738232201b1a89a159cad70e90bfacfdd0b8163"
+  },
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "mobilenetv4_conv_aa_large.e230_r448_in12k_ft_in1k",
+      "num_classes": 1000
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "shortest_edge": 471
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            448,
+            448
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

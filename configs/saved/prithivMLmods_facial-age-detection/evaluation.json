@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "prithivMLmods/Face-Age-10K（公开train）",
+  "predictions": "outputs/prithivMLmods_facial-age-detection/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_facial-age-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_facial-age-detection/metrics.json"
+}

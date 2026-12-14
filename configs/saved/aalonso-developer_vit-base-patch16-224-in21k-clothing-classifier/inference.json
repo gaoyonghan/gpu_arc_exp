@@ -1,0 +1,18 @@
+{
+  "model_id": "aalonso-developer/vit-base-patch16-224-in21k-clothing-classifier",
+  "model_path": "/models-liubingxin/aalonso-developer_vit-base-patch16-224-in21k-clothing-classifier/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-5df1f3caeaee285e/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "image": "liubingxin-mlu590-classification-h5py:3.15.1"
+  },
+  "output": {
+    "predictions": "outputs/aalonso-developer_vit-base-patch16-224-in21k-clothing-classifier/predictions.jsonl"
+  }
+}

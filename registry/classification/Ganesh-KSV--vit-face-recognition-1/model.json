@@ -1,0 +1,100 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "6735edfdf9383664c670b4fe91025c691bd9f63d0c60f6066b634d4f658fbb62"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "WinKawaks/vit-tiny-patch16-224",
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.1,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.1,
+        "hidden_size": 192,
+        "id2label": {
+          "0": "Angelina Jolie",
+          "1": "Brad Pitt",
+          "2": "Chris Evans",
+          "3": "Chris Hemsworth",
+          "4": "Denzel Washington",
+          "5": "Hugh Jackman",
+          "6": "Jennifer Lawrence",
+          "7": "Johnny Depp",
+          "8": "Kate Winslet",
+          "9": "Leonardo DiCaprio",
+          "10": "Megan Fox",
+          "11": "Natalie Portman",
+          "12": "Nicole Kidman",
+          "13": "Robert Downey Jr",
+          "14": "Sandra Bullock",
+          "15": "Scarlett Johansson",
+          "16": "Tom Cruise",
+          "17": "Tom Hanks",
+          "18": "Will Smith"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 768,
+        "label2id": {
+          "Angelina Jolie": 0,
+          "Brad Pitt": 1,
+          "Chris Evans": 2,
+          "Chris Hemsworth": 3,
+          "Denzel Washington": 4,
+          "Hugh Jackman": 5,
+          "Jennifer Lawrence": 6,
+          "Johnny Depp": 7,
+          "Kate Winslet": 8,
+          "Leonardo DiCaprio": 9,
+          "Megan Fox": 10,
+          "Natalie Portman": 11,
+          "Nicole Kidman": 12,
+          "Robert Downey Jr": 13,
+          "Sandra Bullock": 14,
+          "Scarlett Johansson": 15,
+          "Tom Cruise": 16,
+          "Tom Hanks": 17,
+          "Will Smith": 18
+        },
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 3,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "torch_dtype": "float32",
+        "transformers_version": "4.41.0"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "hf_image_processor": {},
+  "forward": {
+    "unpack_inputs": true
+  }
+}

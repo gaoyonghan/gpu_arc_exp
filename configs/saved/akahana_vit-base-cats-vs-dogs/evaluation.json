@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Cats vs Dogs",
+  "predictions": "outputs/akahana_vit-base-cats-vs-dogs/predictions.jsonl",
+  "ground_truth": "outputs/akahana_vit-base-cats-vs-dogs/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/akahana_vit-base-cats-vs-dogs/metrics.json"
+}

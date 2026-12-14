@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "ImageIN/ImageIn_annotations（公开train）",
+  "predictions": "outputs/small-models-for-glam_historical-illustration-detector/predictions.jsonl",
+  "ground_truth": "outputs/small-models-for-glam_historical-illustration-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/small-models-for-glam_historical-illustration-detector/metrics.json"
+}

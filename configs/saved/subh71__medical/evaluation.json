@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "chest-ct-test",
+  "predictions": "outputs/subh71__medical/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/subh71__medical/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/subh71__medical/metrics.json"
+}

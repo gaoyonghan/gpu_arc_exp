@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Stanford Dogs",
+  "predictions": "outputs/skyau_dog-breed-classifier-vit/predictions.jsonl",
+  "ground_truth": "outputs/skyau_dog-breed-classifier-vit/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/skyau_dog-breed-classifier-vit/metrics.json"
+}

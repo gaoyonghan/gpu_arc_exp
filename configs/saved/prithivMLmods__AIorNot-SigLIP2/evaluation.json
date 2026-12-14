@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "aiornot-labeled-train",
+  "predictions": "outputs/prithivMLmods__AIorNot-SigLIP2/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__AIorNot-SigLIP2/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__AIorNot-SigLIP2/metrics.json"
+}

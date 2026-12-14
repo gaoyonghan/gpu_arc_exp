@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "nateraw/fairface",
+  "predictions": "outputs/dima806_fairface_age_image_detection/predictions.jsonl",
+  "ground_truth": "outputs/dima806_fairface_age_image_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/dima806_fairface_age_image_detection/metrics.json"
+}

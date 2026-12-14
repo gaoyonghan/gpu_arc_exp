@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "CelebA",
+  "predictions": "outputs/dima806_attractive_faces_celebs_detection/predictions.jsonl",
+  "ground_truth": "outputs/dima806_attractive_faces_celebs_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/dima806_attractive_faces_celebs_detection/metrics.json"
+}

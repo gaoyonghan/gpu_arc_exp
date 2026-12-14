@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "sign-language-mnist-test",
+  "predictions": "outputs/RavenOnur_Sign-Language/predictions.jsonl",
+  "ground_truth": "outputs/RavenOnur_Sign-Language/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/RavenOnur_Sign-Language/metrics.json"
+}

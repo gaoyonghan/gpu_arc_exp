@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "nsfw-multidomain-classification",
+  "predictions": "outputs/strangerguardhf_nsfw-image-detection/predictions.jsonl",
+  "ground_truth": "outputs/strangerguardhf_nsfw-image-detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/strangerguardhf_nsfw-image-detection/metrics.json"
+}

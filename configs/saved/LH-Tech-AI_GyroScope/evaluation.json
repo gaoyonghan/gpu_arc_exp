@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K val x 4 rotations",
+  "predictions": "outputs/LH-Tech-AI_GyroScope/predictions.jsonl",
+  "ground_truth": "outputs/LH-Tech-AI_GyroScope/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/LH-Tech-AI_GyroScope/metrics.json"
+}

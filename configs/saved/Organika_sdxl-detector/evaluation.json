@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "dragonintelligence/CIFAKE-image-dataset",
+  "predictions": "outputs/Organika_sdxl-detector/predictions.jsonl",
+  "ground_truth": "outputs/Organika_sdxl-detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Organika_sdxl-detector/metrics.json"
+}

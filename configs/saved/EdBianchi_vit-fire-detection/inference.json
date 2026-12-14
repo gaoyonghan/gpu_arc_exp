@@ -1,0 +1,17 @@
+{
+  "model_id": "EdBianchi/vit-fire-detection",
+  "model_path": "/models/EdBianchi_vit-fire-detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/EdBianchi_vit-fire-detection",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 1
+  },
+  "output": {
+    "predictions": "outputs/EdBianchi_vit-fire-detection/predictions.jsonl"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "osanseviero/llama-alpaca-guanaco-vicuna",
+  "model_path": "/models-liubingxin/osanseviero_llama-alpaca-guanaco-vicuna/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6ea8385f36424fb8/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 4
+  },
+  "output": {
+    "predictions": "outputs/osanseviero_llama-alpaca-guanaco-vicuna/predictions.jsonl"
+  }
+}

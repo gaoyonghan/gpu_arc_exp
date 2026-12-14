@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Jeneral FER2013 test",
+  "predictions": "outputs/gerhardien_face-emotion/predictions.jsonl",
+  "ground_truth": "outputs/gerhardien_face-emotion/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/gerhardien_face-emotion/metrics.json"
+}

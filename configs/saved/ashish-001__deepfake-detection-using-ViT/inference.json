@@ -1,0 +1,17 @@
+{
+  "model_id": "ashish-001/deepfake-detection-using-ViT",
+  "model_path": "/models/ashish-001__deepfake-detection-using-ViT/weights",
+  "input": {
+    "image_dir": "/datasets/deepfake-and-real-images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/ashish-001__deepfake-detection-using-ViT/predictions.jsonl"
+  }
+}

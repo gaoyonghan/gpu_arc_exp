@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "AI-vs-Deepfake-vs-Real",
+  "predictions": "outputs/prithivMLmods_AI-vs-Deepfake-vs-Real/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_AI-vs-Deepfake-vs-Real/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_AI-vs-Deepfake-vs-Real/metrics.json"
+}

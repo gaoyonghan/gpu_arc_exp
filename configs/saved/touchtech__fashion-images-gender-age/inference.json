@@ -1,0 +1,17 @@
+{
+  "model_id": "touchtech/fashion-images-gender-age",
+  "model_path": "/models/touchtech__fashion-images-gender-age/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/touchtech__fashion-images-gender-age/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/touchtech__fashion-images-gender-age/predictions.jsonl"
+  }
+}

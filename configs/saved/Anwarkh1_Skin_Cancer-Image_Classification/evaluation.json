@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ISIC2018",
+  "predictions": "outputs/Anwarkh1_Skin_Cancer-Image_Classification/predictions.jsonl",
+  "ground_truth": "outputs/Anwarkh1_Skin_Cancer-Image_Classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Anwarkh1_Skin_Cancer-Image_Classification/metrics.json"
+}

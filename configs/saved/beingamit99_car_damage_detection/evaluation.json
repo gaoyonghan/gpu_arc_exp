@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "CarDD",
+  "predictions": "outputs/beingamit99_car_damage_detection/predictions.jsonl",
+  "ground_truth": "outputs/beingamit99_car_damage_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/beingamit99_car_damage_detection/metrics.json"
+}

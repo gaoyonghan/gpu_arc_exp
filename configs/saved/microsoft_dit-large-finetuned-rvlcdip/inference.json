@@ -1,0 +1,17 @@
+{
+  "model_id": "microsoft/dit-large-finetuned-rvlcdip",
+  "model_path": "/models-liubingxin/microsoft_dit-large-finetuned-rvlcdip/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-92f2ebeeac8bc981/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/microsoft_dit-large-finetuned-rvlcdip/predictions.jsonl"
+  }
+}

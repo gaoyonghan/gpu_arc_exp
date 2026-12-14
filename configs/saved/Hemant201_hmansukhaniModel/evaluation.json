@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "oxford_pets",
+  "predictions": "outputs/Hemant201_hmansukhaniModel/predictions.jsonl",
+  "ground_truth": "outputs/Hemant201_hmansukhaniModel/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Hemant201_hmansukhaniModel/metrics.json"
+}

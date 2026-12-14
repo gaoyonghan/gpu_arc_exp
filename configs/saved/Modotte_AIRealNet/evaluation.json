@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "classification171_181",
+  "predictions": "outputs/Modotte_AIRealNet/predictions.jsonl",
+  "ground_truth": "outputs/Modotte_AIRealNet/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Modotte_AIRealNet/metrics.json"
+}

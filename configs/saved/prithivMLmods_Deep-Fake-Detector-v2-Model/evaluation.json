@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "TheKernel01/140k-Real-and-Fake-Faces",
+  "predictions": "outputs/prithivMLmods_Deep-Fake-Detector-v2-Model/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods_Deep-Fake-Detector-v2-Model/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/prithivMLmods_Deep-Fake-Detector-v2-Model/metrics.json"
+}

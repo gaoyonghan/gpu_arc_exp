@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": ".",
+  "predictions": "outputs/NYUAD-ComNets_NYUAD_AI-generated_images_detector/predictions.jsonl",
+  "ground_truth": "outputs/NYUAD-ComNets_NYUAD_AI-generated_images_detector/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/NYUAD-ComNets_NYUAD_AI-generated_images_detector/metrics.json"
+}

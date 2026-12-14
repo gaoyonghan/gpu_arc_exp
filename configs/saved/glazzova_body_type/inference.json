@@ -1,0 +1,17 @@
+{
+  "model_id": "glazzova/body_type",
+  "model_path": "/models-liubingxin/glazzova_body_type/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-3c57f1efc79ba3da/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 4
+  },
+  "output": {
+    "predictions": "outputs/glazzova_body_type/predictions.jsonl"
+  }
+}

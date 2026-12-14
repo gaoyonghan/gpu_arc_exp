@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "AnimeDL固定代理子集",
+  "predictions": "outputs/legekka_AI-Anime-Image-Detector-ViT/predictions.jsonl",
+  "ground_truth": "outputs/legekka_AI-Anime-Image-Detector-ViT/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/legekka_AI-Anime-Image-Detector-ViT/metrics.json"
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "ShimaGh/Brain-Tumor-Detection",
+  "model_path": "/models/ShimaGh__Brain-Tumor-Detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/ShimaGh__Brain-Tumor-Detection/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/ShimaGh__Brain-Tumor-Detection/predictions.jsonl"
+  }
+}

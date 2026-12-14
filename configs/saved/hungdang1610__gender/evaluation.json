@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "utkface-gender-available",
+  "predictions": "outputs/hungdang1610__gender/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/hungdang1610__gender/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/hungdang1610__gender/metrics.json"
+}

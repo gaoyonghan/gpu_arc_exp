@@ -1,0 +1,17 @@
+{
+  "model_id": "AdamCodd/vit-base-nsfw-detector",
+  "model_path": "/models-liubingxin/AdamCodd_vit-base-nsfw-detector/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/MV-VDB-photos-small-d0f9ef736a214d38/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/AdamCodd_vit-base-nsfw-detector/predictions.jsonl"
+  }
+}

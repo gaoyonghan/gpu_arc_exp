@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Synthbuster 9×300 + RAISE 300",
+  "predictions": "outputs/haywoodsloan_ai-image-detector-dev-deploy/predictions.jsonl",
+  "ground_truth": "outputs/haywoodsloan_ai-image-detector-dev-deploy/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/haywoodsloan_ai-image-detector-dev-deploy/metrics.json"
+}

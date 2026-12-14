@@ -1,0 +1,17 @@
+{
+  "model_id": "Devarshi/Brain_Tumor_Classification",
+  "model_path": "/models/Devarshi_Brain_Tumor_Classification/weights",
+  "input": {
+    "image_dir": "/datasets/Brain-Tumor-Classification/Testing",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 1
+  },
+  "output": {
+    "predictions": "outputs/Devarshi_Brain_Tumor_Classification/predictions.jsonl"
+  }
+}

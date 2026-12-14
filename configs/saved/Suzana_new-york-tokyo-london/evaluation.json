@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "classification171_187",
+  "predictions": "outputs/Suzana_new-york-tokyo-london/predictions.jsonl",
+  "ground_truth": "outputs/Suzana_new-york-tokyo-london/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Suzana_new-york-tokyo-london/metrics.json"
+}

@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "hotdog",
+  "predictions": "outputs/julien-c_hotdog-not-hotdog/predictions.jsonl",
+  "ground_truth": "outputs/julien-c_hotdog-not-hotdog/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/julien-c_hotdog-not-hotdog/metrics.json"
+}

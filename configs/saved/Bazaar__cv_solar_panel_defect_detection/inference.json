@@ -1,0 +1,17 @@
+{
+  "model_id": "Bazaar/cv_solar_panel_defect_detection",
+  "model_path": "/models/Bazaar__cv_solar_panel_defect_detection/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/Bazaar__cv_solar_panel_defect_detection/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/Bazaar__cv_solar_panel_defect_detection/predictions.jsonl"
+  }
+}

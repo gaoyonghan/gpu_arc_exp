@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "strangerguardhf/NSFW-MultiDomain-Classification",
+  "predictions": "outputs/giacomoarienti_nsfw-classifier/predictions.jsonl",
+  "ground_truth": "outputs/giacomoarienti_nsfw-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/giacomoarienti_nsfw-classifier/metrics.json"
+}

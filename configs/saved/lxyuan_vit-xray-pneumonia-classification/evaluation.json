@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "keremberke/chest-xray-classification",
+  "predictions": "outputs/lxyuan_vit-xray-pneumonia-classification/predictions.jsonl",
+  "ground_truth": "outputs/lxyuan_vit-xray-pneumonia-classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/lxyuan_vit-xray-pneumonia-classification/metrics.json"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "vehicle-classification-s5000-aligned",
+  "predictions": "outputs/dima806__vehicle_10_types_image_detection/s5000-aligned/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/dima806__vehicle_10_types_image_detection-s5000-aligned/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/dima806__vehicle_10_types_image_detection/s5000-aligned/metrics.json"
+}

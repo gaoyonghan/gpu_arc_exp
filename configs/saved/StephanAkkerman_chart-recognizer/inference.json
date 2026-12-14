@@ -1,0 +1,17 @@
+{
+  "model_id": "StephanAkkerman/chart-recognizer",
+  "model_path": "/models-liubingxin/StephanAkkerman_chart-recognizer/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/StephanAkkerman_chart-recognizer-6777cd269bb7d99b/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/StephanAkkerman_chart-recognizer/predictions.jsonl"
+  }
+}

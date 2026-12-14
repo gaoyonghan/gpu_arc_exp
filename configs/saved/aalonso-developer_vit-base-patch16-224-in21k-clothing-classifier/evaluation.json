@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "DeepFashion Category and Attribute Prediction Benchmark",
+  "predictions": "outputs/aalonso-developer_vit-base-patch16-224-in21k-clothing-classifier/predictions.jsonl",
+  "ground_truth": "outputs/aalonso-developer_vit-base-patch16-224-in21k-clothing-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/aalonso-developer_vit-base-patch16-224-in21k-clothing-classifier/metrics.json"
+}

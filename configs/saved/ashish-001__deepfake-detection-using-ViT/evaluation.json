@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "deepfake-and-real-images",
+  "predictions": "outputs/ashish-001__deepfake-detection-using-ViT/predictions.jsonl",
+  "ground_truth": "outputs/ashish-001__deepfake-detection-using-ViT/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/ashish-001__deepfake-detection-using-ViT/metrics.json"
+}

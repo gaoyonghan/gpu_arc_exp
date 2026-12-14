@@ -1,0 +1,62 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "695eadd307b1f81e97b4e36cd178b5e96100d2fe947ed1b144fb45b423761f99"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "google/siglip2-base-patch16-224",
+        "architectures": [
+          "SiglipForImageClassification"
+        ],
+        "id2label": {
+          "0": "Fake",
+          "1": "Real"
+        },
+        "initializer_factor": 1.0,
+        "label2id": {
+          "Fake": 0,
+          "Real": 1
+        },
+        "model_type": "siglip",
+        "problem_type": "single_label_classification",
+        "text_config": {
+          "model_type": "siglip_text_model",
+          "torch_dtype": "float32",
+          "vocab_size": 256000
+        },
+        "torch_dtype": "float32",
+        "transformers_version": "4.50.0.dev0",
+        "vision_config": {
+          "model_type": "siglip_vision_model",
+          "torch_dtype": "float32"
+        }
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "hf_image_processor": {},
+  "forward": {
+    "unpack_inputs": true
+  }
+}

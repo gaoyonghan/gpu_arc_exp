@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "RVL-CDIP",
+  "predictions": "outputs/microsoft_dit-large-finetuned-rvlcdip/predictions.jsonl",
+  "ground_truth": "outputs/microsoft_dit-large-finetuned-rvlcdip/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/microsoft_dit-large-finetuned-rvlcdip/metrics.json"
+}

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Visual Emotional Analysis",
+  "predictions": "outputs/CynthiaCR_emotions_classifier/predictions.jsonl",
+  "ground_truth": "outputs/CynthiaCR_emotions_classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/CynthiaCR_emotions_classifier/metrics.json"
+}

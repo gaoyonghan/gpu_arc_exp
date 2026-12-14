@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Stanford Dogs",
+  "predictions": "outputs/wesleyacheng_dog-breeds-multiclass-image-classification-with-vit/predictions.jsonl",
+  "ground_truth": "outputs/wesleyacheng_dog-breeds-multiclass-image-classification-with-vit/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/wesleyacheng_dog-breeds-multiclass-image-classification-with-vit/metrics.json"
+}

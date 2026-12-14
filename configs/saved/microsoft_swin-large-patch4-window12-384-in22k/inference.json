@@ -1,0 +1,17 @@
+{
+  "model_id": "microsoft/swin-large-patch4-window12-384-in22k",
+  "model_path": "/models-liubingxin/microsoft_swin-large-patch4-window12-384-in22k/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-a7da98731f83fd87/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/microsoft_swin-large-patch4-window12-384-in22k/predictions.jsonl"
+  }
+}

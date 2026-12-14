@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Face Shape Dataset",
+  "predictions": "outputs/metadome_face_shape_classification/predictions.jsonl",
+  "ground_truth": "outputs/metadome_face_shape_classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/metadome_face_shape_classification/metrics.json"
+}

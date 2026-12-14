@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "qipchip31/electronic_components",
+  "predictions": "outputs/qipchip31_electronic-components-model/predictions.jsonl",
+  "ground_truth": "outputs/qipchip31_electronic-components-model/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/qipchip31_electronic-components-model/metrics.json"
+}

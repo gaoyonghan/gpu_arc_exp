@@ -1,0 +1,17 @@
+{
+  "model_id": "glazzova/body_complexion",
+  "model_path": "/models/glazzova__body_complexion/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/glazzova__body_complexion/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/glazzova__body_complexion/predictions.jsonl"
+  }
+}

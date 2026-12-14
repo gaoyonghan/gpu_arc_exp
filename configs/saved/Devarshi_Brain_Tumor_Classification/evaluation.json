@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "brain-tumor-classification-testing",
+  "predictions": "outputs/Devarshi_Brain_Tumor_Classification/predictions.jsonl",
+  "ground_truth": "outputs/Devarshi_Brain_Tumor_Classification/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Devarshi_Brain_Tumor_Classification/metrics.json"
+}

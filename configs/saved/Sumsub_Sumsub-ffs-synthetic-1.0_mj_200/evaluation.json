@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "COCO val2017",
+  "predictions": "outputs/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200/predictions.jsonl",
+  "ground_truth": "outputs/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Sumsub_Sumsub-ffs-synthetic-1.0_mj_200/metrics.json"
+}

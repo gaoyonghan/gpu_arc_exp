@@ -1,0 +1,17 @@
+{
+  "model_id": "WT-MM/vit-base-blur",
+  "model_path": "/models-liubingxin/WT-MM_vit-base-blur/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6376e8f7a906c144/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/WT-MM_vit-base-blur/predictions.jsonl"
+  }
+}

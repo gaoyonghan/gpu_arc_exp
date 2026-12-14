@@ -1,0 +1,17 @@
+{
+  "model_id": "facebook/convnext-base-224-22k",
+  "model_path": "/models-liubingxin/facebook_convnext-base-224-22k/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-a7da98731f83fd87/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/facebook_convnext-base-224-22k/predictions.jsonl"
+  }
+}

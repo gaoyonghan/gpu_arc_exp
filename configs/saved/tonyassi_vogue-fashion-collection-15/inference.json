@@ -1,0 +1,17 @@
+{
+  "model_id": "tonyassi/vogue-fashion-collection-15",
+  "model_path": "/models-liubingxin/tonyassi_vogue-fashion-collection-15/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-7a6b173370835d2b/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/tonyassi_vogue-fashion-collection-15/predictions.jsonl"
+  }
+}

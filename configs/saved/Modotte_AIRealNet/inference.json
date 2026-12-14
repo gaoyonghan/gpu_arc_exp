@@ -1,0 +1,17 @@
+{
+  "model_id": "Modotte/AIRealNet",
+  "model_path": "/models-liubingxin/Modotte_AIRealNet/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Modotte_AIRealNet-c1f6b3c69fa98af6/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/Modotte_AIRealNet/predictions.jsonl"
+  }
+}

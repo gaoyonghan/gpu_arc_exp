@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "AADB",
+  "predictions": "outputs/cafeai_cafe_aesthetic/predictions.jsonl",
+  "ground_truth": "outputs/cafeai_cafe_aesthetic/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/cafeai_cafe_aesthetic/metrics.json"
+}

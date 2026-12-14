@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Xenova/quickdraw-small",
+  "predictions": "outputs/Xenova_quickdraw-mobilevit-small/predictions.jsonl",
+  "ground_truth": "outputs/Xenova_quickdraw-mobilevit-small/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/Xenova_quickdraw-mobilevit-small/metrics.json"
+}

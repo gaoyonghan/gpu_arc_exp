@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/timm__mobilenetv4_conv_aa_large.e230_r448_in12k_ft_in1k/predictions.jsonl",
+  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm__mobilenetv4_conv_aa_large.e230_r448_in12k_ft_in1k/metrics.json"
+}

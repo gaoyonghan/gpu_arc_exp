@@ -1,0 +1,17 @@
+{
+  "model_id": "Parveshiiii/breast-cancer-detector",
+  "model_path": "/models/Parveshiiii__breast-cancer-detector/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/Parveshiiii__breast-cancer-detector/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/Parveshiiii__breast-cancer-detector/predictions.jsonl"
+  }
+}

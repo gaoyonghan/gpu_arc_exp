@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "cafe_style_classsfication",
+  "predictions": "outputs/cafeai_cafe_style/predictions.jsonl",
+  "ground_truth": "outputs/cafeai_cafe_style/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/cafeai_cafe_style/metrics.json"
+}

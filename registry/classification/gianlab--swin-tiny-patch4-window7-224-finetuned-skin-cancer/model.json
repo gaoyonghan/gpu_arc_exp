@@ -49,7 +49,11 @@
         "use_absolute_embeddings": false,
         "window_size": 7
       }
-    }
+    },
+    "recomputed_indices": [
+      "relative_position_index"
+    ],
+    "recomputed_indices_match": "search"
   },
   "preprocess": {
     "pixels": [

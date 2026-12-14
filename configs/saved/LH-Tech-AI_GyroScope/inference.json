@@ -1,0 +1,17 @@
+{
+  "model_id": "LH-Tech-AI/GyroScope",
+  "model_path": "/models-liubingxin/LH-Tech-AI_GyroScope/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/ImageNet2012-GyroScope-four-rotations/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 4
+  },
+  "output": {
+    "predictions": "outputs/LH-Tech-AI_GyroScope/predictions.jsonl"
+  }
+}

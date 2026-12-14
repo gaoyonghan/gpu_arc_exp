@@ -1,0 +1,17 @@
+{
+  "model_id": "cafeai/cafe_style",
+  "model_path": "/models-liubingxin/cafeai_cafe_style/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/cafeai_cafe_style-6de57979dd519e8e/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/cafeai_cafe_style/predictions.jsonl"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "mperalsapa/helloworld_model",
+  "model_path": "/models-liubingxin/mperalsapa_helloworld_model/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Hemant201_hmansukhaniModel-9db48c26b403b9e2/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/mperalsapa_helloworld_model/predictions.jsonl"
+  }
+}

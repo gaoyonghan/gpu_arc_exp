@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "decent-scan-s5000-safe-only",
+  "predictions": "outputs/whizystems__NSFW-filterization/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/whizystems__NSFW-filterization/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/whizystems__NSFW-filterization/metrics.json"
+}

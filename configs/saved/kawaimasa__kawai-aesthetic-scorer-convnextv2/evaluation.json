@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "anime-aesthetic-s5000-four-observed-tiers",
+  "predictions": "outputs/kawaimasa__kawai-aesthetic-scorer-convnextv2/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/kawaimasa__kawai-aesthetic-scorer-convnextv2/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/kawaimasa__kawai-aesthetic-scorer-convnextv2/metrics.json"
+}

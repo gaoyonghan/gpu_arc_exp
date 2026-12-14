@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Stanford Cars",
+  "predictions": "outputs/SriramSridhar78_sriram-car-classifier/predictions.jsonl",
+  "ground_truth": "outputs/SriramSridhar78_sriram-car-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/SriramSridhar78_sriram-car-classifier/metrics.json"
+}

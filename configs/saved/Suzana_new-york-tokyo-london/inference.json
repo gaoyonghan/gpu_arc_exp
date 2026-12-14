@@ -1,0 +1,17 @@
+{
+  "model_id": "Suzana/new-york-tokyo-london",
+  "model_path": "/models-liubingxin/Suzana_new-york-tokyo-london/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/Suzana_new-york-tokyo-london-20bd8b9c7f9a9bbf/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 3
+  },
+  "output": {
+    "predictions": "outputs/Suzana_new-york-tokyo-london/predictions.jsonl"
+  }
+}

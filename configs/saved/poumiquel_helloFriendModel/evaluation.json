@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "oxford_pets",
+  "predictions": "outputs/poumiquel_helloFriendModel/predictions.jsonl",
+  "ground_truth": "outputs/poumiquel_helloFriendModel/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/poumiquel_helloFriendModel/metrics.json"
+}

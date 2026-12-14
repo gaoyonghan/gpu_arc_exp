@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet-1K",
+  "predictions": "outputs/nvidia_MambaVision-L3-256-21K/predictions.jsonl",
+  "ground_truth": "outputs/nvidia_MambaVision-L3-256-21K/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/nvidia_MambaVision-L3-256-21K/metrics.json"
+}

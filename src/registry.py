@@ -5,24 +5,16 @@ from src.config import load_json
 
 
 LINEAGES = {
+    "mobileclip_zero_shot": (
+        "src.lineages.classification.mobileclip_zero_shot.pipeline",
+        "MobileCLIPZeroShotLineage",
+    ),
     "direct_score_classification": (
         "src.lineages.classification.direct_score_classification.pipeline",
         "DirectScoreClassificationLineage",
     ),
     "shared_encoder_multi_head": ("src.lineages.classification.shared_encoder_multi_head.pipeline", "SharedEncoderMultiHeadLineage"),
     "dual_branch_feature_fusion": ("src.lineages.classification.dual_branch_feature_fusion.pipeline", "DualBranchFeatureFusionLineage"),
-    "vitpose": ("src.lineages.keypoint_detection.pose.vitpose.pipeline", "VitPoseLineage"),
-    "litehrnet": ("src.lineages.keypoint_detection.pose.qualcomm.pipeline", "QualcommPoseLineage"),
-    "mediapipe": ("src.lineages.keypoint_detection.pose.qualcomm.pipeline", "QualcommPoseLineage"),
-    "disk_lightglue": (
-        "src.lineages.keypoint_detection.match.disk_lightglue.pipeline", "DiskLightGlueLineage",
-    ),
-    "lightglue_superpoint": (
-        "src.lineages.keypoint_detection.match.lightglue_superpoint.pipeline", "LightGlueSuperPointLineage",
-    ),
-    "superpoint_mnn": (
-        "src.lineages.keypoint_detection.match.superpoint_mnn.pipeline", "SuperPointMNNLineage",
-    ),
 }
 
 

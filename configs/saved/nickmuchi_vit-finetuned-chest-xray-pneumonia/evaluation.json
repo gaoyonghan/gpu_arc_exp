@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "chest-xray-pneumonia-test",
+  "predictions": "outputs/nickmuchi_vit-finetuned-chest-xray-pneumonia/predictions.jsonl",
+  "ground_truth": "outputs/nickmuchi_vit-finetuned-chest-xray-pneumonia/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/nickmuchi_vit-finetuned-chest-xray-pneumonia/metrics.json"
+}

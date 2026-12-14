@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "SD2.1 blurry/clean重建集",
+  "predictions": "outputs/WT-MM_vit-base-blur/predictions.jsonl",
+  "ground_truth": "outputs/WT-MM_vit-base-blur/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/WT-MM_vit-base-blur/metrics.json"
+}

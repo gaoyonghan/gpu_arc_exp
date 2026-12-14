@@ -1,0 +1,17 @@
+{
+  "model_id": "itorrento/iabditorrentoModel",
+  "model_path": "/models-liubingxin/itorrento_iabditorrentoModel/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-446f64f191236419/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2
+  },
+  "output": {
+    "predictions": "outputs/itorrento_iabditorrentoModel/predictions.jsonl"
+  }
+}

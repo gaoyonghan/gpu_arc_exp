@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "Llamastics四类外部集",
+  "predictions": "outputs/osanseviero_llama-alpaca-guanaco-vicuna/predictions.jsonl",
+  "ground_truth": "outputs/osanseviero_llama-alpaca-guanaco-vicuna/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/osanseviero_llama-alpaca-guanaco-vicuna/metrics.json"
+}

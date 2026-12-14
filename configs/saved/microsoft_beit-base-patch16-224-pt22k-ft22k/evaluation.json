@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/microsoft_beit-base-patch16-224-pt22k-ft22k/predictions.jsonl",
+  "ground_truth": "outputs/microsoft_beit-base-patch16-224-pt22k-ft22k/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/microsoft_beit-base-patch16-224-pt22k-ft22k/metrics.json"
+}

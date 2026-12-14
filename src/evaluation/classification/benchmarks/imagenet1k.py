@@ -21,17 +21,9 @@ class ImageNet1KAdapter:
         class_ids = {synset: index for index, synset in enumerate(synsets)}
         targets = {}
         with self.labels_csv.open(newline="", encoding="utf-8") as labels:
-            rows = csv.DictReader(labels)
-            fields = set(rows.fieldnames or ())
-            if {"ImageId", "PredictionString"} <= fields:
-                items = ((row["ImageId"], row["PredictionString"].split()[0]) for row in rows)
-            elif {"file_name", "wnid"} <= fields:
-                items = ((Path(row["file_name"]).stem, row["wnid"]) for row in rows)
-            else:
-                raise ValueError(f"Unsupported ImageNet labels CSV columns: {sorted(fields)}")
-            for sample_id, synset in items:
-                if sample_id in targets:
-                    raise ValueError(f"Duplicate ImageNet sample ID: {sample_id}")
+            for row in csv.DictReader(labels):
+                sample_id = row["ImageId"]
+                synset = row["PredictionString"].split()[0]
                 targets[sample_id] = class_ids[synset]
         return targets
 

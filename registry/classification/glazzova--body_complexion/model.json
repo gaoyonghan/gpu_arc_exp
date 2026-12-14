@@ -1,0 +1,86 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin",
+    "sha256": "fbe719a2cc79442f68d8213ddc917aacf9c0576f46a0a6be189c01bec9dc3508"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "microsoft/resnet-50",
+        "architectures": [
+          "ResNetForImageClassification"
+        ],
+        "depths": [
+          3,
+          4,
+          6,
+          3
+        ],
+        "downsample_in_first_stage": false,
+        "embedding_size": 64,
+        "hidden_act": "relu",
+        "hidden_sizes": [
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "id2label": {
+          "0": "skinny",
+          "1": "ordinary",
+          "2": "overweight",
+          "3": "hulk"
+        },
+        "label2id": {
+          "hulk": 3,
+          "ordinary": 1,
+          "overweight": 2,
+          "skinny": 0
+        },
+        "layer_type": "bottleneck",
+        "model_type": "resnet",
+        "num_channels": 3,
+        "out_features": [
+          "stage4"
+        ],
+        "out_indices": [
+          4
+        ],
+        "problem_type": "single_label_classification",
+        "stage_names": [
+          "stem",
+          "stage1",
+          "stage2",
+          "stage3",
+          "stage4"
+        ],
+        "torch_dtype": "float32",
+        "transformers_version": "4.32.1"
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "attention_bias_idxs"
+    ]
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ],
+  "hf_image_processor": {},
+  "forward": {
+    "unpack_inputs": true
+  }
+}

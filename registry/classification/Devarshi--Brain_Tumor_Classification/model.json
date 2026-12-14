@@ -1,12 +1,13 @@
 {
   "checkpoint": {
-    "type": "torch",
-    "file": "pytorch_model.bin"
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
+        "_name_or_path": "microsoft/swin-tiny-patch4-window7-224",
         "architectures": [
           "SwinForImageClassification"
         ],
@@ -55,24 +56,20 @@
         "torch_dtype": "float32",
         "transformers_version": "4.23.1",
         "use_absolute_embeddings": false,
-        "window_size": 7,
-        "num_labels": 4
+        "window_size": 7
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index"
-    ]
+    }
   },
   "preprocess": {
     "pixels": [
       {
         "type": "resize",
         "kwargs": {
-          "resample": 3,
           "size": [
             224,
             224
-          ]
+          ],
+          "resample": 3
         }
       },
       {

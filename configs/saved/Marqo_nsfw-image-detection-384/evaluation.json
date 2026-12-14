@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "SamoXXX/MV-VDB-photos-small",
+  "predictions": "outputs/Marqo_nsfw-image-detection-384/predictions.jsonl",
+  "ground_truth": "outputs/Marqo_nsfw-image-detection-384/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Marqo_nsfw-image-detection-384/metrics.json"
+}

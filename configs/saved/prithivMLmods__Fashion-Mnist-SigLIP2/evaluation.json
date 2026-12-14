@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "fashion-mnist-train-s5000-aligned",
+  "predictions": "outputs/prithivMLmods__Fashion-Mnist-SigLIP2/s5000-train/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/prithivMLmods__Fashion-Mnist-SigLIP2-s5000-train/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__Fashion-Mnist-SigLIP2/s5000-train/metrics.json"
+}

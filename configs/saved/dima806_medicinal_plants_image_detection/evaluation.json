@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Indian Medicinal Plants and Leaf Dataset（46簇子集）",
+  "predictions": "outputs/dima806_medicinal_plants_image_detection/predictions.jsonl",
+  "ground_truth": "outputs/dima806_medicinal_plants_image_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/dima806_medicinal_plants_image_detection/metrics.json"
+}

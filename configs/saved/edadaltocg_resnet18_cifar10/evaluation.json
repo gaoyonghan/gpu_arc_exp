@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "CIFAR-10",
+  "predictions": "outputs/edadaltocg_resnet18_cifar10/predictions.jsonl",
+  "ground_truth": "outputs/edadaltocg_resnet18_cifar10/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/edadaltocg_resnet18_cifar10/metrics.json"
+}

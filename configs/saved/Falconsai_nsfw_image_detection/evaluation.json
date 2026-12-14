@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "SamoXXX/MV-VDB-photos-small",
+  "predictions": "outputs/Falconsai_nsfw_image_detection/predictions.jsonl",
+  "ground_truth": "outputs/Falconsai_nsfw_image_detection/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Falconsai_nsfw_image_detection/metrics.json"
+}

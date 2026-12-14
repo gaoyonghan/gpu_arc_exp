@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "body-shape-v2-s5000-four-class-train",
+  "predictions": "outputs/glazzova__body_complexion/predictions.jsonl",
+  "ground_truth": "/datasets/arc_classification_prepared/glazzova__body_complexion/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/glazzova__body_complexion/metrics.json"
+}
