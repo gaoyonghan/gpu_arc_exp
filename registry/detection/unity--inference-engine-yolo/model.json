@@ -1,0 +1,94 @@
+{
+  "network": {
+    "type": "onnx_graph"
+  },
+  "checkpoint": {
+    "file": "weights/unity/inference-engine-yolo/models/yolov8n.onnx",
+    "labels_file": "weights/unity/inference-engine-yolo/data/classes.txt"
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "dtype": "float16"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "images",
+        "as_tensor": false
+      }
+    }
+  ],
+  "forward": {
+    "type": "run_graph"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BCN",
+        "index": "output0"
+      }
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "asset"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

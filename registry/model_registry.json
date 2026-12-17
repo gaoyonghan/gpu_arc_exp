@@ -1423,5 +1423,425 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/OSCF--TrapperAI-v02.2024/model.json"
+  },
+  "facebook/detr-resnet-50": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/facebook--detr-resnet-50/model.json"
+  },
+  "Ultralytics/YOLOv8": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Ultralytics--YOLOv8/model.json"
+  },
+  "omlab/VLM-FO1-3B-v01": {
+    "task": "detection",
+    "lineage": "sequence_grounding",
+    "recipe": "detection/omlab--VLM-FO1-3B-v01/model.json"
+  },
+  "allenai/WildDet3D": {
+    "task": "detection",
+    "lineage": "three_d_detection",
+    "recipe": "detection/allenai--WildDet3D/model.json"
+  },
+  "facebook/detr-resnet-101": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/facebook--detr-resnet-101/model.json"
+  },
+  "hustvl/yolos-tiny": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/hustvl--yolos-tiny/model.json"
+  },
+  "hustvl/yolos-small": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/hustvl--yolos-small/model.json"
+  },
+  "PekingU/rtdetr_r50vd": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PekingU--rtdetr_r50vd/model.json"
+  },
+  "Ultralytics/YOLO11": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Ultralytics--YOLO11/model.json"
+  },
+  "Ultralytics/YOLO26": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Ultralytics--YOLO26/model.json"
+  },
+  "microsoft/table-transformer-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/microsoft--table-transformer-detection/model.json"
+  },
+  "valentinafevu/yolos-fashionpedia": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/valentinafevu--yolos-fashionpedia/model.json"
+  },
+  "TahaDouaji/detr-doc-table-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/TahaDouaji--detr-doc-table-detection/model.json"
+  },
+  "Aryn/deformable-detr-DocLayNet": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/Aryn--deformable-detr-DocLayNet/model.json"
+  },
+  "nickmuchi/yolos-small-finetuned-license-plate-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/nickmuchi--yolos-small-finetuned-license-plate-detection/model.json"
+  },
+  "yainage90/fashion-object-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/yainage90--fashion-object-detection/model.json"
+  },
+  "PaddlePaddle/PP-DocLayoutV3_safetensors": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PaddlePaddle--PP-DocLayoutV3_safetensors/model.json"
+  },
+  "cmarkea/detr-layout-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/cmarkea--detr-layout-detection/model.json"
+  },
+  "PekingU/rtdetr_v2_r50vd": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PekingU--rtdetr_v2_r50vd/model.json"
+  },
+  "hustvl/yolos-base": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/hustvl--yolos-base/model.json"
+  },
+  "SenseTime/deformable-detr": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/SenseTime--deformable-detr/model.json"
+  },
+  "facebook/detr-resnet-101-dc5": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/facebook--detr-resnet-101-dc5/model.json"
+  },
+  "jozhang97/deta-swin-large": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/jozhang97--deta-swin-large/model.json"
+  },
+  "PekingU/rtdetr_r101vd_coco_o365": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PekingU--rtdetr_r101vd_coco_o365/model.json"
+  },
+  "microsoft/conditional-detr-resnet-50": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/microsoft--conditional-detr-resnet-50/model.json"
+  },
+  "PekingU/rtdetr_r50vd_coco_o365": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PekingU--rtdetr_r50vd_coco_o365/model.json"
+  },
+  "PekingU/rtdetr_v2_r101vd": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/PekingU--rtdetr_v2_r101vd/model.json"
+  },
+  "Yifeng-Liu/rt-detr-finetuned-for-satellite-image-roofs-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/Yifeng-Liu--rt-detr-finetuned-for-satellite-image-roofs-detection/model.json"
+  },
+  "ustc-community/dfine-small-coco": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/ustc-community--dfine-small-coco/model.json"
+  },
+  "ciasimbaya/ObjectDetection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/ciasimbaya--ObjectDetection/model.json"
+  },
+  "ustc-community/dfine-xlarge-coco": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/ustc-community--dfine-xlarge-coco/model.json"
+  },
+  "foduucom/stockmarket-pattern-detection-yolov8": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--stockmarket-pattern-detection-yolov8/model.json"
+  },
+  "foduucom/stockmarket-future-prediction": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--stockmarket-future-prediction/model.json"
+  },
+  "foduucom/table-detection-and-extraction": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--table-detection-and-extraction/model.json"
+  },
+  "keremberke/yolov5m-license-plate": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5m-license-plate/model.json"
+  },
+  "kadirnar/Yolov10": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/kadirnar--Yolov10/model.json"
+  },
+  "ultralyticsplus/yolov8s": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/ultralyticsplus--yolov8s/model.json"
+  },
+  "AdamCodd/YOLOv11n-face-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/AdamCodd--YOLOv11n-face-detection/model.json"
+  },
+  "morsetechlab/yolov11-license-plate-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/morsetechlab--yolov11-license-plate-detection/model.json"
+  },
+  "foduucom/plant-leaf-detection-and-classification": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--plant-leaf-detection-and-classification/model.json"
+  },
+  "qihoo360/360LayoutAnalysis": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/qihoo360--360LayoutAnalysis/model.json"
+  },
+  "keremberke/yolov5n-license-plate": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5n-license-plate/model.json"
+  },
+  "TommyNgx/YOLOv10-Fire-and-Smoke-Detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/TommyNgx--YOLOv10-Fire-and-Smoke-Detection/model.json"
+  },
+  "foduucom/thermal-image-object-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--thermal-image-object-detection/model.json"
+  },
+  "keremberke/yolov8s-table-extraction": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8s-table-extraction/model.json"
+  },
+  "iitolstykh/YOLO-Face-Person-Detector": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/iitolstykh--YOLO-Face-Person-Detector/model.json"
+  },
+  "kittendev/YOLOv8m-smoke-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/kittendev--YOLOv8m-smoke-detection/model.json"
+  },
+  "atalaydenknalbant/Yolov13": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/atalaydenknalbant--Yolov13/model.json"
+  },
+  "keremberke/yolov5n-construction-safety": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5n-construction-safety/model.json"
+  },
+  "keremberke/yolov8m-protective-equipment-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-protective-equipment-detection/model.json"
+  },
+  "jameslahm/yolov10n": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/jameslahm--yolov10n/model.json"
+  },
+  "jameslahm/yolov10x": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/jameslahm--yolov10x/model.json"
+  },
+  "Anzhc/Anzhcs_YOLOs": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Anzhc--Anzhcs_YOLOs/model.json"
+  },
+  "foduucom/product-detection-in-shelf-yolov8": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/foduucom--product-detection-in-shelf-yolov8/model.json"
+  },
+  "Armaggheddon/yolo11-document-layout": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Armaggheddon--yolo11-document-layout/model.json"
+  },
+  "armvectores/yolov8n_handwritten_text_detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/armvectores--yolov8n_handwritten_text_detection/model.json"
+  },
+  "corzent/yolo11x_watermark_detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/corzent--yolo11x_watermark_detection/model.json"
+  },
+  "Davidsv/CourtSide-Computer-Vision-v1": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Davidsv--CourtSide-Computer-Vision-v1/model.json"
+  },
+  "dronefreak/visdrone-yolov8s": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/dronefreak--visdrone-yolov8s/model.json"
+  },
+  "Enos-123/traffic-accident-detection-yolo11x": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Enos-123--traffic-accident-detection-yolo11x/model.json"
+  },
+  "ENOT-AutoDL/yolov8s_visdrone": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/ENOT-AutoDL--yolov8s_visdrone/model.json"
+  },
+  "Fuyucchi/yolov8_animeface": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Fuyucchi--yolov8_animeface/model.json"
+  },
+  "keremberke/yolov8m-plane-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-plane-detection/model.json"
+  },
+  "keremberke/yolov8n-table-extraction": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8n-table-extraction/model.json"
+  },
+  "mshamrai/yolov8x-visdrone": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/mshamrai--yolov8x-visdrone/model.json"
+  },
+  "RyanJames/yolo12l-person-seg": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/RyanJames--yolo12l-person-seg/model.json"
+  },
+  "Salesforce/GPA-GUI-Detector": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Salesforce--GPA-GUI-Detector/model.json"
+  },
+  "uisikdag/yolo-v8-football-players-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/uisikdag--yolo-v8-football-players-detection/model.json"
+  },
+  "yihong1120/Construction-Hazard-Detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/yihong1120--Construction-Hazard-Detection/model.json"
+  },
+  "keremberke/yolov5m-smoke": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5m-smoke/model.json"
+  },
+  "keremberke/yolov8n-hard-hat-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8n-hard-hat-detection/model.json"
+  },
+  "tech4humans/yolov8s-signature-detector": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/tech4humans--yolov8s-signature-detector/model.json"
+  },
+  "unity/inference-engine-yolo": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/unity--inference-engine-yolo/model.json"
+  },
+  "Xenova/detr-resnet-50": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/Xenova--detr-resnet-50/model.json"
+  },
+  "onnx-community/yolov10m": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/onnx-community--yolov10m/model.json"
+  },
+  "qualcomm/Yolo-X": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/qualcomm--Yolo-X/model.json"
+  },
+  "nvidia/nemotron-table-structure-v1": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/nvidia--nemotron-table-structure-v1/model.json"
+  },
+  "nvidia/nemotron-page-elements-v3": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/nvidia--nemotron-page-elements-v3/model.json"
+  },
+  "nvidia/nemotron-graphic-elements-v1": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/nvidia--nemotron-graphic-elements-v1/model.json"
+  },
+  "julianzu9612/RFDETR-Soccernet": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/julianzu9612--RFDETR-Soccernet/model.json"
+  },
+  "Roboflow/rf-detr-large": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/Roboflow--rf-detr-large/model.json"
+  },
+  "unity/inference-engine-blaze-face": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/unity--inference-engine-blaze-face/model.json"
+  },
+  "fcakyon/yolov5s-v7.0": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/fcakyon--yolov5s-v7.0/model.json"
+  },
+  "jameslahm/yoloe": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/jameslahm--yoloe/model.json"
   }
 }

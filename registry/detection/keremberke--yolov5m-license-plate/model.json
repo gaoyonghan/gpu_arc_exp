@@ -1,0 +1,106 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/keremberke/yolov5m-license-plate/best.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "85ad3c9fd28b57a24b0cb85b9017e8c6d2b523c09790ce5ac6f0afcad0471863",
+        "module_key": "model"
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "color": [
+          114,
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BNC",
+        "index": 0,
+        "objectness": true,
+        "class_count": "model"
+      }
+    },
+    {
+      "type": "combine_objectness"
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

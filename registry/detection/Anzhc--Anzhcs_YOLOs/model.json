@@ -1,0 +1,114 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/Anzhc/Anzhcs_YOLOs/Anzhc Face seg 640 v4 y11n.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "1e77ad7bd349babd8a4a90478bfc965348642b63a8d95d3b43ee13db42fd0a64",
+        "module_key": "model"
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "auto_stride": 32
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BCN",
+        "index": [
+          0,
+          0
+        ],
+        "class_count": "model",
+        "mask_coefficients": true
+      }
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.001
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "nonempty_masks",
+      "kwargs": {
+        "prototype_path": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}
