@@ -1,1 +1,1 @@
-"""Components for future detection recipes; v1 pipelines remain independently runnable."""
+"""Reusable detection stages selected by model recipes."""

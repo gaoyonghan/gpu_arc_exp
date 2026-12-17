@@ -1,0 +1,102 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/kadirnar/Yolov10/yolov10n.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "55e1563d55db0a2bf89446d30131f0462c23a56c87b9c73a64c2f73cb5959365",
+        "module_key": "model"
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "color": [
+          114,
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BCN",
+        "index": [
+          "one2one",
+          0
+        ],
+        "class_count": "model"
+      }
+    },
+    {
+      "type": "topk_candidates",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "topk_pairs",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

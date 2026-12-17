@@ -29,16 +29,12 @@ def main():
     if args.model_id:
         config["model_id"] = args.model_id
     if args.image_dir:
-        config["input"].pop("image_manifest", None)
         config["input"]["image_dir"] = str(args.image_dir)
     if args.recursive:
         config["input"]["recursive"] = True
     project_dir = Path(__file__).resolve().parent
     model_record = load_model_record(config["model_id"], project_dir)
-    try:
-        run = PIPELINES[model_record["task"]]
-    except KeyError as error:
-        parser.error(f"No inference pipeline registered for task: {model_record['task']}")
+    run = PIPELINES[model_record["task"]]
     output = args.output or Path(config["output"]["predictions"])
     if not output.is_absolute():
         output = project_dir / output

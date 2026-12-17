@@ -1,0 +1,97 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/Ultralytics/YOLO11/yolo11n.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "module_key": "model"
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BCN",
+        "index": 0,
+        "end_to_end": false
+      }
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

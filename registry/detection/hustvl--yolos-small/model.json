@@ -1,0 +1,113 @@
+{
+  "network": {
+    "type": "hf_detector",
+    "kwargs": {
+      "config_dir": "weights/hustvl/yolos-small",
+      "config": {
+        "use_pretrained_backbone": false
+      }
+    }
+  },
+  "checkpoint": {
+    "file": "weights/hustvl/yolos-small/model.safetensors",
+    "reader": {
+      "type": "safetensors"
+    },
+    "transforms": []
+  },
+  "preprocess": [
+    {
+      "type": "resize_shortest_edge",
+      "kwargs": {
+        "size": 800,
+        "max_size": 1333,
+        "resample": 2,
+        "size_divisor": 16
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "batch_pad"
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "pixel_values"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "query_outputs",
+      "kwargs": {
+        "scores": "logits",
+        "boxes": "pred_boxes"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "softmax"
+      }
+    },
+    {
+      "type": "drop_background"
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "config"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

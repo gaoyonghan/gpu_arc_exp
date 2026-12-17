@@ -1,0 +1,78 @@
+{
+  "checkpoint": {
+    "type": "grouped",
+    "parts": {
+      "image.": {
+        "type": "torch",
+        "file": "pytorch_model.bin"
+      },
+      "text.": {
+        "type": "torch",
+        "file": "text_classifier.pt"
+      }
+    }
+  },
+  "network": {
+    "encoder": {
+      "type": "timm",
+      "kwargs": {
+        "name": "fastvit_mci0",
+        "num_classes": 512
+      },
+      "weights_prefix": "image."
+    },
+    "heads": {
+      "similarity": {
+        "type": "prototype_head",
+        "kwargs": {
+          "in_features": 512,
+          "out_features": 1000,
+          "scale": 100.0
+        },
+        "weights_prefix": "text."
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "shortest_edge": 256
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            256,
+            256
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "similarity"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

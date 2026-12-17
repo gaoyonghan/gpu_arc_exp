@@ -13,7 +13,8 @@ def load_model(spec, model_path, runtime, build_network):
     model = build_network(spec['network'], weights, model_path)
     if weights:
         raise ValueError(f'Unconsumed checkpoint tensors: {list(weights)[:8]}')
-    return runtime.prepare_model(model.eval())
+    # Some networks materialize device-specific attention caches in eval().
+    return runtime.prepare_model(model).eval()
 
 
 def build_batch_preprocessor(spec, runtime):

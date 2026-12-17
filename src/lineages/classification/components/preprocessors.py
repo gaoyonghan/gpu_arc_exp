@@ -7,16 +7,45 @@ from PIL import Image
 from torchvision.transforms import functional as tv
 
 
-def resize(image, resample, size=None, shortest_edge=None, layout=None):
+def resize(image, resample, size=None, shortest_edge=None, layout=None, use_v2=False):
     if layout == 'chw':
-        return tv.resize(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
-                         tv.InterpolationMode(Image.Resampling(resample).name.lower()), antialias=True).numpy()
+        from torchvision.transforms.v2 import functional as tv2
+
+        resize_tensor = tv2.resize if use_v2 else tv.resize
+        mode = tv.InterpolationMode(Image.Resampling(resample).name.lower())
+        return resize_tensor(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
+                             mode, antialias=True).numpy()
     if isinstance(image, np.ndarray):
         image = Image.fromarray(np.ascontiguousarray(image))
     if shortest_edge is not None:
         w, h = image.size
         size = (shortest_edge, int(w * shortest_edge / h)) if h < w else (int(h * shortest_edge / w), shortest_edge)
     return image.resize((size[1], size[0]), Image.Resampling(resample))
+
+
+def batch_letterbox(images, size, stride, rect=True):
+    """Stride padding is possible only when the batch has a common shape."""
+    from ultralytics.data.augment import LetterBox
+
+    auto = rect and len({im.size for im in images}) == 1
+    transform = LetterBox(new_shape=(size, size), auto=auto, stride=stride)
+    return [transform(image=np.asarray(im)) for im in images]
+
+
+BATCH_OPERATIONS = {"batch_letterbox": batch_letterbox}
+
+
+def fit_long_edge(image, size, resample):
+    ratio = image.width / image.height
+    wh = (size, max(1, int(size / ratio))) if ratio > 1 else (max(1, int(size * ratio)), size)
+    return image.resize(wh, Image.Resampling(resample))
+
+
+def pad_square(image, color):
+    side = max(image.size)
+    canvas = Image.new(image.mode, (side, side), tuple(color))
+    canvas.paste(image, ((side - image.width) // 2, (side - image.height) // 2))
+    return canvas
 
 
 def center_crop(image, size, rounding="floor", layout=None):
@@ -76,6 +105,7 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
+    "fit_long_edge": fit_long_edge, "pad_square": pad_square,
     "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
     "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
     "rescale_normalize_fused": fused_normalize, "to_chw": to_chw,
@@ -87,9 +117,16 @@ OPERATIONS = {
 
 
 def build_preprocessor(steps):
+    batch_transform = None
+    if steps and steps[0]['type'] in BATCH_OPERATIONS:
+        first, *steps = steps
+        if first.get('enabled', True):
+            batch_transform = partial(BATCH_OPERATIONS[first['type']], **first.get('kwargs', {}))
     operations = [partial(OPERATIONS[s['type']], **s.get('kwargs', {})) for s in steps if s.get('enabled', True)]
 
     def prepare(images):
+        if batch_transform is not None:
+            images = batch_transform(images)
         batch = []
         for image in images:
             pixels = image

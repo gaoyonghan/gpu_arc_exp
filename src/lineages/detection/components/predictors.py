@@ -1,23 +1,18 @@
-"""One call in, native result out. The caller owns batching and inference_context."""
+"""Native model calls. Output selection and decoding belong to postprocessing."""
 
 
-def forward(model, *args, **kwargs):
-    return model(*args, **kwargs)
+def forward(model, inputs, input_mode='kwargs'):
+    if input_mode == 'kwargs':
+        return model(**inputs)
+    if input_mode == 'single':
+        return model(inputs)
+    raise ValueError(f'Unsupported forward input mode: {input_mode}')
 
 
-def run_graph(session, feeds, *, output_names=None):
-    return session.run(output_names, feeds)
+def generate(model, inputs, max_new_tokens, do_sample=False):
+    return model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=do_sample)
 
 
-def forward_first(model, inputs):
-    return forward(model, inputs)[0]
-
-
-OPERATIONS = {fn.__name__: fn for fn in (forward, run_graph, forward_first)}
-
-
-def graph_tensor_output(run, session, inputs):
-    """Convert the graph's single native array into the detector tensor contract."""
-    import torch
-    raw, = run(session, inputs)
-    return torch.from_numpy(raw)
+def run_graph(session, inputs, output_names=None):
+    names = output_names or [item.name for item in session.get_outputs()]
+    return dict(zip(names, session.run(names, inputs), strict=True))

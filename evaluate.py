@@ -25,12 +25,8 @@ def main():
     config["output"] = str(
         output_path if output_path.is_absolute() else project_dir / output_path
     )
-    task = config.get("task", "classification")
-    try:
-        evaluator = EVALUATORS[task]
-    except KeyError:
-        parser.error(f"No evaluator registered for task: {task}")
-    metrics = evaluator(config)
+    evaluate = EVALUATORS[config.get("task", "classification")]
+    metrics = evaluate(config)
     output = Path(config["output"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
