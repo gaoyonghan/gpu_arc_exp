@@ -2,11 +2,11 @@ import argparse
 from pathlib import Path
 
 from src.config import load_json
-from src.pipeline import classification
+from src.pipeline import classification, detection
 from src.registry import load_model_record
 
 
-PIPELINES = {"classification": classification.run}
+PIPELINES = {"classification": classification.run, "detection": detection.run}
 
 
 def main():

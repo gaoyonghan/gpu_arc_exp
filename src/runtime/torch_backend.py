@@ -1,10 +1,9 @@
-import torch
-
-
 class TorchBackend:
     """Runtime services delegated to the Torch build installed in the environment."""
 
     def __init__(self, device_config):
+        import torch
+
         # Keep the existing single-device form while allowing an explicit device list.
         if "devices" in device_config and "device" in device_config:
             raise ValueError("Set either runtime.device or runtime.devices, not both")
@@ -42,6 +41,8 @@ class TorchBackend:
 
     def prepare_model(self, model):
         """Place the model on the primary device and parallelize batches when requested."""
+        import torch
+
         model = model.to(self.device)
         if len(self.device_ids) > 1:
             model = torch.nn.DataParallel(
@@ -55,4 +56,5 @@ class TorchBackend:
         return batch.to(self.device)
 
     def inference_context(self):
+        import torch
         return torch.inference_mode()
