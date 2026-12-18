@@ -93,7 +93,7 @@
     {
       "type": "topk_pairs",
       "kwargs": {
-        "k": 900
+        "k": 10000
       }
     },
     {
@@ -101,6 +101,18 @@
     },
     {
       "type": "scale_normalized"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 100
+      }
     },
     {
       "type": "threshold",
@@ -112,6 +124,14 @@
       "type": "class_names",
       "kwargs": {
         "source": "config"
+      }
+    },
+    {
+      "type": "exclude_labels",
+      "kwargs": {
+        "names": [
+          "N/A"
+        ]
       }
     },
     {

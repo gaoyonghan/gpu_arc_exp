@@ -1,0 +1,8 @@
+{
+  "task": "detection",
+  "benchmark": "coco-example",
+  "predictions": "outputs/detection-predictions.jsonl",
+  "ground_truth": "/path/to/coco-ground-truth.json",
+  "metrics": ["bbox_ap", "bbox_ap50"],
+  "output": "outputs/detection-metrics.json"
+}

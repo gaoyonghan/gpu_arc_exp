@@ -289,6 +289,11 @@ def class_names(data, context, source, names=None):
     data['names'] = np.asarray([names[int(label)] for label in data['labels']])
 
 
+def exclude_labels(data, context, names):
+    """Drop explicitly reserved class names while preserving candidate order."""
+    _select(data, ~np.isin(data['names'], names))
+
+
 def detection_rows(data, context):
     rows = []
     for i, (box, score, index) in enumerate(zip(data['boxes'], data['scores'], data['indices'], strict=True)):
@@ -311,7 +316,7 @@ def detection_rows(data, context):
 OPERATIONS = {fn.__name__: fn for fn in (
     region_indices, activate, drop_background, combine_objectness, best_class, topk_pairs,
     positive_pairs, reading_order, sort_by_order, valid_boxes, grouped_order, nonempty_masks, add_anchor_centers,
-    threshold, cxcywh_to_xyxy, scale_normalized, undo_padding, clip, nms, numpy_nms, topk_candidates, topk, class_names,
+    threshold, cxcywh_to_xyxy, scale_normalized, undo_padding, clip, nms, numpy_nms, topk_candidates, topk, class_names, exclude_labels,
 )}
 
 

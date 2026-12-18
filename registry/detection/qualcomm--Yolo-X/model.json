@@ -63,7 +63,7 @@
       }
     },
     {
-      "type": "nms",
+      "type": "numpy_nms",
       "kwargs": {
         "iou": 0.7
       }

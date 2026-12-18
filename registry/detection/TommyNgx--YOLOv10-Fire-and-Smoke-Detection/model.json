@@ -22,7 +22,11 @@
           114,
           114,
           114
-        ]
+        ],
+        "batch_stride": 32,
+        "stride_pad": 0.5,
+        "rounding": "ceil",
+        "realized_scale": true
       }
     },
     {
@@ -72,7 +76,11 @@
       }
     },
     {
-      "type": "undo_padding"
+      "type": "undo_padding",
+      "kwargs": {
+        "uniform_height": true,
+        "fractional": false
+      }
     },
     {
       "type": "clip"

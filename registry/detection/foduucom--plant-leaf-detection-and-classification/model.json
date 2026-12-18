@@ -22,7 +22,12 @@
           114,
           114,
           114
-        ]
+        ],
+        "batch_stride": 32,
+        "stride_pad": 0.5,
+        "rounding": "ceil",
+        "realized_scale": true,
+        "downsample_area": true
       }
     },
     {
@@ -60,10 +65,7 @@
       }
     },
     {
-      "type": "best_class"
-    },
-    {
-      "type": "threshold",
+      "type": "positive_pairs",
       "kwargs": {
         "default": 0.25
       }
@@ -84,7 +86,11 @@
       }
     },
     {
-      "type": "undo_padding"
+      "type": "undo_padding",
+      "kwargs": {
+        "uniform_height": true,
+        "fractional": true
+      }
     },
     {
       "type": "clip"

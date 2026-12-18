@@ -60,7 +60,7 @@
       "type": "cxcywh_to_xyxy"
     },
     {
-      "type": "nms",
+      "type": "numpy_nms",
       "kwargs": {
         "iou": 0.7
       }

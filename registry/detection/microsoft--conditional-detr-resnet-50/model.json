@@ -82,14 +82,14 @@
     {
       "type": "activate",
       "kwargs": {
-        "mode": "softmax"
+        "mode": "sigmoid"
       }
     },
     {
-      "type": "drop_background"
-    },
-    {
-      "type": "best_class"
+      "type": "topk_pairs",
+      "kwargs": {
+        "k": 100
+      }
     },
     {
       "type": "cxcywh_to_xyxy"

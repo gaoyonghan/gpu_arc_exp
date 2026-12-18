@@ -91,10 +91,27 @@ def _resize_fixed(state, width, height, keep_ratio=False, resample=2, rounding='
     return state
 
 
+def _batch_canvas(images, width, height, stride, pad):
+    """Fit an aspect-preserving batch, then round the canvas up in stride units."""
+    sizes = np.array([image.size for image in images], dtype=np.float64)
+    scales = np.min(np.array([width, height]) / sizes, axis=1, keepdims=True)
+    extent = np.max(sizes * scales, axis=0)
+    return tuple(int(n) for n in np.ceil(extent / stride + pad) * stride)
+
+
 def _letterbox(state, width, height, color=(114, 114, 114), auto_stride=None, rounding='nearest',
-               downsample_area=False, realized_scale=False):
+               downsample_area=False, realized_scale=False, batch_stride=None, stride_pad=0):
     import cv2
 
+    if batch_stride is not None and auto_stride is not None:
+        raise ValueError("batch_stride and auto_stride are mutually exclusive")
+    if stride_pad < 0 or (stride_pad and not batch_stride):
+        raise ValueError("stride_pad requires a positive batch_stride and nonnegative padding")
+    canvas_w, canvas_h = width, height
+    if batch_stride is not None:
+        if batch_stride <= 0:
+            raise ValueError("batch_stride must be positive")
+        canvas_w, canvas_h = _batch_canvas(state['images'], width, height, batch_stride, stride_pad)
     result = []
     for image, geometry in zip(state['images'], state['geometry'], strict=True):
         old_w, old_h = image.size
@@ -103,7 +120,7 @@ def _letterbox(state, width, height, color=(114, 114, 114), auto_stride=None, ro
         w, h = min(width, int(quantize(old_w * scale))), min(height, int(quantize(old_h * scale)))
         interpolation = cv2.INTER_AREA if downsample_area and scale < 1 else cv2.INTER_LINEAR
         resized = cv2.resize(np.asarray(image), (w, h), interpolation=interpolation)
-        dw, dh = width - w, height - h
+        dw, dh = canvas_w - w, canvas_h - h
         if auto_stride is not None:
             dw, dh = dw % auto_stride, dh % auto_stride
         left, top = dw // 2, dh // 2
