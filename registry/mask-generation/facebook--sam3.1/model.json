@@ -1,0 +1,109 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "sam3.1_multiplex.pt"
+  },
+  "network": {
+    "type": "sam31",
+    "kwargs": {
+      "repo": "sam3",
+      "max_num_objects": 16,
+      "multiplex_count": 16,
+      "use_fa3": false,
+      "compile": false,
+      "warm_up": false,
+      "config": {
+        "vision_encoder": {
+          "img_size": 1008,
+          "pretrain_img_size": 336,
+          "patch_size": 14,
+          "embed_dim": 1024,
+          "depth": 32,
+          "num_heads": 16,
+          "mlp_ratio": 4.625,
+          "norm_layer": "LayerNorm",
+          "drop_path_rate": 0.1,
+          "qkv_bias": true,
+          "use_abs_pos": true,
+          "tile_abs_pos": true,
+          "global_att_blocks": [
+            7,
+            15,
+            23,
+            31
+          ],
+          "rel_pos_blocks": [],
+          "use_rope": true,
+          "use_interp_rope": true,
+          "window_size": 24,
+          "pretrain_use_cls_token": true,
+          "retain_cls_token": false,
+          "ln_pre": true,
+          "ln_post": false,
+          "return_interm_layers": false,
+          "bias_patch_embed": false
+        },
+        "text_encoder": {
+          "d_model": 256,
+          "width": 1024,
+          "heads": 16,
+          "layers": 24
+        }
+      },
+      "builder": "build_sam3_multiplex_video_predictor",
+      "bpe_path": "sam3/assets/bpe_simple_vocab_16e6.txt.gz",
+      "use_rope_real": true
+    }
+  },
+  "preprocess": {
+    "frames": [
+      {
+        "type": "native_video",
+        "kwargs": {
+          "image_size": 1008,
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    ],
+    "prompts": [
+      {
+        "type": "video-mask",
+        "kwargs": {
+          "initialization": "centroid_point"
+        }
+      }
+    ]
+  },
+  "forward": {
+    "track_later_objects": false
+  },
+  "postprocess": [
+    {
+      "type": "threshold",
+      "kwargs": {
+        "value": 0.5
+      }
+    },
+    {
+      "type": "decode_png",
+      "kwargs": {
+        "per_object": false
+      }
+    },
+    {
+      "type": "encode_mask",
+      "kwargs": {
+        "format": "coco_rle"
+      }
+    }
+  ]
+}

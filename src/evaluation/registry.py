@@ -1,2 +1,6 @@
-from src.evaluation.mask_generation.evaluator import evaluate
-EVALUATORS={"mask_generation":evaluate}
+from importlib import import_module
+
+
+EVALUATORS = {
+    "mask-generation": import_module("src.evaluation.mask-generation.evaluator").evaluate,
+}

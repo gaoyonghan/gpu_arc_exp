@@ -1,0 +1,108 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "finegrain",
+    "kwargs": {
+      "repo": "refiners",
+      "model_class": "BoxSegmenter",
+      "backbone": "MVANet",
+      "config": {
+        "embedding_dim": 128,
+        "n_logits": 1,
+        "depths": [
+          2,
+          2,
+          18,
+          2
+        ],
+        "num_heads": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "window_size": 12
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "crop_pad",
+        "kwargs": {
+          "margin": 0.05
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            1024,
+            1024
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "prompts": [
+      {
+        "type": "image-box"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "box_prompt"
+  },
+  "postprocess": [
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "restore_box",
+      "kwargs": {
+        "resample": 2
+      }
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "value": 128,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "encode_mask",
+      "kwargs": {
+        "format": "coco_rle"
+      }
+    }
+  ]
+}

@@ -1,82 +1,82 @@
 {
   "OpenIXCLab/SeC-4B": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/OpenIXCLab--SeC-4B/model.json"
+    "recipe": "mask-generation/OpenIXCLab--SeC-4B/model.json"
   },
   "Xenova/slimsam-77-uniform": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/Xenova--slimsam-77-uniform/model.json"
+    "recipe": "mask-generation/Xenova--slimsam-77-uniform/model.json"
   },
   "Zigeng/SlimSAM-uniform-77": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/Zigeng--SlimSAM-uniform-77/model.json"
+    "recipe": "mask-generation/Zigeng--SlimSAM-uniform-77/model.json"
   },
   "facebook/sam-vit-base": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/facebook--sam-vit-base/model.json"
+    "recipe": "mask-generation/facebook--sam-vit-base/model.json"
   },
   "facebook/sam-vit-huge": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/facebook--sam-vit-huge/model.json"
+    "recipe": "mask-generation/facebook--sam-vit-huge/model.json"
   },
   "facebook/sam-vit-large": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/facebook--sam-vit-large/model.json"
+    "recipe": "mask-generation/facebook--sam-vit-large/model.json"
   },
   "facebook/sam2-hiera-large": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/facebook--sam2-hiera-large/model.json"
+    "recipe": "mask-generation/facebook--sam2-hiera-large/model.json"
   },
   "facebook/sam2-hiera-tiny": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/facebook--sam2-hiera-tiny/model.json"
+    "recipe": "mask-generation/facebook--sam2-hiera-tiny/model.json"
   },
   "facebook/sam2.1-hiera-large": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/facebook--sam2.1-hiera-large/model.json"
+    "recipe": "mask-generation/facebook--sam2.1-hiera-large/model.json"
   },
   "facebook/sam3": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "text_guided_segmentation",
-    "recipe": "mask_generation/facebook--sam3/model.json"
+    "recipe": "mask-generation/facebook--sam3/model.json"
   },
   "facebook/sam3.1": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/facebook--sam3.1/model.json"
+    "recipe": "mask-generation/facebook--sam3.1/model.json"
   },
   "finegrain/finegrain-box-segmenter": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/finegrain--finegrain-box-segmenter/model.json"
+    "recipe": "mask-generation/finegrain--finegrain-box-segmenter/model.json"
   },
   "onnx-community/sam3-tracker-ONNX": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/onnx-community--sam3-tracker-ONNX/model.json"
+    "recipe": "mask-generation/onnx-community--sam3-tracker-ONNX/model.json"
   },
   "tiiuae/Falcon-Perception": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "text_guided_segmentation",
-    "recipe": "mask_generation/tiiuae--Falcon-Perception/model.json"
+    "recipe": "mask-generation/tiiuae--Falcon-Perception/model.json"
   },
   "wanglab/medsam-vit-base": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "prompted_image_segmentation",
-    "recipe": "mask_generation/wanglab--medsam-vit-base/model.json"
+    "recipe": "mask-generation/wanglab--medsam-vit-base/model.json"
   },
   "yonigozlan/EdgeTAM-hf": {
-    "task": "mask_generation",
+    "task": "mask-generation",
     "lineage": "video_object_segmentation",
-    "recipe": "mask_generation/yonigozlan--EdgeTAM-hf/model.json"
+    "recipe": "mask-generation/yonigozlan--EdgeTAM-hf/model.json"
   }
 }

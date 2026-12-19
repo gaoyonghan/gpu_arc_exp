@@ -25,7 +25,7 @@ def main():
     config["output"] = str(
         output_path if output_path.is_absolute() else project_dir / output_path
     )
-    evaluate = EVALUATORS[config.get("task", "mask_generation")]
+    evaluate = EVALUATORS[config.get("task", "classification")]
     metrics = evaluate(config)
     output = Path(config["output"])
     output.parent.mkdir(parents=True, exist_ok=True)

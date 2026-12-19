@@ -1,0 +1,40 @@
+{
+  "COCO-2017": {
+    "adapter": "coco2017",
+    "count": 244645
+  },
+  "SA-1B-val": {
+    "adapter": "sa1b",
+    "count": 1133700
+  },
+  "DAVIS-2017": {
+    "adapter": "davis2017"
+  },
+  "SeCVOS": {
+    "adapter": "secvos",
+    "count": 182
+  },
+  "SACo-Gold": {
+    "adapter": "saco_gold"
+  },
+  "FLARE22Train": {
+    "adapter": "flare22train",
+    "count": 65,
+    "count_field": "evaluation_records",
+    "cases": [
+      "FLARE22_Tr_0022.nii.gz",
+      "FLARE22_Tr_0025.nii.gz",
+      "FLARE22_Tr_0029.nii.gz",
+      "FLARE22_Tr_0040.nii.gz",
+      "FLARE22_Tr_0050.nii.gz"
+    ]
+  },
+  "PBench": {
+    "adapter": "pbench",
+    "count": 1930
+  },
+  "finegrain-product-masks-lite": {
+    "adapter": "finegrain",
+    "count": 120
+  }
+}

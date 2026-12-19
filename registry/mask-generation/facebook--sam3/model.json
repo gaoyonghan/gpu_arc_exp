@@ -1,0 +1,153 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "sam3.pt"
+  },
+  "network": {
+    "type": "gold",
+    "kwargs": {
+      "repo": "sam3",
+      "builder": "build_sam3_image_model",
+      "bpe_path": "sam3/assets/bpe_simple_vocab_16e6.txt.gz",
+      "enable_segmentation": true,
+      "enable_inst_interactivity": false,
+      "compile": false,
+      "config": {
+        "vision_encoder": {
+          "img_size": 1008,
+          "pretrain_img_size": 336,
+          "patch_size": 14,
+          "embed_dim": 1024,
+          "depth": 32,
+          "num_heads": 16,
+          "mlp_ratio": 4.625,
+          "norm_layer": "LayerNorm",
+          "drop_path_rate": 0.1,
+          "qkv_bias": true,
+          "use_abs_pos": true,
+          "tile_abs_pos": true,
+          "global_att_blocks": [
+            7,
+            15,
+            23,
+            31
+          ],
+          "rel_pos_blocks": [],
+          "use_rope": true,
+          "use_interp_rope": true,
+          "window_size": 24,
+          "pretrain_use_cls_token": true,
+          "retain_cls_token": false,
+          "ln_pre": true,
+          "ln_post": false,
+          "return_interm_layers": false,
+          "bias_patch_embed": false
+        },
+        "text_encoder": {
+          "d_model": 256,
+          "width": 1024,
+          "heads": 16,
+          "layers": 24
+        },
+        "decoder": {
+          "num_layers": 6,
+          "num_queries": 200,
+          "return_intermediate": true,
+          "box_refine": true,
+          "num_o2m_queries": 0,
+          "dac": true,
+          "boxRPB": "log",
+          "d_model": 256,
+          "frozen": false,
+          "interaction_layer": null,
+          "dac_use_selfatt_ln": true,
+          "resolution": 1008,
+          "stride": 14,
+          "use_act_checkpoint": true,
+          "presence_token": true
+        },
+        "mask_head": {
+          "hidden_dim": 256,
+          "upsampling_stages": 3,
+          "aux_masks": false,
+          "presence_head": false,
+          "dot_product_scorer": null,
+          "act_ckpt": true
+        }
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            1008,
+            1008
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "prompts": [
+      {
+        "type": "image-text"
+      }
+    ]
+  },
+  "forward": {
+    "autocast_dtype": "bfloat16"
+  },
+  "postprocess": [
+    {
+      "type": "filter_instances",
+      "kwargs": {
+        "confidence_threshold": 0.3
+      }
+    },
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "masks_logits"
+      }
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "value": 0.5
+      }
+    },
+    {
+      "type": "encode_mask",
+      "kwargs": {
+        "format": "coco_rle"
+      }
+    }
+  ]
+}

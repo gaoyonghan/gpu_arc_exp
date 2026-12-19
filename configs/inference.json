@@ -2,7 +2,7 @@
   "model_id": "facebook/sam-vit-base",
   "model_path": "models/facebook__sam-vit-base/weight",
   "input": {
-    "manifest": "outputs/facebook__sam-vit-base/prepared/requests.jsonl"
+    "manifest": "outputs/prepared/COCO-2017/requests.jsonl"
   },
   "runtime": {
     "backend": "torch",
@@ -10,6 +10,6 @@
     "batch_size": 1
   },
   "output": {
-    "predictions": "outputs/facebook__sam-vit-base/predictions.jsonl"
+    "predictions": "outputs/predictions.jsonl"
   }
 }

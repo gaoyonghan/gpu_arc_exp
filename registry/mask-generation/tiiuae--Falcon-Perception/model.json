@@ -1,0 +1,111 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "falcon",
+    "kwargs": {
+      "repo": "Falcon-Perception",
+      "config": {
+        "channel_size": 3,
+        "coord_dec_dim": 8192,
+        "coord_enc_dim": 512,
+        "coord_out_dim": 2048,
+        "coord_token_id": 240,
+        "dim": 1024,
+        "eos_id": 11,
+        "ffn_dim": 3072,
+        "head_dim": 128,
+        "image_cls_token_id": 244,
+        "image_reg_1_token_id": 245,
+        "image_reg_2_token_id": 246,
+        "image_reg_3_token_id": 247,
+        "image_reg_4_token_id": 248,
+        "img_end_id": 230,
+        "img_id": 227,
+        "img_row_sep_id": 228,
+        "img_start_id": 229,
+        "max_seq_len": 8192,
+        "n_heads": 16,
+        "n_kv_heads": 8,
+        "n_layers": 28,
+        "norm_eps": 1e-05,
+        "num_segm_layers": 3,
+        "perception_heads": true,
+        "rope_theta": 10000,
+        "seg_token_id": 262,
+        "segm_out_dim": 256,
+        "size_dec_dim": 8192,
+        "size_enc_dim": 512,
+        "size_out_dim": 2048,
+        "size_token_id": 241,
+        "spatial_patch_size": 16,
+        "temporal_patch_size": 1,
+        "vocab_size": 65536
+      },
+      "engine": {
+        "n_pages": 512,
+        "page_size": 128,
+        "max_batch_size": 32,
+        "prefill_length_limit": 8192,
+        "enable_hr_cache": true,
+        "max_hr_cache_entries": 8,
+        "max_image_size": 1024
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize_long_edge",
+        "kwargs": {
+          "min_dimension": 256,
+          "max_dimension": 1024,
+          "resample": 1
+        }
+      },
+      {
+        "type": "patchify",
+        "kwargs": {
+          "patch_size": 16,
+          "merge_size": 1
+        }
+      }
+    ],
+    "prompts": [
+      {
+        "type": "image-text"
+      }
+    ]
+  },
+  "forward": {
+    "dtype": "bfloat16",
+    "max_new_tokens": 2048,
+    "hr_upsample_ratio": 8,
+    "shrink_image": true,
+    "compile": true,
+    "cudagraph": true,
+    "coord_dedup_threshold": 0.01
+  },
+  "postprocess": [
+    {
+      "type": "resize_rle",
+      "kwargs": {
+        "resample": 0
+      }
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou_threshold": 0.5
+      }
+    },
+    {
+      "type": "encode_mask",
+      "kwargs": {
+        "format": "coco_rle"
+      }
+    }
+  ]
+}
