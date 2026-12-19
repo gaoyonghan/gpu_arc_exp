@@ -4,7 +4,7 @@
     "file": "weights/weights/model.safetensors"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "architectures": [
@@ -485,36 +485,43 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "MaskFormerImageProcessor",
-          "do_normalize": true,
-          "do_resize": true,
-          "ignore_index": 255,
-          "image_mean": [
-            0.48500001430511475,
-            0.4560000002384186,
-            0.4059999883174896
-          ],
-          "image_std": [
-            0.2290000021457672,
-            0.2239999920129776,
-            0.22499999403953552
-          ],
-          "size": {
-            "shortest_edge": 800,
-            "longest_edge": 1333
+          "config": {
+            "do_normalize": true,
+            "do_resize": true,
+            "ignore_index": 255,
+            "image_mean": [
+              0.48500001430511475,
+              0.4560000002384186,
+              0.4059999883174896
+            ],
+            "image_std": [
+              0.2290000021457672,
+              0.2239999920129776,
+              0.22499999403953552
+            ],
+            "size": {
+              "shortest_edge": 800,
+              "longest_edge": 1333
+            },
+            "size_divisibility": 32
           },
-          "size_divisibility": 32
+          "arguments": {}
         }
       }
     ]
   },
-  "forward": {},
+  "forward": {
+    "strategy": "direct",
+    "backend": "torch"
+  },
   "postprocess": [
     {
-      "type": "universal_panoptic",
+      "type": "decode_masks",
       "kwargs": {
+        "method": "universal_panoptic",
         "category_map": {
           "0": 1,
           "1": 2,

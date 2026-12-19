@@ -1,10 +1,10 @@
 {
   "checkpoint": {
     "type": "hf_pretrained",
-    "directory": "weights/weights"
+    "file": "weights/weights"
   },
   "network": {
-    "type": "clipseg",
+    "type": "hf_network",
     "kwargs": {
       "use_safetensors": true,
       "config": {
@@ -183,45 +183,96 @@
           "typical_p": 1.0,
           "use_bfloat16": false
         }
-      }
+      },
+      "model_class": "CLIPSegForImageSegmentation",
+      "config_class": "CLIPSegConfig"
     }
   },
   "preprocess": {
-    "pixels": [
+    "text": [
       {
-        "type": "hf_image_processor",
+        "type": "prepare_text",
         "kwargs": {
-          "processor_class": "ViTImageProcessor",
-          "do_normalize": true,
-          "do_rescale": true,
-          "do_resize": true,
-          "image_mean": [
-            0.485,
-            0.456,
-            0.406
-          ],
-          "image_std": [
-            0.229,
-            0.224,
-            0.225
-          ],
-          "resample": 2,
-          "rescale_factor": 0.00392156862745098,
-          "size": {
-            "height": 352,
-            "width": 352
-          }
+          "default": null
         }
       }
     ],
-    "tokenizer_path": "weights/weights"
+    "pixels": [
+      {
+        "type": "hf_processor",
+        "kwargs": {
+          "processor_class": "ViTImageProcessor",
+          "config": {
+            "do_normalize": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "image_mean": [
+              0.485,
+              0.456,
+              0.406
+            ],
+            "image_std": [
+              0.229,
+              0.224,
+              0.225
+            ],
+            "resample": 2,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "height": 352,
+              "width": 352
+            }
+          },
+          "arguments": {},
+          "tokenizer_path": "weights/weights",
+          "wrapper": "CLIPSegProcessor",
+          "tokenizer_class": "CLIPTokenizer"
+        }
+      }
+    ]
   },
   "forward": {
-    "output_field": "logits"
+    "strategy": "direct",
+    "backend": "torch",
+    "fp16_cuda": true
   },
   "postprocess": [
     {
-      "type": "resize_binary_mask",
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "reshape",
+      "kwargs": {
+        "unsqueeze": 1
+      }
+    },
+    {
+      "type": "resize",
+      "kwargs": {
+        "size": "original",
+        "implementation": "torch"
+      }
+    },
+    {
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "type": "activation",
+      "kwargs": {
+        "method": "sigmoid"
+      }
+    },
+    {
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.5
       }

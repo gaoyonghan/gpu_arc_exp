@@ -1,27 +1,36 @@
+"""Dataset-level intersection and union on the common mask format."""
+
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from src.config import load_json
-from src.evaluation.segmentation.benchmarks import cityscapes, prepare_ground_truth
-from src.evaluation.segmentation.instance_ap import score_instances
-from src.evaluation.segmentation.metrics import count_pixels, pixel_iou
-from src.evaluation.segmentation.region_ap import AP_METRICS, RegionAveragePrecision
-from src.lineages.segmentation.components.masks import (
-    decode_array,
-    lock_mask_directories,
-)
+from src.pipeline.segmentation import lock_mask_directories
 
-IGNORE_ID = 255
-BINARY_CLASSES = {0: "background", 1: "foreground"}
-BENCHMARKS = {
-    "cityscapes": (cityscapes.CLASS_NAMES, None),
-    "binary": (BINARY_CLASSES, 1),
-    "ppm100": (BINARY_CLASSES, 1),
-}
-INSTANCE_CLASSES = {"pothole": {0: "pothole"}}
+from .benchmarks import prepare_ground_truth
+
+
+def read_mask(path):
+    path = Path(path)
+    if path.suffix.lower() == ".npy":
+        data = np.load(path, allow_pickle=False)
+    elif path.suffix.lower() == ".png":
+        with Image.open(path) as image:
+            data = np.asarray(image)
+        if data.ndim != 2:
+            raise ValueError(f"Expected a single-channel PNG: {path}")
+    else:
+        raise ValueError(f"Unsupported mask format: {path}")
+    if (
+        data.ndim not in (2, 3)
+        or not data.size
+        or data.dtype.kind not in "biuf"
+        or not np.isfinite(data).all()
+    ):
+        raise ValueError(f"Invalid mask: {path}")
+    return data
 
 
 def _read_index(path, field):
@@ -39,98 +48,101 @@ def _read_index(path, field):
     return index
 
 
-def _read_mask(path):
-    if path.suffix == ".json":
-        return decode_array(load_json(path))
-    with Image.open(path) as image:
-        return np.asarray(image).reshape(image.height, image.width)
+def _histogram(data):
+    if data.dtype.kind in "bu" and data.itemsize <= 2:
+        counts = np.bincount(data.ravel())
+        return Counter({int(i): int(counts[i]) for i in np.flatnonzero(counts)})
+    values, counts = np.unique(data, return_counts=True)
+    return Counter(dict(zip(values.tolist(), counts.tolist(), strict=True)))
 
 
-def _read_instances(record, root):
-    if "mask" in record:
-        return load_json(root / record["mask"])
-    return record
-
-
-def _classes(categories):
-    return {int(key): value for key, value in categories.items()}
-
-
-def _score_pixels(config, targets, predictions, paired, reference):
-    benchmark = config["benchmark"]
-    if "categories" in reference:
-        classes = _classes(reference["categories"])
-        foreground_id = reference.get("foreground_id")
-    else:
-        classes, foreground_id = BENCHMARKS[benchmark]
-    iou_metric = "mIoU" if foreground_id is None else "IoU"
-    metrics = config.get("metrics", (iou_metric, *AP_METRICS))
-    targets_root = Path(config["ground_truth"]).parent
-    predictions_root = Path(config["predictions"]).parent
-    class_ids = sorted(classes)
-    dense_ids = {category: index for index, category in enumerate(class_ids)}
-    void_index = len(class_ids)
-    lookup = np.full(max(IGNORE_ID, max(class_ids)) + 1, void_index, dtype=np.int32)
-    lookup[class_ids] = np.arange(void_index)
-    class_count = void_index + 1
-    confusion = np.zeros((class_count, class_count), dtype=np.int64)
-    region_ap = None
-    if any(metric in AP_METRICS for metric in metrics):
-        ap_classes = (
-            classes
-            if foreground_id is None
-            else {foreground_id: classes[foreground_id]}
-        )
-        region_ap = RegionAveragePrecision(ap_classes)
+def _score_pixels(config, targets, predictions, paired):
+    reference = targets[paired[0]]
+    categories = reference.get("categories", config.get("categories", {}))
+    names = {int(key): name for key, name in categories.items()}
+    binary = config["benchmark"] in ("ppm100", "binary", "pothole")
+    foreground = config.get(
+        "foreground_id", reference.get("foreground_id", 1 if binary else None)
+    )
+    metrics = config.get("metrics", ["IoU" if foreground is not None else "mIoU"])
+    if not metrics or set(metrics) - {"IoU", "mIoU"} or config.get("instance_metrics"):
+        raise ValueError("Only IoU and mIoU are supported")
+    if "IoU" in metrics and foreground is None:
+        if not names:
+            foreground = 1
+        else:
+            raise ValueError("Specify foreground_id for foreground IoU")
+    ignored = config.get("ignore_index", 255)
+    intersection, union = Counter(), Counter()
     for identifier in paired:
-        target_path = targets_root / targets[identifier]["mask"]
-        target = _read_mask(target_path)
-        prediction = _read_mask(predictions_root / predictions[identifier]["mask"])
-        # Earlier Cityscapes indexes reference the dataset's raw label IDs.
-        if benchmark == "cityscapes" and target_path.suffix != ".json":
-            target = cityscapes.decode_target(target)
-        valid = target != IGNORE_ID
-
-        confusion += count_pixels(
-            lookup[prediction], lookup[target], valid, class_count
-        )
-        if region_ap is not None:
-            if target.ndim == 2:
-                region_ap.add(prediction, target, valid)
-            else:
-                for prediction_slice, target_slice, valid_slice in zip(
-                    prediction, target, valid, strict=True
+        gt = targets[identifier]
+        pred = predictions[identifier]
+        target = read_mask(Path(config["ground_truth"]).parent / gt["mask"])
+        prediction = read_mask(Path(config["predictions"]).parent / pred["mask"])
+        axes = gt.get("axes", "YX" if target.ndim == 2 else "ZYX")
+        if (
+            target.shape != prediction.shape
+            or pred.get("axes", axes) != axes
+            or target.ndim != len(axes)
+        ):
+            raise ValueError(f"{identifier}: target and prediction geometry differ")
+        if target.dtype.kind == "f" or prediction.dtype.kind == "f":
+            raise ValueError(
+                "IoU requires discrete labels. Add to_mask to the postprocessing steps"
+            )
+        if axes == "CYX":
+            ids = gt["class_ids"]
+            order = pred["class_ids"]
+            if (
+                len(set(ids)) != len(target)
+                or len(order) != len(target)
+                or set(order) != set(ids)
+            ):
+                raise ValueError(f"{identifier}: mismatched category channels")
+            for category, t in zip(ids, target, strict=True):
+                p = prediction[order.index(category)]
+                valid = t != ignored
+                if (
+                    np.any(t[valid] > 1)
+                    or np.any(p > 1)
+                    or np.any(t[valid] < 0)
+                    or np.any(p < 0)
                 ):
-                    region_ap.add(prediction_slice, target_slice, valid_slice)
-
-    scores, per_class = pixel_iou(confusion, dense_ids.get(foreground_id))
-    if foreground_id is None:
-        included = [
-            per_class[idx] for idx in range(void_index) if per_class[idx] is not None
-        ]
-        scores["mIoU"] = sum(included) / len(included) if included else None
-    if region_ap is not None:
-        scores.update(region_ap.scores())
-    result = {
-        "metrics": {metric: scores[metric] for metric in metrics},
+                    raise ValueError("CYX planes must contain binary labels")
+                intersection[category] += int(
+                    np.count_nonzero(valid & (t == 1) & (p == 1))
+                )
+                union[category] += int(np.count_nonzero(valid & ((t == 1) | (p == 1))))
+        else:
+            valid = target != ignored
+            t, p = target[valid], prediction[valid]
+            hits = _histogram(t[t == p])
+            intersection.update(hits)
+            union.update(_histogram(t))
+            union.update(_histogram(p))
+            union.subtract(hits)
+    ids = sorted(names or set(union).difference({ignored}))
+    scores = {
+        key: intersection[key] / union[key] if union[key] else None for key in ids
+    }
+    present = [value for value in scores.values() if value is not None]
+    available = {
+        "mIoU": sum(present) / len(present) if present else None,
+        "IoU": scores.get(foreground),
+    }
+    return {
+        "metrics": {name: available[name] for name in metrics},
         "per_class_iou": {
-            name: per_class[dense_ids[class_id]] for class_id, name in classes.items()
+            names.get(key, str(key)): value for key, value in scores.items()
         },
     }
-    if region_ap is not None:
-        result["mask_ap_protocol"] = "class_region_ap_v1"
-    return result
 
 
 def evaluate(config):
-    """Pair the prediction and ground-truth manifests by sample ID."""
     ground_truth = Path(config["ground_truth"])
-    predictions = Path(config["predictions"])
     if "ground_truth_source" in config and not ground_truth.is_file():
-        if not predictions.is_file():
-            raise FileNotFoundError(predictions)
         prepare_ground_truth(config, ground_truth)
-    with lock_mask_directories(ground_truth, predictions):
+    with lock_mask_directories(ground_truth, config["predictions"]):
         return _evaluate(config)
 
 
@@ -158,28 +170,5 @@ def _evaluate(config):
             "unexpected_predictions": unexpected,
         },
     }
-    targets_root = Path(config["ground_truth"]).parent
-    predictions_root = Path(config["predictions"]).parent
-    reference = targets[paired[0]]
-    if "mask" in reference and Path(reference["mask"]).suffix == ".json":
-        reference = _read_instances(reference, targets_root)
-    samples = (
-        (
-            _read_instances(targets[identifier], targets_root),
-            _read_instances(predictions[identifier], predictions_root),
-        )
-        for identifier in paired
-    )
-    if benchmark in INSTANCE_CLASSES or reference.get("encoding") == "coco_rle":
-        classes = _classes(reference.get("categories", INSTANCE_CLASSES.get(benchmark)))
-        scores = score_instances(samples, classes)
-        metrics = config.get("metrics", AP_METRICS)
-        result["metrics"] = {metric: scores[metric] for metric in metrics}
-        result["mask_ap_protocol"] = "coco_instance_ap"
-    else:
-        result.update(_score_pixels(config, targets, predictions, paired, reference))
-        if metrics := config.get("instance_metrics"):
-            classes = _classes(reference["instance_categories"])
-            scores = score_instances(samples, classes)
-            result["native_instance_metrics"] = {name: scores[name] for name in metrics}
+    result.update(_score_pixels(config, targets, predictions, paired))
     return result

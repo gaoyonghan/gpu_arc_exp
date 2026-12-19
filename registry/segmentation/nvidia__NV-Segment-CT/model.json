@@ -1,44 +1,65 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "weights/weights/vista3d_pretrained_model/model.safetensors"
+    "file": "weights/weights/vista3d_pretrained_model/model.safetensors",
+    "prefix": "network.",
+    "optional_prefix": true
   },
   "network": {
-    "type": "vista3d132",
+    "type": "local_constructor",
     "kwargs": {
-      "encoder_embed_dim": 48,
-      "in_channels": 1
+      "factory": "monai.networks.nets.vista3d132",
+      "arguments": {
+        "encoder_embed_dim": 48,
+        "in_channels": 1
+      }
+    },
+    "sources": {
+      "weights/vista_sliding_window.py": "6d33e5daa5d8ae579a47f1425c21a057688454e49f259e7e9983bc707c607d03"
     }
   },
   "preprocess": {
-    "crop_margin": 10,
-    "spacing_xyz_mm": [
-      1.5,
-      1.5,
-      1.5
-    ],
-    "hu_min": -963.8247715525971,
-    "hu_max": 1053.678477684517
+    "pixels": [
+      {
+        "type": "transform_volume",
+        "kwargs": {
+          "crop_margin": 10,
+          "spacing_xyz_mm": [
+            1.5,
+            1.5,
+            1.5
+          ],
+          "hu_min": -963.8247715525971,
+          "hu_max": 1053.678477684517
+        }
+      }
+    ]
   },
   "forward": {
-    "class_prompt": [
-      0,
-      3
-    ],
-    "window": {
-      "roi_size": [
-        128,
-        128,
-        128
+    "strategy": "sliding_window",
+    "backend": "torch",
+    "adapter": "class_prompt",
+    "function": "model.nvidia__NV-Segment-CT.weights.vista_sliding_window.sliding_window_inference",
+    "kwargs": {
+      "class_prompt": [
+        0,
+        3
       ],
-      "sw_batch_size": 1,
-      "overlap": 0.625,
-      "mode": "gaussian"
+      "window": {
+        "roi_size": [
+          128,
+          128,
+          128
+        ],
+        "sw_batch_size": 1,
+        "overlap": 0.625,
+        "mode": "gaussian"
+      }
     }
   },
   "postprocess": [
     {
-      "type": "restore_volume_mask",
+      "type": "restore_volume",
       "kwargs": {
         "foreground_channel": 1,
         "logit_threshold": 0.0

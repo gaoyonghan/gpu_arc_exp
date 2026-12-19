@@ -6,10 +6,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from pycocotools import mask as mask_api
 
-from src.lineages.segmentation.components.masks import encode_array, encode_instances
-
+from .. import ground_truth
 from . import cityscapes
 
 ATR_NAMES = (
@@ -74,22 +72,6 @@ BINARY_CLASSES = ("background", "foreground")
 ALPHA_DATASETS = {"P3M-10k", "PPM-100", "AnimeSeg", "Teeth"}
 INSTANCE_DATASETS = {"COCO", "Manga109", "PCB-Defect", "Pothole"}
 VOLUME_DATASETS = {"CAMUS", "MSD-Task09-Spleen", "OCTA"}
-
-
-def _instance(annotation, shape):
-    segmentation = annotation["segmentation"]
-    if isinstance(segmentation, list):
-        segmentation = mask_api.merge(mask_api.frPyObjects(segmentation, *shape))
-    elif isinstance(segmentation["counts"], list):
-        segmentation = mask_api.frPyObjects(segmentation, *shape)
-    if isinstance(segmentation["counts"], bytes):
-        segmentation = dict(segmentation, counts=segmentation["counts"].decode("ascii"))
-    return {
-        "category_id": annotation["category_id"],
-        "segmentation": segmentation,
-        "area": annotation.get("area", int(mask_api.area(segmentation))),
-        "iscrowd": annotation.get("iscrowd", 0),
-    }
 
 
 class Labels:
@@ -172,7 +154,10 @@ class Labels:
                 array = self.decode(raw)
 
         axes = "TYX" if self.name == "CAMUS" else None
-        payload = encode_array(array.astype(np.uint8), axes)
+        payload = {
+            "mask": array.astype(np.uint8),
+            "axes": axes or ("ZYX" if array.ndim == 3 else "YX"),
+        }
         payload.update(categories=self.classes, foreground_id=self.foreground)
         return payload
 
@@ -261,30 +246,28 @@ class Labels:
         image_id = metadata.get("annotation_image_id", metadata.get("image_id"))
         if image_id is None:
             image_id = int(row["source_sample_id"])
-        instance_asset = next(
-            (
-                asset
-                for asset in row["assets"]
-                if asset["role"] in {"instance_annotations", "ground_truth_annotations"}
-                or asset["path"].endswith("_annotations.coco.json")
-            ),
-            None,
-        )
-        path = instance_asset["path"]
-        images, records = self.dataset.coco(path)
-        image = images[image_id]
-        shape = image["height"], image["width"]
-        categories = self.dataset.json(path)["categories"]
-        if self.name == "Manga109":
-            categories = [entry for entry in categories if entry["name"] == "bubble"]
-        classes = {entry["id"]: entry["name"] for entry in categories}
-        instances = [
-            _instance(annotation, shape)
-            for annotation in records[image_id]
-            if annotation["category_id"] in classes and annotation.get("segmentation")
-        ]
         if self.view != "panoptic_semantic":
-            return dict(encode_instances(instances, shape), categories=classes)
+            instance_asset = next(
+                (
+                    asset
+                    for asset in row["assets"]
+                    if asset["role"]
+                    in {"instance_annotations", "ground_truth_annotations"}
+                    or asset["path"].endswith("_annotations.coco.json")
+                ),
+                None,
+            )
+            path = instance_asset["path"]
+            images, records = self.dataset.coco(path)
+            image = images[image_id]
+            shape = image["height"], image["width"]
+            categories = self.dataset.json(path)["categories"]
+            if self.name == "Manga109":
+                categories = [
+                    entry for entry in categories if entry["name"] == "bubble"
+                ]
+            classes = {entry["id"]: entry["name"] for entry in categories}
+            return ground_truth.instance_target(records[image_id], shape, classes)
         panoptic_path = assets["panoptic_annotations"][0]["path"]
         _, annotations = self.dataset.coco(panoptic_path)
         with self.dataset.image(assets["ground_truth"][0], "RGB") as image:
@@ -298,12 +281,4 @@ class Labels:
             entry["id"]: entry["name"]
             for entry in self.dataset.json(panoptic_path)["categories"]
         }
-        return dict(
-            encode_array(target),
-            categories=classes,
-            foreground_id=None,
-            instances=instances,
-            instance_categories={entry["id"]: entry["name"] for entry in categories},
-            segments_info=segments,
-            segment_ids=encode_array(ids),
-        )
+        return {"mask": target, "categories": classes, "axes": "YX"}

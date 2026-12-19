@@ -12,22 +12,49 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "grayscale_resize",
+        "type": "convert_color",
         "kwargs": {
-          "size": 512
+          "mode": "L"
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": 512,
+          "interpolation": "lanczos"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255
+        }
+      },
+      {
+        "type": "reshape",
+        "kwargs": {
+          "unsqueeze": -1
         }
       }
     ]
   },
   "forward": {
-    "type": "tensorflow_signature"
+    "strategy": "direct",
+    "backend": "tensorflow",
+    "adapter": "signature"
   },
   "postprocess": [
     {
-      "type": "tensorflow_alpha_plane"
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          -1
+        ]
+      }
     },
     {
-      "type": "binary_mask",
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.25,
         "operator": ">"

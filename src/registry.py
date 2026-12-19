@@ -4,34 +4,9 @@ from pathlib import Path
 from src.config import load_json
 
 LINEAGES = {
-    "semantic_segmentation": (
-        "src.lineages.segmentation.semantic_segmentation.pipeline",
-        "SemanticSegmentationLineage",
-    ),
-    "instance_panoptic_segmentation": (
-        "src.lineages.segmentation.instance_panoptic_segmentation.pipeline",
-        "InstancePanopticSegmentationLineage",
-    ),
-    "foreground_segmentation": (
-        "src.lineages.segmentation.foreground_segmentation.pipeline",
-        "ForegroundSegmentationLineage",
-    ),
-    "prompt_segmentation": (
-        "src.lineages.segmentation.prompt_segmentation.pipeline",
-        "PromptSegmentationPipeline",
-    ),
-    "temporal_segmentation": (
-        "src.lineages.segmentation.temporal_segmentation.pipeline",
-        "TemporalSegmentationPipeline",
-    ),
-    "volume_segmentation": (
-        "src.lineages.segmentation.volume_segmentation.pipeline",
-        "VolumeSegmentationPipeline",
-    ),
-    "geospatial_segmentation": (
-        "src.lineages.segmentation.geospatial_segmentation.pipeline",
-        "GeospatialSegmentationPipeline",
-    ),
+    "image_2d": ("src.lineages.segmentation.image_2d.pipeline", "Image2DLineage"),
+    "volume_3d": ("src.lineages.segmentation.volume_3d.pipeline", "Volume3DLineage"),
+    "video": ("src.lineages.segmentation.video.pipeline", "VideoLineage"),
 }
 
 

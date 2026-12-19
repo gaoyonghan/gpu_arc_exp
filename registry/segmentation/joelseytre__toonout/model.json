@@ -1,28 +1,71 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "weights/weights/birefnet_finetuned_toonout.pth"
+    "file": "weights/weights/birefnet_finetuned_toonout.pth",
+    "prefix": "module._orig_mod.",
+    "optional_prefix": true
   },
   "network": {
-    "type": "toonout",
-    "kwargs": {}
+    "type": "local_constructor",
+    "kwargs": {
+      "factory": "birefnet.BiRefNet",
+      "arguments": {
+        "bb_pretrained": false
+      },
+      "source_dir": "../ZhengPeng7__BiRefNet/weights"
+    },
+    "sources": {
+      "../ZhengPeng7__BiRefNet/weights/BiRefNet_config.py": "f38da8783d554cb4d84ad70f2171094c518d8ae184f9f941bef714d17f781711",
+      "../ZhengPeng7__BiRefNet/weights/birefnet.py": "e5a59141fe78a3b300d32b279b6ebf423c6f1498766d8c590a174fb397b31755"
+    }
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "imagenet_resize",
+        "type": "convert_color",
+        "kwargs": {
+          "mode": "RGB"
+        }
+      },
+      {
+        "type": "resize",
         "kwargs": {
           "size": 1024,
-          "resample": "BICUBIC"
+          "interpolation": "bicubic"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255,
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        }
+      },
+      {
+        "type": "transpose",
+        "kwargs": {
+          "axes": [
+            2,
+            0,
+            1
+          ]
         }
       }
     ]
   },
   "forward": {
-    "type": "torch_model",
-    "kwargs": {
-      "fp16_cuda": true
-    }
+    "strategy": "direct",
+    "backend": "torch",
+    "fp16_cuda": true
   },
   "postprocess": [
     {
@@ -34,16 +77,29 @@
       }
     },
     {
-      "type": "torch_resize_plane"
+      "type": "resize",
+      "kwargs": {
+        "implementation": "torch",
+        "size": "original"
+      }
     },
     {
-      "type": "torch_sigmoid"
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          1
+        ]
+      }
     },
     {
-      "type": "torch_to_numpy"
+      "type": "activation",
+      "kwargs": {
+        "method": "sigmoid"
+      }
     },
     {
-      "type": "binary_mask",
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.5,
         "operator": ">"

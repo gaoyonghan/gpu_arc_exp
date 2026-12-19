@@ -1,10 +1,10 @@
 {
   "checkpoint": {
     "type": "hf_pretrained",
-    "directory": "weights/weights"
+    "file": "weights/weights"
   },
   "network": {
-    "type": "sam",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "_name_or_path": "facebook/sam-vit-base",
@@ -28,53 +28,81 @@
           "model_type": "",
           "projection_dim": 512
         }
-      }
+      },
+      "model_class": "SamModel",
+      "config_class": "SamConfig"
     }
   },
   "preprocess": {
-    "pixels": [
+    "input_boxes": [
       {
-        "type": "hf_image_processor",
+        "type": "prepare_boxes",
         "kwargs": {
-          "processor_class": "SamImageProcessor",
-          "do_convert_rgb": true,
-          "do_normalize": true,
-          "do_pad": true,
-          "do_rescale": true,
-          "do_resize": true,
-          "image_mean": [
-            0.485,
-            0.456,
-            0.406
-          ],
-          "image_std": [
-            0.229,
-            0.224,
-            0.225
-          ],
-          "pad_size": {
-            "height": 1024,
-            "width": 1024
-          },
-          "resample": 2,
-          "rescale_factor": 0.00392156862745098,
-          "size": {
-            "longest_edge": 1024
-          }
+          "oracle_padding": 20,
+          "seed": 42
         }
       }
     ],
-    "pad_oracle_boxes": true,
-    "prompt_seed": 42
+    "pixels": [
+      {
+        "type": "hf_processor",
+        "kwargs": {
+          "processor_class": "SamImageProcessor",
+          "config": {
+            "do_convert_rgb": true,
+            "do_normalize": true,
+            "do_pad": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "image_mean": [
+              0.485,
+              0.456,
+              0.406
+            ],
+            "image_std": [
+              0.229,
+              0.224,
+              0.225
+            ],
+            "pad_size": {
+              "height": 1024,
+              "width": 1024
+            },
+            "resample": 2,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "longest_edge": 1024
+            }
+          },
+          "arguments": {},
+          "wrapper": "SamProcessor"
+        }
+      }
+    ]
   },
   "forward": {
-    "multimask_output": false
+    "strategy": "direct",
+    "backend": "torch",
+    "inputs": [
+      "pixel_values",
+      "input_boxes"
+    ],
+    "kwargs": {
+      "multimask_output": false
+    }
   },
   "postprocess": [
     {
-      "type": "restore_sam_masks",
+      "type": "decode_masks",
       "kwargs": {
+        "method": "prompt",
         "mask_threshold": 0.0
+      }
+    },
+    {
+      "type": "merge_masks",
+      "kwargs": {
+        "mode": "union"
       }
     }
   ]

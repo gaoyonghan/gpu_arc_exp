@@ -10,16 +10,42 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "modnet_resize",
+        "type": "convert_color",
         "kwargs": {
-          "short_edge": 512,
-          "stride": 32
+          "mode": "RGB"
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "shortest_edge": 512,
+          "divisor": 32,
+          "rounding": "floor"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255,
+          "mean": 0.5,
+          "std": 0.5
+        }
+      },
+      {
+        "type": "transpose",
+        "kwargs": {
+          "axes": [
+            2,
+            0,
+            1
+          ]
         }
       }
     ]
   },
   "forward": {
-    "type": "onnx_session"
+    "strategy": "direct",
+    "backend": "onnxruntime"
   },
   "postprocess": [
     {
@@ -31,10 +57,32 @@
       }
     },
     {
-      "type": "modnet_resize_alpha"
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          1
+        ]
+      }
     },
     {
-      "type": "binary_mask",
+      "type": "quantize"
+    },
+    {
+      "type": "resize",
+      "kwargs": {
+        "size": "original",
+        "interpolation": "bilinear"
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "divisor": 255
+      }
+    },
+    {
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.5
       }

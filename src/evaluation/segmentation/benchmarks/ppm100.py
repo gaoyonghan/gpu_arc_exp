@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from src.lineages.segmentation.components.dataset import sample_id
-from src.lineages.segmentation.components.masks import encode_array
+from src.pipeline import segmentation
 
 from ..ground_truth import write_gt
+from . import manifest
 
 
 def _labels(labels_dir, threshold):
@@ -16,7 +16,14 @@ def _labels(labels_dir, threshold):
             mask = (np.asarray(image.convert("L")) / 255.0 >= threshold).astype(
                 np.uint8
             )
-        yield sample_id(path, labels_dir), encode_array(mask)
+        yield (
+            segmentation.sample_id(path, labels_dir),
+            {
+                "mask": mask,
+                "categories": {0: "background", 1: "foreground"},
+                "foreground_id": 1,
+            },
+        )
 
 
 def write_ground_truth(labels_dir, output, threshold):
@@ -24,13 +31,11 @@ def write_ground_truth(labels_dir, output, threshold):
 
 
 def write_manifest_ground_truth(dataset, output, max_images=None):
-    from .manifest import write_manifest_ground_truth as write_dataset
-
-    return write_dataset(dataset, output, max_images)
+    return manifest.write_manifest_ground_truth(dataset, output, max_images)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Convert PPM-100 alpha to JSON masks")
+    parser = argparse.ArgumentParser(description="Convert PPM-100 alpha to masks")
     parser.add_argument(
         "--labels-dir",
         type=Path,

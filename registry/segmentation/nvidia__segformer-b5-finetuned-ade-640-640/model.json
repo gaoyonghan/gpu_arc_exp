@@ -4,7 +4,7 @@
     "file": "weights/weight/model.safetensors"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "architectures": [
@@ -384,33 +384,46 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "convert_color",
+        "kwargs": {
+          "mode": "RGB",
+          "exif_transpose": true
+        }
+      },
+      {
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "SegformerImageProcessor",
-          "do_normalize": true,
-          "do_resize": true,
-          "image_mean": [
-            0.485,
-            0.456,
-            0.406
-          ],
-          "image_std": [
-            0.229,
-            0.224,
-            0.225
-          ],
-          "resample": 2,
-          "size": {
-            "height": 640,
-            "width": 640
+          "config": {
+            "do_normalize": true,
+            "do_resize": true,
+            "image_mean": [
+              0.485,
+              0.456,
+              0.406
+            ],
+            "image_std": [
+              0.229,
+              0.224,
+              0.225
+            ],
+            "resample": 2,
+            "size": {
+              "height": 640,
+              "width": 640
+            },
+            "do_reduce_labels": true
           },
-          "do_reduce_labels": true
+          "arguments": {}
         }
       }
-    ],
-    "exif_transpose": true
+    ]
   },
-  "forward": {},
+  "forward": {
+    "strategy": "direct",
+    "backend": "torch",
+    "batch": true
+  },
   "postprocess": [
     {
       "type": "select_output",
@@ -419,7 +432,19 @@
       }
     },
     {
-      "type": "semantic_mask"
+      "type": "resize",
+      "kwargs": {
+        "size": "original",
+        "interpolation": "bilinear",
+        "implementation": "torch"
+      }
+    },
+    {
+      "type": "to_mask",
+      "kwargs": {
+        "method": "argmax",
+        "axis": 1
+      }
     }
   ]
 }

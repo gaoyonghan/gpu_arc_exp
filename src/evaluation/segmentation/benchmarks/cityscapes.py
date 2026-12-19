@@ -5,9 +5,10 @@ import numpy as np
 from cityscapesscripts.helpers.labels import labels
 from PIL import Image
 
-from src.evaluation.segmentation.ground_truth import write_gt
-from src.lineages.segmentation.components.dataset import sample_id
-from src.lineages.segmentation.components.masks import encode_array
+from src.pipeline import segmentation
+
+from .. import ground_truth
+from . import manifest
 
 LABEL_SUFFIX = "_gtFine_labelIds.png"
 CLASS_NAMES = {label.trainId: label.name for label in labels if not label.ignoreInEval}
@@ -28,23 +29,24 @@ def _labels(labels_dir):
         image_name = path.name.removesuffix(LABEL_SUFFIX) + "_leftImg8bit.png"
         with Image.open(path) as image:
             mask = decode_target(np.asarray(image))
-        yield sample_id(path.with_name(image_name), labels_dir), encode_array(mask)
+        yield (
+            segmentation.sample_id(path.with_name(image_name), labels_dir),
+            {"mask": mask, "categories": CLASS_NAMES},
+        )
 
 
 def write_ground_truth(labels_dir, output):
     """Convert official Cityscapes labels to evaluation train IDs."""
-    return write_gt(_labels(Path(labels_dir)), output)
+    return ground_truth.write_gt(_labels(Path(labels_dir)), output)
 
 
 def write_manifest_ground_truth(dataset, output, max_images=None):
-    from .manifest import write_manifest_ground_truth as write_dataset
-
-    return write_dataset(dataset, output, max_images)
+    return manifest.write_manifest_ground_truth(dataset, output, max_images)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert Cityscapes gtFine labelIds to JSON masks"
+        description="Convert Cityscapes gtFine labelIds to masks"
     )
     parser.add_argument(
         "--labels-dir",

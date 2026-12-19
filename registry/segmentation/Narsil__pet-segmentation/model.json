@@ -4,7 +4,7 @@
     "file": "weights/weights/tf_model.h5"
   },
   "network": {
-    "type": "keras_pets",
+    "type": "keras",
     "kwargs": {
       "compile": false
     }
@@ -18,26 +18,31 @@
             128,
             128
           ],
-          "method": "bilinear"
+          "implementation": "tensorflow"
         }
       },
       {
-        "type": "rescale",
+        "type": "normalize",
         "kwargs": {
-          "divisor": 255.0
+          "divisor": 255
         }
       }
     ]
   },
   "forward": {
-    "training": false
+    "strategy": "direct",
+    "backend": "tensorflow",
+    "kwargs": {
+      "training": false
+    },
+    "batch": true
   },
   "postprocess": [
     {
-      "type": "semantic_mask",
+      "type": "to_mask",
       "kwargs": {
-        "axis": -1,
-        "dtype": "uint8"
+        "method": "argmax",
+        "axis": -1
       }
     }
   ]

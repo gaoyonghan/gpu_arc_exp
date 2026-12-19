@@ -1,24 +1,56 @@
 {
   "checkpoint": {
-    "type": "torch",
-    "file": "weights/weights/model.safetensors"
+    "type": "safetensors",
+    "file": "weights/weights/model.safetensors",
+    "prefix": "net."
   },
   "network": {
-    "type": "isnet",
-    "kwargs": {}
+    "type": "local_constructor",
+    "kwargs": {
+      "factory": "isnet.ISNetDIS",
+      "arguments": {},
+      "source_dir": "weights"
+    },
+    "sources": {
+      "weights/isnet.py": "4d06b5df834b60724013bf0fa712c581f54b941b56892eb684be583fd7dd0e02"
+    }
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "anime_letterbox",
+        "type": "convert_color",
         "kwargs": {
-          "size": 640
+          "mode": "RGB"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255
+        }
+      },
+      {
+        "type": "letterbox",
+        "kwargs": {
+          "size": 640,
+          "rounding": "floor"
+        }
+      },
+      {
+        "type": "transpose",
+        "kwargs": {
+          "axes": [
+            2,
+            0,
+            1
+          ]
         }
       }
     ]
   },
   "forward": {
-    "type": "torch_model"
+    "strategy": "direct",
+    "backend": "torch"
   },
   "postprocess": [
     {
@@ -31,16 +63,35 @@
       }
     },
     {
-      "type": "torch_sigmoid"
+      "type": "activation",
+      "kwargs": {
+        "method": "sigmoid"
+      }
     },
     {
-      "type": "torch_alpha_plane"
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          1
+        ]
+      }
     },
     {
-      "type": "anime_restore_size"
+      "type": "crop",
+      "kwargs": {
+        "unpad": true
+      }
     },
     {
-      "type": "binary_mask",
+      "type": "resize",
+      "kwargs": {
+        "size": "original",
+        "implementation": "cv2"
+      }
+    },
+    {
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.5
       }

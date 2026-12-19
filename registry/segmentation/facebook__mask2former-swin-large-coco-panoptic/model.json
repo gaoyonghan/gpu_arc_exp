@@ -4,7 +4,7 @@
     "file": "weights/weights/pytorch_model.bin"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "_commit_hash": null,
@@ -2428,48 +2428,54 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "Mask2FormerImageProcessor",
-          "_max_size": 1333,
-          "do_normalize": true,
-          "do_rescale": true,
-          "do_resize": true,
-          "ignore_index": 255,
-          "image_mean": [
-            0.48500001430511475,
-            0.4560000002384186,
-            0.4059999883174896
-          ],
-          "image_std": [
-            0.2290000021457672,
-            0.2239999920129776,
-            0.22499999403953552
-          ],
-          "num_labels": 133,
-          "resample": 2,
-          "rescale_factor": 0.00392156862745098,
-          "size": {
-            "height": 384,
-            "width": 384
+          "config": {
+            "_max_size": 1333,
+            "do_normalize": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "ignore_index": 255,
+            "image_mean": [
+              0.48500001430511475,
+              0.4560000002384186,
+              0.4059999883174896
+            ],
+            "image_std": [
+              0.2290000021457672,
+              0.2239999920129776,
+              0.22499999403953552
+            ],
+            "num_labels": 133,
+            "resample": 2,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "height": 384,
+              "width": 384
+            },
+            "size_divisor": 32,
+            "do_reduce_labels": false
           },
-          "size_divisor": 32,
-          "do_reduce_labels": false
+          "arguments": {
+            "size": {
+              "shortest_edge": 800,
+              "longest_edge": 1333
+            }
+          }
         }
       }
-    ],
-    "arguments": {
-      "size": {
-        "shortest_edge": 800,
-        "longest_edge": 1333
-      }
-    }
+    ]
   },
-  "forward": {},
+  "forward": {
+    "strategy": "direct",
+    "backend": "torch"
+  },
   "postprocess": [
     {
-      "type": "universal_panoptic",
+      "type": "decode_masks",
       "kwargs": {
+        "method": "universal_panoptic",
         "category_map": {
           "0": 1,
           "1": 2,

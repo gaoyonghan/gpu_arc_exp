@@ -1,37 +1,88 @@
 {
   "checkpoint": {
-    "type": "ultralytics",
-    "file": "weights/weights/best.pt"
+    "type": "torchscript",
+    "file": "weights/weights/best.torchscript"
   },
   "network": {
-    "type": "yolo",
-    "kwargs": {
-      "task": "segment"
-    }
+    "type": "torchscript"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "ultralytics_letterbox",
+        "type": "convert_color",
         "kwargs": {
-          "imgsz": 1600
+          "mode": "RGB"
+        }
+      },
+      {
+        "type": "letterbox",
+        "kwargs": {
+          "size": 1600,
+          "stride": 32,
+          "value": 114
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255,
+          "implementation": "torch"
+        }
+      },
+      {
+        "type": "transpose",
+        "kwargs": {
+          "axes": [
+            2,
+            0,
+            1
+          ]
         }
       }
     ]
   },
   "forward": {
-    "conf": 0.001,
-    "iou": 0.7,
-    "max_det": 100,
-    "retina_masks": true
+    "strategy": "direct",
+    "backend": "torch"
   },
   "postprocess": [
     {
-      "type": "coco_instances",
+      "type": "select_candidates",
       "kwargs": {
-        "category_map": {
+        "method": "boxes",
+        "num_classes": 1,
+        "threshold": 0.25
+      }
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7,
+        "max_det": 100
+      }
+    },
+    {
+      "type": "decode_masks",
+      "kwargs": {
+        "method": "prototypes",
+        "retina": true
+      }
+    },
+    {
+      "type": "map_labels",
+      "kwargs": {
+        "label_map": {
           "0": 3
         }
+      }
+    },
+    {
+      "type": "merge_masks",
+      "kwargs": {
+        "mode": "union",
+        "classes": [
+          3
+        ]
       }
     }
   ]

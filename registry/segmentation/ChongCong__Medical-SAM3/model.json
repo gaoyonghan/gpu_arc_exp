@@ -1,24 +1,129 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "weights/weights/checkpoint_2D.pt"
+    "file": "weights/weights/checkpoint_2D.pt",
+    "key": "model",
+    "prefix": "detector.",
+    "optional_key": true,
+    "optional_prefix": true,
+    "mmap": true
   },
   "network": {
-    "type": "sam3_image",
-    "kwargs": {}
+    "type": "local_constructor",
+    "kwargs": {
+      "package": "sam3",
+      "factory": "model_builder.build_sam3_image_model",
+      "bpe": "weights/test-code/source/assets/bpe_simple_vocab_16e6.txt.gz",
+      "processor": "model.sam3_image_processor.Sam3Processor"
+    },
+    "sources": {
+      "weights/sam3/__init__.py": "7e0230eec57e2f971e43b01f97d73ce41ad6b7f5ec5e84789c5f1084b18abf57",
+      "weights/sam3/logger.py": "6302f835a35a2d525ca3b2c11254f58ccbd0516939501cc5fa300ec40bea41fd",
+      "weights/sam3/model/__init__.py": "1fa111b4a36c70d6045443ad170ece96b33f148c21e366ae5e3f5502f9717371",
+      "weights/sam3/model/act_ckpt_utils.py": "3ea2eef843dd933560475d6caadb6b658297e17aee1e846294646b250d552b70",
+      "weights/sam3/model/box_ops.py": "c80e8b2cf1b4c423941434502c7e0bd720d323d1d1b0cd731ec75bf570c61171",
+      "weights/sam3/model/data_misc.py": "55139e6fbabb95fe34b0bf69601b9e7fafdcf641bca3083372113b4c598dac42",
+      "weights/sam3/model/decoder.py": "66af58ae65e8bc33ff462b3998f9c1cee46caae0534116ca9e6bd56bb15ce051",
+      "weights/sam3/model/edt.py": "e59289d361ee9ade6f9bcbd42dfd834a939b86ee25ee150a799e2857e4bcb986",
+      "weights/sam3/model/encoder.py": "1c172403b4e7929dff83d2874eb72807c0288e45ff5318c2e037a25e35906d79",
+      "weights/sam3/model/geometry_encoders.py": "1d892fa93fd4e47e67d51212cd71dbaf9f7212cfb662003a6c01d4d360ce6a3f",
+      "weights/sam3/model/io_utils.py": "0b9527319b5ffcace003caf9e38718be9ac4b5889e5f8b52400b78dc8a778f7d",
+      "weights/sam3/model/maskformer_segmentation.py": "93478a42ae4b12c135fe62d540810784a6d59fd97528b7362e5f0808cac89fe5",
+      "weights/sam3/model/memory.py": "4792390adb1c3de5701f0268c5b22777698a5628074695b3bd023bc1bb51b8a1",
+      "weights/sam3/model/model_misc.py": "0165a29a44efefdd7a56a8b135faef7a0158f162fe985ccbcf617a8ea15d7006",
+      "weights/sam3/model/necks.py": "510c00d3ddeccafc78ce94320df8e40e0ca64f97b462b52d28b57c5fa3cb5a45",
+      "weights/sam3/model/position_encoding.py": "aab5dfd4aae8678128dbd4a7dc1b559982721862ed216693e5ead2abba9e8380",
+      "weights/sam3/model/sam1_task_predictor.py": "4d2b72671a19d1e6a57fab5d5fe0a8f1e6c90badc184e7a4890555f98831dcf9",
+      "weights/sam3/model/sam3_image.py": "e6de24af22e638e9275046319690eb8c76d10eaa1d1a09846a54db4f90e4f266",
+      "weights/sam3/model/sam3_image_processor.py": "0b7c7af8d23bd0cd29279865320f80b5bc84c7caf3c6ff6d8d563658e9aa52f7",
+      "weights/sam3/model/sam3_tracker_base.py": "ad06ba6a7c90cb72e6c2b5d76ec9ddfe51eacf22904aa4b78530304f072e209e",
+      "weights/sam3/model/sam3_tracker_utils.py": "fa531d665dffb7d22d1af160af72a0fdf87393456c8e6165a21fd6f13033d29c",
+      "weights/sam3/model/sam3_tracking_predictor.py": "2b1da3c9ad91ca3c46e653ed08f68eb2e23ff171225fe9dac3d6b9beb0f43974",
+      "weights/sam3/model/sam3_video_base.py": "ac63f39abb4fcfc7b9b746faff04f4a0c08100a96577f90e6c068ea342c5cb36",
+      "weights/sam3/model/sam3_video_inference.py": "b297090e65d92d5a0bffed11fe26025323e366aec18036c3af5d6a33bed61abd",
+      "weights/sam3/model/sam3_video_predictor.py": "d17bfc55a9ffdad5b69231ad8eecb26bb5cdccf72824f73a89bbf2c16ccf9ab1",
+      "weights/sam3/model/sam3_video_training_model.py": "0f43184fad278fae3e028c429991c636dbe434587925ac7eba71136d74087aa9",
+      "weights/sam3/model/text_encoder_ve.py": "fe1ab7f22769b18b71cc85ec518bb54eb51ca20e499cb97358401b1245948213",
+      "weights/sam3/model/tokenizer_ve.py": "b8de310c1ed17b730736adec9eb6623fd68f19a779bb787260f8c1c473884f2a",
+      "weights/sam3/model/utils/__init__.py": "2f8defde9c530d8eb9f99cd91b7739a16033148e48f225a8bb7b5a9a059e27ce",
+      "weights/sam3/model/utils/misc.py": "5ce90b3757c048434a3f97b5911a589f9b270d33a4bbaf543cf29cc84727d10d",
+      "weights/sam3/model/utils/sam1_utils.py": "6efa4eee46a9ca8ad0d05cabd8e38bb9a06424032f2184a7a4853825c9cfd599",
+      "weights/sam3/model/utils/sam2_utils.py": "4b097667e76e21ccd71d7d1c4b33ebe0a79741fb29a33cf8a7bdd5611dfb98e7",
+      "weights/sam3/model/vitdet.py": "457759713b4577d0871e6f2709c85548b94b4bcf73d7dd329becf9d8cfc04eb8",
+      "weights/sam3/model/vl_combiner.py": "fd024232220073ce250f23a87825eab0880d1adf92e61473e9a569b146714908",
+      "weights/sam3/model_builder.py": "b69e917f37acc2ac108478323bd1b879ce763bf2a9d8035fb9bbb3a9c89a181a",
+      "weights/sam3/perflib/__init__.py": "7cae71169245da70023b817c405d689cc497e7c699851b2ed52fd00d2998c6d6",
+      "weights/sam3/perflib/compile.py": "ab976a82638e67056c27a9777155f9f281921d677a2bd6a581f68c905d97d8ad",
+      "weights/sam3/perflib/connected_components.py": "44e4561f7ca797ebdf1e7b86f299fa8baa7b16da26ae703f35a286695ad24c90",
+      "weights/sam3/perflib/fa3.py": "e49c803b357c7313b340f76f09141bf677d552836833deb8202178fd41599799",
+      "weights/sam3/perflib/masks_ops.py": "59a5fb72f9f72d0fa8d1d914ceb6ba8d40508f6d2cc55e56fbae58a05fe95338",
+      "weights/sam3/perflib/nms.py": "53a462edae330581edf719e1aba1845f0b83a5c4179a5522cb9e74d44dbdda02",
+      "weights/sam3/perflib/triton/connected_components.py": "f883b101a5e5114d9aacc7f36f8dd918bf1fa6efcf6ade27e391dacb335e9388",
+      "weights/sam3/perflib/triton/nms.py": "b09ef33cb5c683b661caa3470b39675cbb87a76022c460ed67047cddc0dce7d3",
+      "weights/sam3/sam/__init__.py": "da73a34092371ebffe4fda140de33a65935d2b287b5f5dc5ae6af4568636fc49",
+      "weights/sam3/sam/common.py": "0125ea461f17391c11bf27768eef955ce9395c90ff9f6f9420e7c1bf35f474c0",
+      "weights/sam3/sam/mask_decoder.py": "70e9ec80363d6274a7460f534eb59bd9ba6419d085791e3c76b3de4ab1319656",
+      "weights/sam3/sam/prompt_encoder.py": "fe86875fced4729bf90ac1a26e8f3a7c718d183537a61b73966bd7bb35b8fe41",
+      "weights/sam3/sam/rope.py": "c0e5675f65779ce21ffd7bc8f59e87d0ececf4cd742b10b7ec481c0abb558a11",
+      "weights/sam3/sam/transformer.py": "10623212936e268ecc3605318ca3399c95da97a05f67877c4d0261dc04afb784",
+      "weights/sam3/train/__init__.py": "1fa111b4a36c70d6045443ad170ece96b33f148c21e366ae5e3f5502f9717371",
+      "weights/sam3/train/data/__init__.py": "1fa111b4a36c70d6045443ad170ece96b33f148c21e366ae5e3f5502f9717371",
+      "weights/sam3/train/data/coco_json_loaders.py": "7e461efe767d07368fdc86f7ce417cd5a4710097dee63a295ca33a2eb1130cde",
+      "weights/sam3/train/data/collator.py": "5403615fcd110065bcbbb0bdd5e4ab7a4ae4ad20b27cf3ab051268918f0f0efa",
+      "weights/sam3/train/data/sam3_image_dataset.py": "7959e69e702619bff0aa4cfe01e02ec1fe686203a77ff4ecdafb10d820cd3e27",
+      "weights/sam3/train/masks_ops.py": "496749fa110d792a4c012b3b7256a4e79ffd0350544b2dbac70ee7db804761ce",
+      "weights/sam3/train/matcher.py": "334a570868ec98ea058d15b63e90ad98987477736e7bac454638dbc017d4980a",
+      "weights/sam3/visualization_utils.py": "bc236559b8af944465fc5d51ee46f9dab33510267981129c2e8fe0260497e5fb"
+    }
   },
   "preprocess": {
-    "bpe": "weights/test-code/source/assets/bpe_simple_vocab_16e6.txt.gz",
-    "text_prompt": "Polyp"
+    "pixels": [
+      {
+        "type": "convert_color",
+        "kwargs": {
+          "mode": "RGB"
+        }
+      }
+    ],
+    "text": [
+      {
+        "type": "prepare_text",
+        "kwargs": {
+          "default": "Polyp"
+        }
+      }
+    ],
+    "boxes": [
+      {
+        "type": "prepare_boxes",
+        "kwargs": {
+          "optional": true,
+          "format": "normalized_cxcywh"
+        }
+      }
+    ]
   },
   "forward": {
-    "positive_box_label": true
+    "strategy": "stateful",
+    "backend": "torch",
+    "adapter": "image_prompts",
+    "kwargs": {
+      "positive_box_label": true
+    },
+    "matmul_precision": "high"
   },
   "postprocess": [
     {
-      "type": "best_mask_by_score",
+      "type": "select_candidates",
       "kwargs": {
+        "method": "best",
         "confidence_threshold": 0.1
+      }
+    },
+    {
+      "type": "merge_masks",
+      "kwargs": {
+        "mode": "union"
       }
     }
   ]

@@ -4,7 +4,7 @@
     "file": "weights/weight/model.safetensors"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "_commit_hash": null,
@@ -2462,50 +2462,76 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "convert_color",
+        "kwargs": {
+          "mode": "RGB",
+          "exif_transpose": true
+        }
+      },
+      {
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "Mask2FormerImageProcessor",
-          "_max_size": 2560,
-          "do_normalize": true,
-          "do_rescale": true,
-          "do_resize": true,
-          "ignore_index": 255,
-          "image_mean": [
-            0.48500001430511475,
-            0.4560000002384186,
-            0.4059999883174896
-          ],
-          "image_std": [
-            0.2290000021457672,
-            0.2239999920129776,
-            0.22499999403953552
-          ],
-          "num_labels": 150,
-          "resample": 2,
-          "rescale_factor": 0.00392156862745098,
-          "size": {
-            "height": 384,
-            "width": 384
+          "config": {
+            "_max_size": 2560,
+            "do_normalize": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "ignore_index": 255,
+            "image_mean": [
+              0.48500001430511475,
+              0.4560000002384186,
+              0.4059999883174896
+            ],
+            "image_std": [
+              0.2290000021457672,
+              0.2239999920129776,
+              0.22499999403953552
+            ],
+            "num_labels": 150,
+            "resample": 2,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "height": 384,
+              "width": 384
+            },
+            "size_divisor": 32,
+            "do_reduce_labels": false
           },
-          "size_divisor": 32,
-          "do_reduce_labels": false
+          "arguments": {
+            "size": {
+              "shortest_edge": 640,
+              "longest_edge": 2560
+            }
+          }
         }
       }
-    ],
-    "exif_transpose": true,
-    "arguments": {
-      "size": {
-        "shortest_edge": 640,
-        "longest_edge": 2560
-      }
-    }
+    ]
   },
-  "forward": {},
+  "forward": {
+    "strategy": "direct",
+    "backend": "torch"
+  },
   "postprocess": [
     {
-      "type": "query_semantic",
+      "type": "decode_masks",
       "kwargs": {
+        "method": "queries",
         "crop_padding": true
+      }
+    },
+    {
+      "type": "resize",
+      "kwargs": {
+        "size": "original",
+        "implementation": "torch"
+      }
+    },
+    {
+      "type": "to_mask",
+      "kwargs": {
+        "method": "argmax",
+        "axis": 1
       }
     }
   ]

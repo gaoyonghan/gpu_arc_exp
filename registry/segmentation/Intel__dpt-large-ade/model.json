@@ -4,7 +4,7 @@
     "file": "weights/weight/Intel__dpt-large-ade/pytorch_model.bin"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "architectures": [
@@ -363,44 +363,55 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "convert_color",
+        "kwargs": {
+          "mode": "RGB",
+          "exif_transpose": true
+        }
+      },
+      {
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "DPTImageProcessor",
-          "do_normalize": true,
-          "do_resize": true,
-          "ensure_multiple_of": 1,
-          "image_mean": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "image_std": [
-            0.5,
-            0.5,
-            0.5
-          ],
-          "keep_aspect_ratio": false,
-          "resample": 2,
-          "size": {
-            "height": 480,
-            "width": 480
+          "config": {
+            "do_normalize": true,
+            "do_resize": true,
+            "ensure_multiple_of": 1,
+            "image_mean": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "image_std": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "keep_aspect_ratio": false,
+            "resample": 2,
+            "size": {
+              "height": 480,
+              "width": 480
+            }
+          },
+          "arguments": {
+            "size": {
+              "height": 480,
+              "width": 480
+            },
+            "keep_aspect_ratio": true,
+            "ensure_multiple_of": 32,
+            "resample": 3
           }
         }
       }
-    ],
-    "exif_transpose": true,
-    "arguments": {
-      "size": {
-        "height": 480,
-        "width": 480
-      },
-      "keep_aspect_ratio": true,
-      "ensure_multiple_of": 32,
-      "resample": 3
-    }
+    ]
   },
   "forward": {
-    "type": "dpt_rectangular"
+    "strategy": "direct",
+    "backend": "torch",
+    "adapter": "dpt_rectangular",
+    "batch": true
   },
   "postprocess": [
     {
@@ -410,9 +421,18 @@
       }
     },
     {
-      "type": "semantic_mask",
+      "type": "resize",
       "kwargs": {
-        "mode": "bicubic"
+        "size": "original",
+        "interpolation": "bicubic",
+        "implementation": "torch"
+      }
+    },
+    {
+      "type": "to_mask",
+      "kwargs": {
+        "method": "argmax",
+        "axis": 1
       }
     }
   ]

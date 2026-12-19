@@ -1,53 +1,91 @@
 {
   "checkpoint": {
-    "type": "torch",
-    "file": "weights/weights"
+    "type": "safetensors",
+    "file": "weights/weights/model.safetensors"
   },
   "network": {
-    "type": "rmbg14",
+    "type": "local_constructor",
     "kwargs": {
-      "config": {
-        "_name_or_path": "briaai/RMBG-1.4",
-        "architectures": [
-          "BriaRMBG"
-        ],
-        "auto_map": {
-          "AutoConfig": "MyConfig.RMBGConfig",
-          "AutoModelForImageSegmentation": "briarmbg.BriaRMBG"
-        },
-        "custom_pipelines": {
-          "image-segmentation": {
-            "impl": "MyPipe.RMBGPipe",
-            "pt": [
-              "AutoModelForImageSegmentation"
-            ],
-            "tf": [],
-            "type": "image"
-          }
-        },
-        "in_ch": 3,
-        "model_type": "SegformerForSemanticSegmentation",
-        "out_ch": 1,
-        "torch_dtype": "float32",
-        "transformers_version": "4.38.0.dev0"
-      }
+      "factory": "briarmbg.BriaRMBG",
+      "arguments": {
+        "config": {
+          "_name_or_path": "briaai/RMBG-1.4",
+          "architectures": [
+            "BriaRMBG"
+          ],
+          "auto_map": {
+            "AutoConfig": "MyConfig.RMBGConfig",
+            "AutoModelForImageSegmentation": "briarmbg.BriaRMBG"
+          },
+          "custom_pipelines": {
+            "image-segmentation": {
+              "impl": "MyPipe.RMBGPipe",
+              "pt": [
+                "AutoModelForImageSegmentation"
+              ],
+              "tf": [],
+              "type": "image"
+            }
+          },
+          "in_ch": 3,
+          "model_type": "SegformerForSemanticSegmentation",
+          "out_ch": 1,
+          "torch_dtype": "float32",
+          "transformers_version": "4.38.0.dev0"
+        }
+      },
+      "config_class": "MyConfig.RMBGConfig",
+      "source_dir": "weights"
+    },
+    "sources": {
+      "weights/MyConfig.py": "799994223083a0b6a64a60ed265ec3e0ede5069b01a9d3a254510c2efbf35695",
+      "weights/briarmbg.py": "885c81edfdfec2928eadfc3620b520cf58b9d2d84ce7bfe83400b034c68a6d88"
     }
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "rmbg14_resize",
+        "type": "convert_color",
         "kwargs": {
-          "size": 1024
+          "mode": "RGB"
+        }
+      },
+      {
+        "type": "transpose",
+        "kwargs": {
+          "axes": [
+            2,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": 1024,
+          "implementation": "torch"
+        }
+      },
+      {
+        "type": "convert_dtype",
+        "kwargs": {
+          "dtype": "uint8"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "divisor": 255,
+          "offset": -0.5
         }
       }
     ]
   },
   "forward": {
-    "type": "torch_model",
-    "kwargs": {
-      "fp16_cuda": true
-    }
+    "strategy": "direct",
+    "backend": "torch",
+    "fp16_cuda": true
   },
   "postprocess": [
     {
@@ -60,13 +98,38 @@
       }
     },
     {
-      "type": "torch_resize_plane"
+      "type": "resize",
+      "kwargs": {
+        "implementation": "torch",
+        "size": "original"
+      }
     },
     {
-      "type": "minmax_alpha"
+      "type": "reshape",
+      "kwargs": {
+        "squeeze": [
+          0,
+          1
+        ]
+      }
     },
     {
-      "type": "binary_mask",
+      "type": "normalize",
+      "kwargs": {
+        "method": "minmax"
+      }
+    },
+    {
+      "type": "quantize"
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "divisor": 255
+      }
+    },
+    {
+      "type": "to_mask",
       "kwargs": {
         "threshold": 0.5
       }

@@ -1,33 +1,74 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "weights/weights/MedSAM2_US_Heart.pt"
+    "file": "weights/weights/MedSAM2_US_Heart.pt",
+    "key": "model"
   },
   "network": {
-    "type": "sam2_video_predictor",
+    "type": "local_constructor",
     "kwargs": {
-      "model_config": "_vendor/sam2/configs/sam2.1_hiera_t512.yaml",
+      "package": "sam2",
+      "model_config": "weights/sam2/configs/sam2.1_hiera_t512.yaml",
       "non_overlap_masks": true
+    },
+    "sources": {
+      "weights/sam2/__init__.py": "b0bd427642cfc6c6b863ecc7415451d8b08c3642da8c8fde6a556ed22c9c12f1",
+      "weights/sam2/configs/sam2.1_hiera_t512.yaml": "da7f6ddb2022f2b4c0d882d8896b019db7a1e1bb1e2c14a6494e3b99178d5c7d",
+      "weights/sam2/modeling/__init__.py": "34bd8069c54764e7b8d73a78905dbe6467140a2f73170875128f6ca4d8cdd0aa",
+      "weights/sam2/modeling/backbones/__init__.py": "34bd8069c54764e7b8d73a78905dbe6467140a2f73170875128f6ca4d8cdd0aa",
+      "weights/sam2/modeling/backbones/hieradet.py": "e31873657fc9631445d883548c68b351a74a1a812abf349d79a50c42a246dfd7",
+      "weights/sam2/modeling/backbones/image_encoder.py": "caa871b52b929508204bd5d5bf6d1fa183ae0fca2454e2e79a36579046ed58e7",
+      "weights/sam2/modeling/backbones/utils.py": "aba023965d8e6bf231b68f421da11c76a55c55e14b141d8d98bafcc976812130",
+      "weights/sam2/modeling/memory_attention.py": "ad081342dfc387cf30c5fcd6caeba9d09ef81b00ccba40a61ef84f84ddd31a79",
+      "weights/sam2/modeling/memory_encoder.py": "2787f5f75dc815c9071ef6645f41709298ad2f610ffa033bd5611a065174754b",
+      "weights/sam2/modeling/position_encoding.py": "3bec662710f2297ce71ecb4eda5f4e415e0cbd0a8f59b2a9c31ecef57c121604",
+      "weights/sam2/modeling/sam/__init__.py": "34bd8069c54764e7b8d73a78905dbe6467140a2f73170875128f6ca4d8cdd0aa",
+      "weights/sam2/modeling/sam/mask_decoder.py": "2da13f4135ac4a6cdecfad38693b473087dc7a5b3352930a582cd56f70659200",
+      "weights/sam2/modeling/sam/prompt_encoder.py": "72c5d930f04f5435734611f33ac4409f7f7198475a7536fab29386c3d5776565",
+      "weights/sam2/modeling/sam/transformer.py": "fb070f3eb0ad569794ab05f4b36c55b86fb6e4e9b9486c112c507f6509501ed6",
+      "weights/sam2/modeling/sam2_base.py": "e130d37bfb70daebf4f9500e44b49628a29e6a2a3ccba2b3eeae5e78e63c36f1",
+      "weights/sam2/modeling/sam2_utils.py": "5acb6b4d50e66687cba516486d70b423e644c33a15b94370f601b8793aad7aeb",
+      "weights/sam2/sam2_video_predictor.py": "623564a23c858d3e25009dcc70dfaea0a0781a906b720a699dc1c20944e1c34b",
+      "weights/sam2/utils/__init__.py": "34bd8069c54764e7b8d73a78905dbe6467140a2f73170875128f6ca4d8cdd0aa",
+      "weights/sam2/utils/misc.py": "8319a2c414f2a7a9d12c99ac81c2ce7313d893908cd2c6d8b1a13f55693e662e"
     }
   },
   "preprocess": {
-    "prompt_classes": [
-      1,
-      2,
-      3
+    "pixels": [
+      {
+        "type": "prepare_video"
+      }
+    ],
+    "prompts": [
+      {
+        "type": "prepare_mask",
+        "kwargs": {
+          "classes": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     ]
   },
   "forward": {
-    "init_state": {
-      "offload_video_to_cpu": false,
-      "offload_state_to_cpu": false,
-      "async_loading_frames": false
+    "strategy": "stateful",
+    "backend": "torch",
+    "adapter": "video",
+    "kwargs": {
+      "init_state": {
+        "offload_video_to_cpu": false,
+        "offload_state_to_cpu": false,
+        "async_loading_frames": false
+      }
     }
   },
   "postprocess": [
     {
-      "type": "frame_labels",
+      "type": "merge_masks",
       "kwargs": {
+        "mode": "frames",
         "logit_threshold": 0.0
       }
     }

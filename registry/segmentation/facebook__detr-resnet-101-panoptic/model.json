@@ -4,7 +4,7 @@
     "file": "weights/weights/model.safetensors"
   },
   "network": {
-    "type": "hf_segmentation",
+    "type": "hf_network",
     "kwargs": {
       "config": {
         "activation_dropout": 0.0,
@@ -556,35 +556,42 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_image_processor",
+        "type": "hf_processor",
         "kwargs": {
           "processor_class": "DetrImageProcessor",
-          "do_normalize": true,
-          "do_resize": true,
-          "format": "coco_panoptic",
-          "image_mean": [
-            0.485,
-            0.456,
-            0.406
-          ],
-          "image_std": [
-            0.229,
-            0.224,
-            0.225
-          ],
-          "size": {
-            "shortest_edge": 800,
-            "longest_edge": 1333
-          }
+          "config": {
+            "do_normalize": true,
+            "do_resize": true,
+            "format": "coco_panoptic",
+            "image_mean": [
+              0.485,
+              0.456,
+              0.406
+            ],
+            "image_std": [
+              0.229,
+              0.224,
+              0.225
+            ],
+            "size": {
+              "shortest_edge": 800,
+              "longest_edge": 1333
+            }
+          },
+          "arguments": {}
         }
       }
     ]
   },
-  "forward": {},
+  "forward": {
+    "strategy": "direct",
+    "backend": "torch"
+  },
   "postprocess": [
     {
-      "type": "detr_panoptic",
+      "type": "decode_masks",
       "kwargs": {
+        "method": "detr_panoptic",
         "category_map": {
           "1": 1,
           "2": 2,

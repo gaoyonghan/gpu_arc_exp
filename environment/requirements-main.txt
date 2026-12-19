@@ -220,8 +220,6 @@ typing==3.7.4.3
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
-ultralytics==8.4.132
-ultralytics-thop==2.1.6
 urllib3==2.8.0
 uvicorn==0.54.0
 wandb==0.30.0
