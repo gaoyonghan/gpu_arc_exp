@@ -1,8 +1,10 @@
+from importlib import import_module
+
 class TorchBackend:
     """Runtime services delegated to the Torch build installed in the environment."""
 
     def __init__(self, device_config):
-        import torch
+        torch = import_module("torch")
 
         # Keep the existing single-device form while allowing an explicit device list.
         if "devices" in device_config and "device" in device_config:
@@ -41,7 +43,7 @@ class TorchBackend:
 
     def prepare_model(self, model):
         """Place the model on the primary device and parallelize batches when requested."""
-        import torch
+        torch = import_module("torch")
 
         model = model.to(self.device)
         if len(self.device_ids) > 1:
@@ -56,5 +58,5 @@ class TorchBackend:
         return batch.to(self.device)
 
     def inference_context(self):
-        import torch
+        torch = import_module("torch")
         return torch.inference_mode()

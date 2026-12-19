@@ -1,4 +1,5 @@
 """Output adapters yield one set of aligned candidate columns per image."""
+from importlib import import_module
 import numpy as np
 
 from ..contracts import bind
@@ -65,8 +66,8 @@ def dense_outputs(raw, batch, bundle, layout, index=None, end_to_end=False, obje
 
 
 def nonempty_masks(data, context, prototype_path):
-    import torch
-    from ultralytics.utils.ops import process_mask_native
+    torch = import_module("torch")
+    process_mask_native = import_module("ultralytics.utils.ops").process_mask_native
 
     coefficients = data.pop('coefficients')
     if len(coefficients):
@@ -95,7 +96,9 @@ def generated_text(raw, batch, bundle, prompt_field):
 
 
 def region_indices(data, context):
-    from vlm_fo1.mm_utils import extract_predictions_to_indexes
+    extract_predictions_to_indexes = import_module(
+        "vlm_fo1.mm_utils"
+    ).extract_predictions_to_indexes
 
     metadata = data.pop('metadata')
     pairs = extract_predictions_to_indexes(data.pop('text'))
@@ -252,8 +255,8 @@ def numpy_nms(data, context, iou, agnostic=False):
 
 
 def nms(data, context, iou, agnostic=False):
-    import torch
-    from torchvision.ops import batched_nms
+    torch = import_module("torch")
+    batched_nms = import_module("torchvision.ops").batched_nms
 
     labels = np.zeros_like(data['labels']) if agnostic else data['labels']
     keep = batched_nms(torch.as_tensor(data['boxes'], dtype=torch.float32),

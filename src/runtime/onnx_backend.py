@@ -1,5 +1,6 @@
 """ONNX Runtime session services with explicit provider selection."""
 from contextlib import nullcontext
+from importlib import import_module
 
 
 class OnnxBackend:
@@ -11,7 +12,7 @@ class OnnxBackend:
     @staticmethod
     def _providers(device):
         try:
-            import onnxruntime as ort
+            ort = import_module("onnxruntime")
         except ImportError as error:
             raise RuntimeError("ONNX Runtime is required for runtime.backend='onnx'") from error
         available = set(ort.get_available_providers())
@@ -28,7 +29,10 @@ class OnnxBackend:
         return [(provider, {"device_id": int(index)})]
 
     def load_session(self, model_path, **kwargs):
-        import onnxruntime as ort
+        try:
+            ort = import_module("onnxruntime")
+        except ImportError as error:
+            raise RuntimeError("ONNX Runtime is required for runtime.backend='onnx'") from error
 
         options = ort.SessionOptions()
         if self.device_name != 'cpu':

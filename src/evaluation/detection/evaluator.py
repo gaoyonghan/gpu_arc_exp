@@ -1,5 +1,6 @@
 """COCO bbox metrics for the normalized 2D detection prediction contract."""
 import json
+from importlib import import_module
 from pathlib import Path
 
 
@@ -12,8 +13,8 @@ def _read_jsonl(path):
 
 def evaluate(config):
     try:
-        from pycocotools.coco import COCO
-        from pycocotools.cocoeval import COCOeval
+        COCO = import_module("pycocotools.coco").COCO
+        COCOeval = import_module("pycocotools.cocoeval").COCOeval
     except ImportError as error:
         raise RuntimeError("pycocotools is required for detection COCO evaluation") from error
 

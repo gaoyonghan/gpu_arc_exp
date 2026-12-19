@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 from pathlib import Path
+from importlib import import_module
 
 from ..contracts import bind
 
@@ -16,7 +17,9 @@ class ModelBundle:
 
 def hf_detector(directory, config=None, config_dir=None, trust_remote_code=False, model_class="object_detection",
                 attention=None):
-    from transformers import AutoConfig, AutoModelForObjectDetection
+    transformers = import_module("transformers")
+    AutoConfig = transformers.AutoConfig
+    AutoModelForObjectDetection = transformers.AutoModelForObjectDetection
 
     config_path = Path(directory) / config_dir if config_dir else Path(directory)
     cfg = AutoConfig.from_pretrained(
@@ -25,7 +28,7 @@ def hf_detector(directory, config=None, config_dir=None, trust_remote_code=False
     )
     classes = {"object_detection": AutoModelForObjectDetection}
     if model_class == "universal_segmentation":
-        from transformers import AutoModelForUniversalSegmentation
+        AutoModelForUniversalSegmentation = import_module("transformers").AutoModelForUniversalSegmentation
         classes[model_class] = AutoModelForUniversalSegmentation
     try:
         constructor = classes[model_class]
@@ -36,13 +39,14 @@ def hf_detector(directory, config=None, config_dir=None, trust_remote_code=False
 
 
 def spatial_detector(directory, depth_config, use_predicted_intrinsics, iou_threshold):
-    from unittest.mock import patch
-    from mdm.model.v2 import MDMModel
-    from sam3.model_builder import build_sam3_image_model
-    from wilddet3d.depth import LingbotDepthBackend
-    from wilddet3d.depth.depth_fusion import EarlyDepthFusionLingbot
-    from wilddet3d.head import Det3DCoder, RoI2Det3D
-    from wilddet3d.model import WildDet3D
+    patch = import_module("unittest.mock").patch
+    MDMModel = import_module("mdm.model.v2").MDMModel
+    build_sam3_image_model = import_module("sam3.model_builder").build_sam3_image_model
+    LingbotDepthBackend = import_module("wilddet3d.depth").LingbotDepthBackend
+    EarlyDepthFusionLingbot = import_module("wilddet3d.depth.depth_fusion").EarlyDepthFusionLingbot
+    wilddet3d_head = import_module("wilddet3d.head")
+    Det3DCoder, RoI2Det3D = wilddet3d_head.Det3DCoder, wilddet3d_head.RoI2Det3D
+    WildDet3D = import_module("wilddet3d.model").WildDet3D
 
     # The upstream constructor always downloads a second checkpoint. Supply the
     # embedded architecture instead; the complete state is strictly bound below.
@@ -59,7 +63,7 @@ def spatial_detector(directory, depth_config, use_predicted_intrinsics, iou_thre
 
 
 def yaml_detector(directory, config_file):
-    from ultralytics.nn.tasks import DetectionModel
+    DetectionModel = import_module("ultralytics.nn.tasks").DetectionModel
 
     spec = json.loads((directory / config_file).read_text(encoding='utf-8'))
     model = DetectionModel(spec['model'], verbose=False)
@@ -70,8 +74,6 @@ def yaml_detector(directory, config_file):
 
 
 def yolox_detector(directory, experiment):
-    from importlib import import_module
-
     spec = import_module(experiment).Exp()
     model = spec.get_model()
     model.names = spec.labels
@@ -79,8 +81,8 @@ def yolox_detector(directory, experiment):
 
 
 def rf_detector(directory, config_file, segmentation_head=False):
-    from argparse import Namespace
-    from rfdetr.models.lwdetr import build_model
+    Namespace = import_module("argparse").Namespace
+    build_model = import_module("rfdetr.models.lwdetr").build_model
 
     config = json.loads((directory / config_file).read_text(encoding='utf-8'))
     config.update(device='cpu', gradient_checkpointing=False, amp=False,
@@ -91,16 +93,16 @@ def rf_detector(directory, config_file, segmentation_head=False):
 
 
 def read_safetensors(path):
-    from safetensors.torch import load_file
+    load_file = import_module("safetensors.torch").load_file
     return load_file(str(path))
 
 
 def read_tensors(path, key=None, prefix='', numpy_scalar_metadata=False):
-    import torch
+    torch = import_module("torch")
     allowed = []
     if numpy_scalar_metadata:
-        import numpy as np
-        from numpy.core.multiarray import scalar
+        np = import_module("numpy")
+        scalar = import_module("numpy.core.multiarray").scalar
         allowed = [scalar, np.dtype, type(np.dtype('float64'))]
     with torch.serialization.safe_globals(allowed):
         state = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
@@ -125,8 +127,11 @@ def strip_prefix(model, state, prefix):
 
 
 def hf_key_renames(model, state):
-    from transformers.conversion_mapping import get_checkpoint_conversion_mapping
-    from transformers.core_model_loading import WeightRenaming, rename_source_key
+    get_checkpoint_conversion_mapping = import_module(
+        "transformers.conversion_mapping"
+    ).get_checkpoint_conversion_mapping
+    core_model_loading = import_module("transformers.core_model_loading")
+    WeightRenaming, rename_source_key = core_model_loading.WeightRenaming, core_model_loading.rename_source_key
 
     rules = get_checkpoint_conversion_mapping(model.config.model_type)
     if not rules or not all(isinstance(rule, WeightRenaming) for rule in rules):
@@ -162,9 +167,13 @@ def strict_bind(model, state):
 
 def hf_convert_and_bind(model, state):
     """Use the network's registered tensor conversions (e.g. fused QKV), rejecting partial loads."""
-    from transformers.conversion_mapping import get_model_conversion_mapping
-    from transformers.core_model_loading import convert_and_load_state_dict_in_model
-    from transformers.modeling_utils import LoadStateDictConfig
+    get_model_conversion_mapping = import_module(
+        "transformers.conversion_mapping"
+    ).get_model_conversion_mapping
+    convert_and_load_state_dict_in_model = import_module(
+        "transformers.core_model_loading"
+    ).convert_and_load_state_dict_in_model
+    LoadStateDictConfig = import_module("transformers.modeling_utils").LoadStateDictConfig
 
     config = LoadStateDictConfig(weight_mapping=get_model_conversion_mapping(model, None, None),
                                  dtype=model.dtype)
@@ -175,7 +184,7 @@ def hf_convert_and_bind(model, state):
 
 
 def verified_module(path, sha256, module_key):
-    import torch
+    torch = import_module("torch")
     with path.open('rb') as stream:
         if hashlib.file_digest(stream, 'sha256').hexdigest() != sha256:
             raise ValueError(f'Untrusted serialized checkpoint: {path}')
@@ -187,8 +196,8 @@ def verified_module(path, sha256, module_key):
 
 
 def mobile_text_features(path, names, architecture, sha256, batch_size, device):
-    import mobileclip
-    import torch
+    mobileclip = import_module("mobileclip")
+    torch = import_module("torch")
 
     with path.open('rb') as stream:
         if hashlib.file_digest(stream, 'sha256').hexdigest() != sha256:
@@ -204,7 +213,7 @@ def mobile_text_features(path, names, architecture, sha256, batch_size, device):
 
 
 def install_vocabulary(model, directory, runtime, labels_file, encoder, projection, proposal_threshold, max_det):
-    import torch
+    torch = import_module("torch")
 
     names = [line.strip() for line in (directory / labels_file).read_text(encoding='utf-8').splitlines() if line.strip()]
     with torch.no_grad():
@@ -222,9 +231,9 @@ def install_vocabulary(model, directory, runtime, labels_file, encoder, projecti
 
 
 def region_language_model(directory, dtype, attention):
-    import torch
-    from transformers import AutoTokenizer
-    from vlm_fo1.model import OmChatQwen25VLForCausalLM
+    torch = import_module("torch")
+    AutoTokenizer = import_module("transformers").AutoTokenizer
+    OmChatQwen25VLForCausalLM = import_module("vlm_fo1.model").OmChatQwen25VLForCausalLM
 
     tokenizer = AutoTokenizer.from_pretrained(directory, use_fast=False, local_files_only=True)
     model, report = OmChatQwen25VLForCausalLM.from_pretrained(
@@ -270,7 +279,7 @@ def build_loader(network, checkpoint):
             session = runtime.load_session(str(directory / checkpoint['file']))
             assets = {}
             if 'anchors_file' in checkpoint:
-                import numpy as np
+                np = import_module("numpy")
                 assets['anchors'] = np.loadtxt(directory / checkpoint['anchors_file'], delimiter=',', dtype=np.float32)
             if 'labels_file' in checkpoint:
                 path = directory / checkpoint['labels_file']

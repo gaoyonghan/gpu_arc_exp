@@ -1,5 +1,6 @@
 """Per-image transforms. Sizes in recipes are [height, width]."""
 from functools import partial
+from importlib import import_module
 
 import numpy as np
 import torch
@@ -9,7 +10,7 @@ from torchvision.transforms import functional as tv
 
 def resize(image, resample, size=None, shortest_edge=None, layout=None, use_v2=False):
     if layout == 'chw':
-        from torchvision.transforms.v2 import functional as tv2
+        tv2 = import_module("torchvision.transforms.v2.functional")
 
         resize_tensor = tv2.resize if use_v2 else tv.resize
         mode = tv.InterpolationMode(Image.Resampling(resample).name.lower())
@@ -25,7 +26,7 @@ def resize(image, resample, size=None, shortest_edge=None, layout=None, use_v2=F
 
 def batch_letterbox(images, size, stride, rect=True):
     """Stride padding is possible only when the batch has a common shape."""
-    from ultralytics.data.augment import LetterBox
+    LetterBox = import_module("ultralytics.data.augment").LetterBox
 
     auto = rect and len({im.size for im in images}) == 1
     transform = LetterBox(new_shape=(size, size), auto=auto, stride=stride)

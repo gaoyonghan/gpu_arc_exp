@@ -210,7 +210,6 @@ def build_module(spec, remaining, directory=None):
     prefix = spec.get('weights_prefix', '')
     state = {k[len(prefix):]: remaining.pop(k) for k in list(remaining) if k.startswith(prefix)}
     if spec.get('checkpoint_filter') == 'timm_swin':
-        from timm.models.swin_transformer import checkpoint_filter_fn
         state = checkpoint_filter_fn(state, model)
     expected = model.state_dict()
     for old, new in spec.get('rename_prefixes', []):

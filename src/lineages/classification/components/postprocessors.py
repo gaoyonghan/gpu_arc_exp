@@ -1,5 +1,6 @@
 """Decode a batch into the existing per-sample ranked prediction contract."""
 from functools import partial
+from importlib import import_module
 
 import torch
 
@@ -31,7 +32,7 @@ def multilabel_predictions(scores, k, threshold, inclusive=True):
 
 def suppress_dense_boxes(outputs, k, confidence, iou, num_classes):
     """[B, 4+C, N] decoded xywh and probabilities → one xyxy/conf/class tensor per image."""
-    from ultralytics.utils.nms import non_max_suppression
+    non_max_suppression = import_module("ultralytics.utils.nms").non_max_suppression
 
     return non_max_suppression(outputs, conf_thres=confidence, iou_thres=iou, nc=num_classes)
 

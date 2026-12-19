@@ -1,5 +1,6 @@
 """Configuration-selected image and prompt preparation operations."""
 from dataclasses import dataclass
+from importlib import import_module
 from ..contracts import bind
 
 import numpy as np
@@ -13,7 +14,7 @@ class PreparedBatch:
 
 
 def _tensor(value):
-    import torch
+    torch = import_module("torch")
 
     if isinstance(value, dict):
         return {key: _tensor(item) for key, item in value.items()}
@@ -44,7 +45,7 @@ def _ensure_rgb(state):
 
 
 def _resize_shortest_edge(state, size, max_size=None, resample=2, size_divisor=1):
-    from PIL import Image
+    Image = import_module("PIL.Image")
 
     resized = []
     for image, geometry in zip(state["images"], state["geometry"], strict=True):
@@ -64,7 +65,7 @@ def _resize_shortest_edge(state, size, max_size=None, resample=2, size_divisor=1
 
 
 def _resize_fixed(state, width, height, keep_ratio=False, resample=2, rounding='nearest'):
-    from PIL import Image
+    Image = import_module("PIL.Image")
 
     result = []
     for image, geometry in zip(state["images"], state["geometry"], strict=True):
@@ -72,7 +73,8 @@ def _resize_fixed(state, width, height, keep_ratio=False, resample=2, rounding='
         if keep_ratio:
             scale = min(width / old_w, height / old_h)
             if rounding == 'floor_2dp':
-                from decimal import Decimal, ROUND_HALF_UP
+                Decimal = import_module("decimal").Decimal
+                ROUND_HALF_UP = import_module("decimal").ROUND_HALF_UP
 
                 def quantize(value):
                     return int(Decimal.from_float(value).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
@@ -101,7 +103,7 @@ def _batch_canvas(images, width, height, stride, pad):
 
 def _letterbox(state, width, height, color=(114, 114, 114), auto_stride=None, rounding='nearest',
                downsample_area=False, realized_scale=False, batch_stride=None, stride_pad=0):
-    import cv2
+    cv2 = import_module("cv2")
 
     if batch_stride is not None and auto_stride is not None:
         raise ValueError("batch_stride and auto_stride are mutually exclusive")
@@ -194,7 +196,7 @@ def _layout(state, layout="CHW", dtype="float32"):
 
 
 def _resize_chw(state, height, width, keep_ratio=False, antialias=False):
-    import torch.nn.functional as F
+    F = import_module("torch.nn.functional")
 
     for i, (pixels, geometry) in enumerate(zip(state['pixels'], state['geometry'], strict=True)):
         h, w = pixels.shape[-2:]
@@ -273,7 +275,7 @@ def _region_messages(state, template='{prompt}', max_regions=100):
 
 
 def _encode_regions(state, chat_format):
-    from vlm_fo1.mm_utils import prepare_inputs
+    prepare_inputs = import_module("vlm_fo1.mm_utils").prepare_inputs
 
     bundle = state['bundle']
     state['inputs'] = []
@@ -287,7 +289,7 @@ def _encode_regions(state, chat_format):
 
 
 def _camera_image(state):
-    from wilddet3d.preprocessing import preprocess
+    preprocess = import_module("wilddet3d.preprocessing").preprocess
 
     (sample,) = state['samples']
     def array(key):
@@ -307,8 +309,8 @@ def _camera_image(state):
 
 
 def _text_camera_batch(state):
-    import torch
-    from wilddet3d.data_types import WildDet3DInput
+    torch = import_module("torch")
+    WildDet3DInput = import_module("wilddet3d.data_types").WildDet3DInput
 
     data, runtime = state['camera'], state['runtime']
     texts = state['request']['input_texts']

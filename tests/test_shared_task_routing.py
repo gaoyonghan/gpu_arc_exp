@@ -8,6 +8,7 @@ from src.evaluation.detection.evaluator import evaluate as evaluate_detection
 from src.evaluation.registry import EVALUATORS
 from src.registry import LINEAGES, load_model_record
 from src.runtime import BACKENDS, create_backend
+from run_inference import PIPELINES
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,8 +47,6 @@ class SharedTaskRoutingTests(unittest.TestCase):
         self.assertTrue(detection["components"]["preprocess"])
 
     def test_shared_entrypoints_register_both_tasks(self):
-        from run_inference import PIPELINES
-
         self.assertEqual(set(PIPELINES), {"classification", "detection"})
         self.assertIs(EVALUATORS["detection"], evaluate_detection)
         self.assertTrue({

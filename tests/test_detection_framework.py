@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from src.lineages.detection.components.postprocessors import build_postprocessor
+from src.lineages.detection.components.loaders import build_loader
 from src.registry import LINEAGES, build_lineage, load_model_record
 
 
@@ -38,7 +39,6 @@ class DetectionFrameworkTests(unittest.TestCase):
                 record = load_model_record(model_id, PROJECT)
                 self.assertEqual(record["task"], "detection")
                 self.assertTrue(record["lineage"])
-                from src.lineages.detection.components.loaders import build_loader
                 with patch('src.lineages.detection.pipeline.build_loader') as loader:
                     spec = record['components']
                     self.assertTrue(callable(build_loader(spec['network'], spec['checkpoint'])))
