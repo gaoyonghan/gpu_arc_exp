@@ -186,28 +186,3 @@ python3 evaluate.py --config configs/evaluation.json
 [评测器](src/evaluation/mask-generation/evaluator.py) 先对齐样本，再调用 [指标实现](src/evaluation/mask-generation/metrics.py)。二值掩码计算交并比，两个空掩码得 1。文本提示生成的实例集合按最大 IoU 一对一匹配，未匹配实例得 0。视频先按对象平均有效帧得分，SACo-Gold 先按子集平均，MedSAM 按每个病例的每个器官计算三维 IoU。
 
 `forward_seconds` 统计模型前向执行时间。`inference_wall_seconds` 还包括输入读取、预处理和结果写出。平均前向耗时按预测记录数计算。视频中每个对象的每个评测帧算一条记录，医学体积中每个病例的每个器官算一条记录。
-
-## Project Development and Maintenance
-
-### 模型配置与推理谱系
-
-[模型注册表](registry/model_registry.json) 将 `model_id` 映射到 `task`、`lineage` 和 `recipe`。[任务推理流程](src/pipeline/mask-generation.py) 负责分批读取请求、调用谱系并保存结果。[谱系注册表](src/registry.py) 将掩码谱系映射到以下实现目录。
-
-| 谱系 | 实现目录 |
-| --- | --- |
-| `prompted_image_segmentation` | [direct_score_classification](src/lineages/mask-generation/direct_score_classification/) |
-| `text_guided_segmentation` | [dual_branch_feature_fusion](src/lineages/mask-generation/dual_branch_feature_fusion/) |
-| `video_object_segmentation` | [shared_encoder_multi_head](src/lineages/mask-generation/shared_encoder_multi_head/) |
-
-每个模型在 `registry/mask-generation/<模型键>/model.json` 中定义五个字段。以 [SAM-ViT-Base 配置](registry/mask-generation/facebook--sam-vit-base/model.json) 为例。
-
-| 字段 | 用途 |
-| --- | --- |
-| `checkpoint` | 权重格式、文件、分片索引或 ONNX 外部数据 |
-| `network` | 后端类型、网络结构和构建参数 |
-| `preprocess` | 图片或视频处理步骤、提示种类和参数 |
-| `forward` | 前向输入、候选掩码和视频传播选项。批大小优先取 `runtime.batch_size`，其次取 `forward.batch_size`，缺省为 1。 |
-| `postprocess` | 候选选择、尺寸恢复、阈值、实例去重和 RLE 编码 |
-
-各后端按原生实现的顺序处理这些步骤。部分参数用于记录或核对原生库的固定行为，例如 SAM2 的网络 YAML、视频帧归一化和 Finegrain 裁剪后的缩放。调整固定行为时需同步适配原生实现。SAM3 使用逐查询的 `Sam3Processor` 路径，与旧版 SACo-Gold 完整基准的批量入口不同。
-
