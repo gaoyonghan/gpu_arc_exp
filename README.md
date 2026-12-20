@@ -18,8 +18,9 @@ mask-generation/
    ├── evaluate.py
    ├── configs/                         # 本次运行的推理和评测配置
    ├── models/
-   │   └── facebook__sam-vit-base/weight/
-   │       └── model.safetensors
+   │   ├──facebook__sam-vit-base/weight/
+   │   |    └── model.safetensors
+   |   └──......
    ├── registry/
    │   ├── model_registry.json
    │   └── mask-generation/facebook--sam-vit-base/model.json
