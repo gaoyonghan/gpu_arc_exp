@@ -11,31 +11,27 @@
 ### 项目目录与模型资源
 
 ```text
-工作目录/
-├── mask-generation/
-│   ├── README.md
-│   ├── run_inference.py
-│   ├── evaluate.py
-│   ├── configs/                         # 本次运行的推理和评测配置
-│   ├── models/
-│   │   └── facebook__sam-vit-base/weight/
-│   │       └── model.safetensors
-│   ├── registry/
-│   │   ├── model_registry.json
-│   │   └── mask-generation/facebook--sam-vit-base/model.json
-│   └── src/
-│       ├── config.py
-│       ├── registry.py
-│       ├── data/
-│       ├── runtime/
-│       ├── pipeline/mask-generation.py
-│       ├── lineages/mask-generation/
-│       └── evaluation/mask-generation/
-└── mask-generation_local_legacy/
-    └── Dataset/COCO-2017/
-        ├── annotations/lvis_v1_val.json
-        ├── train2017/
-        └── val2017/
+
+mask-generation/
+   ├── README.md
+   ├── run_inference.py
+   ├── evaluate.py
+   ├── configs/                         # 本次运行的推理和评测配置
+   ├── models/
+   │   └── facebook__sam-vit-base/weight/
+   │       └── model.safetensors
+   ├── registry/
+   │   ├── model_registry.json
+   │   └── mask-generation/facebook--sam-vit-base/model.json
+   └── src/
+      ├── config.py
+      ├── registry.py
+      ├── data/
+      ├── runtime/
+      ├── pipeline/mask-generation.py
+      ├── lineages/mask-generation/
+      └── evaluation/mask-generation/
+
 ```
 
 迁移时保留项目代码、所选模型的完整资源目录和对应数据集。部分模型还要从 `_shared_test_resources/code/` 加载网络实现，或从 `weight/test_code/` 加载视频脚本与 Node.js 依赖。只复制权重文件会丢失这些依赖。
