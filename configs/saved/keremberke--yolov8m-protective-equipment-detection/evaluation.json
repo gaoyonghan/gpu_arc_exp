@@ -1,0 +1,23 @@
+{
+  "task": "detection",
+  "benchmark": "PPE v7 valid",
+  "ground_truth": "outputs/keremberke--yolov8m-protective-equipment-detection/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8m-protective-equipment-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8m-protective-equipment-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9
+  }
+}

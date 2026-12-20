@@ -1,0 +1,121 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "ultralytics",
+    "preprocessor": "configured"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": 640
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": true,
+          "auto_same_shapes": true
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "canvas",
+        "pad": "canvas",
+        "round_inverse_pad": true
+      }
+    }
+  },
+  "postprocess": {
+    "head": "mask_scores",
+    "max_det": 300,
+    "round_export": false,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "select": {
+        "type": "positive_candidates",
+        "kwargs": {
+          "multi_label": false
+        }
+      },
+      "nms": {
+        "type": "class_nms",
+        "kwargs": {
+          "iou_threshold": 0.7,
+          "max_wh": 7680
+        }
+      },
+      "project_masks": {
+        "type": "project_masks",
+        "kwargs": {}
+      },
+      "mask_geometry": {
+        "type": "native_mask_geometry",
+        "kwargs": {}
+      },
+      "mask_valid": {
+        "type": "nonempty_mask",
+        "kwargs": {}
+      },
+      "convert": {
+        "type": "convert_boxes",
+        "kwargs": {
+          "source": "cxcywh",
+          "target": "xyxy"
+        }
+      },
+      "rank": {
+        "type": "rank_indices",
+        "kwargs": {
+          "descending": true,
+          "stable": false
+        }
+      }
+    },
+    "contract": "ultralytics_rows"
+  },
+  "batch_policy": "native",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "yolo12l-person-seg-extended.pt": "7aeafb431135d431a9754f1c6c96303c41fa6b83c50587c330ec93700c72f9b0"
+    }
+  }
+}

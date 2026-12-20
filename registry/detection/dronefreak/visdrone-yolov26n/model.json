@@ -1,0 +1,90 @@
+{
+  "lineage": "multiscale_detection",
+  "components": {
+    "loader": "ultralytics",
+    "preprocessor": "configured"
+  },
+  "preprocess": {
+    "canvas": {
+      "type": "fixed_canvas",
+      "kwargs": {
+        "size": 1280
+      }
+    },
+    "image_steps": [
+      {
+        "type": "image_array"
+      },
+      {
+        "type": "image_letterbox",
+        "kwargs": {
+          "scaleup": true,
+          "auto_same_shapes": true
+        }
+      },
+      {
+        "type": "image_layout"
+      }
+    ],
+    "batch_steps": [
+      {
+        "type": "stack_samples"
+      },
+      {
+        "type": "rescale_batch",
+        "kwargs": {
+          "factor": null,
+          "divisor": 255
+        }
+      }
+    ],
+    "geometry": {
+      "type": "yolo_geometry",
+      "kwargs": {
+        "gain": "canvas",
+        "pad": "canvas",
+        "round_inverse_pad": true
+      }
+    }
+  },
+  "postprocess": {
+    "head": "end_to_end",
+    "multi_label": false,
+    "iou": 0.7,
+    "max_det": 300,
+    "round_export": false,
+    "operations": {
+      "restore": {
+        "type": "undo_letterbox",
+        "kwargs": {}
+      },
+      "clip": {
+        "type": "clip_xyxy",
+        "kwargs": {}
+      },
+      "format": {
+        "type": "detection_rows",
+        "kwargs": {}
+      },
+      "filter": {
+        "type": "threshold_mask",
+        "kwargs": {
+          "inclusive": false
+        }
+      }
+    },
+    "contract": "ultralytics_rows"
+  },
+  "batch_policy": "native",
+  "forward": {
+    "type": "forward",
+    "kwargs": {
+      "augment": false
+    }
+  },
+  "serialized": {
+    "sha256": {
+      "best.pt": "22bce564cd5ea10b21ba81b33c71230ad1c99a7a89718e1d5f902004b6264f1f"
+    }
+  }
+}

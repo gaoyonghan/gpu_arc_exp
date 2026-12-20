@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "Table Extraction test",
+  "ground_truth": "outputs/keremberke--yolov8n-table-extraction/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8n-table-extraction/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8n-table-extraction/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1
+  }
+}

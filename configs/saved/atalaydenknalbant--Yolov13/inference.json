@@ -1,0 +1,17 @@
+{
+  "model_id": "atalaydenknalbant/Yolov13",
+  "model_path": "weights/detection/atalaydenknalbant--Yolov13/weights/yolov13n.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/atalaydenknalbant--Yolov13/predictions.jsonl"
+  }
+}

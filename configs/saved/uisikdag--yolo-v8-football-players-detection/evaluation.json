@@ -1,0 +1,17 @@
+{
+  "task": "detection",
+  "benchmark": "Football Players Detection v1 valid",
+  "ground_truth": "outputs/uisikdag--yolo-v8-football-players-detection/ground_truth.json",
+  "predictions": "outputs/uisikdag--yolo-v8-football-players-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/uisikdag--yolo-v8-football-players-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3
+  }
+}

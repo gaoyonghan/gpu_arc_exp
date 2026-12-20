@@ -1,0 +1,16 @@
+{
+  "task": "detection",
+  "benchmark": "Blood Cell Object Detection valid",
+  "ground_truth": "outputs/keremberke--yolov5n-blood-cell/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov5n-blood-cell/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov5n-blood-cell/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2
+  }
+}

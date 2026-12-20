@@ -1,0 +1,17 @@
+{
+  "model_id": "Xenova/detr-resnet-50",
+  "model_path": "weights/detection/Xenova--detr-resnet-50/weights",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "onnxruntime",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/Xenova--detr-resnet-50/predictions.jsonl"
+  }
+}

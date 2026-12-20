@@ -1,0 +1,17 @@
+{
+  "model_id": "foduucom/stockmarket-pattern-detection-yolov8",
+  "model_path": "weights/detection/foduucom--stockmarket-pattern-detection-yolov8/weights/model.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_stock_pxex9/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/foduucom--stockmarket-pattern-detection-yolov8/predictions.jsonl"
+  }
+}

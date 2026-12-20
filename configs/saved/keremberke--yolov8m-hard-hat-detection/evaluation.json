@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "Hard Hat Workers valid",
+  "ground_truth": "outputs/keremberke--yolov8m-hard-hat-detection/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8m-hard-hat-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8m-hard-hat-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1
+  }
+}

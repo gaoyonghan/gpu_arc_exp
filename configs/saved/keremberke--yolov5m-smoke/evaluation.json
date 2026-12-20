@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "Smoke Object Detection valid",
+  "ground_truth": "outputs/keremberke--yolov5m-smoke/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov5m-smoke/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov5m-smoke/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

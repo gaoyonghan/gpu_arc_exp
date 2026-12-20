@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "SKU-110K test",
+  "ground_truth": "outputs/foduucom--product-detection-in-shelf-yolov8/ground_truth.json",
+  "predictions": "outputs/foduucom--product-detection-in-shelf-yolov8/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/foduucom--product-detection-in-shelf-yolov8/metrics.json",
+  "category_mapping": {
+    "0": 1
+  }
+}

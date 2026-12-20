@@ -1,0 +1,17 @@
+{
+  "model_id": "uisikdag/yolo-v8-football-players-detection",
+  "model_path": "weights/detection/uisikdag--yolo-v8-football-players-detection/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_uisikdag--yolo-v8-football-players-detection/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/uisikdag--yolo-v8-football-players-detection/predictions.jsonl"
+  }
+}

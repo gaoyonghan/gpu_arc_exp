@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "OSM Swimming Pools Viana do Castelo val",
+  "ground_truth": "outputs/mozilla-ai--swimming-pool-detector/ground_truth.json",
+  "predictions": "outputs/mozilla-ai--swimming-pool-detector/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/mozilla-ai--swimming-pool-detector/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

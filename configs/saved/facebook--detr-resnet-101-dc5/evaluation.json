@@ -1,0 +1,11 @@
+{
+  "task": "detection",
+  "benchmark": "COCO 2017 val2017",
+  "ground_truth": "outputs/facebook--detr-resnet-101-dc5/ground_truth.json",
+  "predictions": "outputs/facebook--detr-resnet-101-dc5/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/facebook--detr-resnet-101-dc5/metrics.json"
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "corzent/yolo11x_watermark_detection",
+  "model_path": "weights/detection/corzent--yolo11x_watermark_detection/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_corzent--yolo11x_watermark_detection/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/corzent--yolo11x_watermark_detection/predictions.jsonl"
+  }
+}

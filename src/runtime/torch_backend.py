@@ -18,12 +18,6 @@ class TorchBackend:
         if len(set(names)) != len(names):
             raise ValueError("runtime.devices must not contain duplicates")
 
-        if any(name.split(":", 1)[0] == "mlu" for name in names):
-            try:
-                import torch_mlu  # Registers the MLU device type.
-            except ImportError as error:
-                raise RuntimeError("MLU devices require torch_mlu") from error
-
         self.devices = [torch.device(name) for name in names]
         self.device = self.devices[0]
         if len(self.devices) > 1 and any(device.type != "cuda" for device in self.devices):
@@ -43,19 +37,18 @@ class TorchBackend:
                     f"Configured CUDA devices {names}, but Torch reports {device_count} device(s)"
                 )
             self.device_ids = indices
-            
         elif self.device.type == "mlu":
-            if not torch.mlu.is_available():
-                raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
-            index = self.device.index
-            if index is None:
-                index = torch.mlu.current_device()
-            if not 0 <= index < torch.mlu.device_count():
-                raise RuntimeError(f"Configured MLU device {self.device} is not visible")
-            self.device = torch.device("mlu", index)
-            self.devices = [self.device]
-            self.device_ids = []
-            torch.mlu.set_device(self.device)
+                    if not torch.mlu.is_available():
+                        raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
+                    index = self.device.index
+                    if index is None:
+                        index = torch.mlu.current_device()
+                    if not 0 <= index < torch.mlu.device_count():
+                        raise RuntimeError(f"Configured MLU device {self.device} is not visible")
+                    self.device = torch.device("mlu", index)
+                    self.devices = [self.device]
+                    self.device_ids = []
+                    torch.mlu.set_device(self.device)
         else:
             self.device_ids = []
 
@@ -72,6 +65,14 @@ class TorchBackend:
 
     def move_batch(self, batch):
         return batch.to(self.device)
+
+    def open_session(self, path):
+        """Run a configured ONNX graph through the matching ONNX Runtime provider."""
+        from .onnx_backend import OnnxBackend
+
+        if len(self.devices) != 1:
+            raise ValueError("ONNX Runtime requires exactly one configured device")
+        return OnnxBackend({"device": str(self.device)}).open_session(path)
 
     def inference_context(self):
         return torch.inference_mode()

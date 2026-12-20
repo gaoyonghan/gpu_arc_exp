@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "TargetFinder Legacy desktop GUI",
+  "ground_truth": "outputs/Salesforce--GPA-GUI-Detector/ground_truth.json",
+  "predictions": "outputs/Salesforce--GPA-GUI-Detector/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Salesforce--GPA-GUI-Detector/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

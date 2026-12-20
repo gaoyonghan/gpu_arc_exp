@@ -1,0 +1,16 @@
+{
+  "model_id": "TahaDouaji/detr-doc-table-detection",
+  "model_path": "weights/detection/TahaDouaji--detr-doc-table-detection/weights",
+  "input": {
+    "image_manifest": "configs/saved/TahaDouaji--detr-doc-table-detection/images.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/TahaDouaji--detr-doc-table-detection/predictions.jsonl"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "LaPa test",
+  "ground_truth": "outputs/Anzhc--Anzhcs_YOLOs/ground_truth.json",
+  "predictions": "outputs/Anzhc--Anzhcs_YOLOs/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Anzhc--Anzhcs_YOLOs/metrics.json",
+  "category_mapping": {
+    "0": 1
+  }
+}
