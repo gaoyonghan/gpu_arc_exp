@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-本项目支持图像点提示、框提示、文本提示、视频目标跟踪和医学体积掩码生成。[模型注册表](registry/model_registry.json) 收录 16 个模型。选择模型后，[推理入口](run_inference.py) 读取输入和提示，生成掩码预测。[评测入口](evaluate.py) 按 `sample_id` 将预测与真实标注（GT）配对，计算 mIoU。
+支持图像点提示、框提示、文本提示、视频目标跟踪和医学体积掩码生成。[模型注册表](registry/model_registry.json) 收录 16 个模型。选择模型后，[推理入口](run_inference.py) 读取输入和提示，生成掩码预测。[评测入口](evaluate.py) 按 `sample_id` 将预测与真实标注（GT）配对，计算 mIoU。
 
 在项目根目录执行以下命令。首次运行可按 [Start](#start) 准备数据。已有请求清单和标注时，只需修改 [推理配置](configs/inference.json) 和 [评测配置](configs/evaluation.json)，再运行两个公共入口。
 
