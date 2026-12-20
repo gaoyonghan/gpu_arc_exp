@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "Traffic Accident Detection v1 test",
+  "ground_truth": "outputs/Enos-123--traffic-accident-detection-yolo11x/ground_truth.json",
+  "predictions": "outputs/Enos-123--traffic-accident-detection-yolo11x/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Enos-123--traffic-accident-detection-yolo11x/metrics.json",
+  "category_mapping": {
+    "0": 1,
+    "1": 2
+  }
+}

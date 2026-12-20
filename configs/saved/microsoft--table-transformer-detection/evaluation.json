@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "PubTables-1M Detection test",
+  "ground_truth": "outputs/microsoft--table-transformer-detection/ground_truth.json",
+  "predictions": "outputs/microsoft--table-transformer-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/microsoft--table-transformer-detection/metrics.json",
+  "category_mapping": {
+    "0": 1,
+    "1": 2
+  }
+}

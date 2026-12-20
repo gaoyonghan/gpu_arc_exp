@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "Dynamsoft barcode qrcode external test",
+  "ground_truth": "outputs/Piero2411--YOLOV8s-Barcode-Detection/ground_truth.json",
+  "predictions": "outputs/Piero2411--YOLOV8s-Barcode-Detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Piero2411--YOLOV8s-Barcode-Detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model_id": "hustvl/yolos-tiny",
+  "model_path": "weights/detection/hustvl--yolos-tiny/weights",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/hustvl--yolos-tiny/predictions.jsonl"
+  }
+}

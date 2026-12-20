@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "ICDAR2019 cTDaR Track A test",
+  "ground_truth": "outputs/TahaDouaji--detr-doc-table-detection/ground_truth.json",
+  "predictions": "outputs/TahaDouaji--detr-doc-table-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/TahaDouaji--detr-doc-table-detection/metrics.json",
+  "category_mapping": {
+    "0": 1,
+    "1": 1
+  }
+}

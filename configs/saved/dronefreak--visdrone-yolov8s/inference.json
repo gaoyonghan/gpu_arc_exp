@@ -1,0 +1,17 @@
+{
+  "model_id": "dronefreak/visdrone-yolov8s",
+  "model_path": "weights/detection/dronefreak--visdrone-yolov8s/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_visdrone/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/dronefreak--visdrone-yolov8s/predictions.jsonl"
+  }
+}

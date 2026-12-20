@@ -1,0 +1,17 @@
+{
+  "model_id": "Perception365/VehicleNet-Y26s",
+  "model_path": "weights/detection/Perception365--VehicleNet-Y26s/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_Perception365--VehicleNet-Y26s/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/Perception365--VehicleNet-Y26s/predictions.jsonl"
+  }
+}

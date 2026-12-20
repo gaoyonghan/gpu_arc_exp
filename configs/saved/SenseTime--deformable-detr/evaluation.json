@@ -1,0 +1,11 @@
+{
+  "task": "detection",
+  "benchmark": "COCO 2017 val2017",
+  "ground_truth": "outputs/SenseTime--deformable-detr/ground_truth.json",
+  "predictions": "outputs/SenseTime--deformable-detr/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/SenseTime--deformable-detr/metrics.json"
+}

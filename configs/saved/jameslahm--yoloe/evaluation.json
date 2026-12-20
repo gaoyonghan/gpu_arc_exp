@@ -1,0 +1,12 @@
+{
+  "task": "detection",
+  "benchmark": "LVIS minival YOLOE COCO bbox reference",
+  "ground_truth": "outputs/jameslahm--yoloe/ground_truth.json",
+  "predictions": "outputs/jameslahm--yoloe/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/jameslahm--yoloe/metrics.json",
+  "yoloe_source_dir": "weights/detection/jameslahm--yoloe/resources/runtime/assets/workspace/official_sources/object_detection/yoloe"
+}

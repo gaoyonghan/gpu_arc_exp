@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "License Plate Recognition v11 test",
+  "ground_truth": "outputs/morsetechlab--yolov11-license-plate-detection/ground_truth.json",
+  "predictions": "outputs/morsetechlab--yolov11-license-plate-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/morsetechlab--yolov11-license-plate-detection/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

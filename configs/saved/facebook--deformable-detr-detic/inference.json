@@ -1,0 +1,16 @@
+{
+  "model_id": "facebook/deformable-detr-detic",
+  "model_path": "weights/detection/facebook--deformable-detr-detic/weights",
+  "input": {
+    "image_manifest": "/data1/model inference for GPU adaptation/dataset/prepared/arc_lvis_v1_val_inference/images.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/facebook--deformable-detr-detic/predictions.jsonl"
+  }
+}

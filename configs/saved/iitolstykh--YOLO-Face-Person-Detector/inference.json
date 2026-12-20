@@ -1,0 +1,17 @@
+{
+  "model_id": "iitolstykh/YOLO-Face-Person-Detector",
+  "model_path": "weights/detection/iitolstykh--YOLO-Face-Person-Detector/weights/yolov8x_person_face.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/iitolstykh--YOLO-Face-Person-Detector/predictions.jsonl"
+  }
+}

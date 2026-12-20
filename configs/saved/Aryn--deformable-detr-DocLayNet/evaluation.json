@@ -1,0 +1,11 @@
+{
+  "task": "detection",
+  "benchmark": "DocLayNet competition",
+  "ground_truth": "outputs/Aryn--deformable-detr-DocLayNet/ground_truth.json",
+  "predictions": "outputs/Aryn--deformable-detr-DocLayNet/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Aryn--deformable-detr-DocLayNet/metrics.json"
+}

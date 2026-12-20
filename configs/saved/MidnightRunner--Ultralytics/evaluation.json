@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "WIDER FACE val, COCO bbox",
+  "ground_truth": "outputs/MidnightRunner--Ultralytics/ground_truth.json",
+  "predictions": "outputs/MidnightRunner--Ultralytics/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/MidnightRunner--Ultralytics/metrics.json",
+  "category_mapping": {
+    "0": 1
+  }
+}

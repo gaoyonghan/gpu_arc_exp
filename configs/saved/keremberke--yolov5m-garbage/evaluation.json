@@ -1,0 +1,19 @@
+{
+  "task": "detection",
+  "benchmark": "Garbage Object Detection test",
+  "ground_truth": "outputs/keremberke--yolov5m-garbage/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov5m-garbage/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov5m-garbage/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5
+  }
+}

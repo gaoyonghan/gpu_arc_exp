@@ -40,15 +40,6 @@ def center_crop(image, size, rounding="floor", layout=None):
     return image.crop((x, y, x + w, y + h))
 
 
-def letterbox(image, size):
-    scale = size / max(image.size)
-    width, height = (max(1, int(side * scale)) for side in image.size)
-    resized = image.resize((width, height), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", (size, size))
-    canvas.paste(resized, ((size - width) // 2, (size - height) // 2))
-    return canvas
-
-
 def relative_center_crop(image, fraction):
     side = int(min(image.size) * fraction)
     return center_crop(image, (side, side))
@@ -85,8 +76,7 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
-    "resize": resize, "letterbox": letterbox, "center_crop": center_crop,
-    "relative_center_crop": relative_center_crop,
+    "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
     "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
     "rescale_normalize_fused": fused_normalize, "to_chw": to_chw,
     "ensure_rgb": lambda im: im.convert("RGB"), "convert_gray": lambda im: im.convert("L"),
@@ -97,16 +87,6 @@ OPERATIONS = {
 
 
 def build_preprocessor(steps):
-    if isinstance(steps, dict):
-        if steps["type"] == "hf_image_processor":
-            import transformers
-            processor = getattr(transformers, steps["processor_class"]).from_dict(steps["config"])
-            return lambda images: processor(images=images, return_tensors="pt")["pixel_values"]
-        if steps["type"] == "timm_image_transform":
-            from timm.data import create_transform
-            transform = create_transform(**steps["config"], is_training=False)
-            return lambda images: torch.stack([transform(image) for image in images])
-        raise ValueError(f"Unknown batch preprocessor: {steps['type']}")
     operations = [partial(OPERATIONS[s['type']], **s.get('kwargs', {})) for s in steps if s.get('enabled', True)]
 
     def prepare(images):
@@ -117,60 +97,5 @@ def build_preprocessor(steps):
                 pixels = operation(pixels)
             batch.append(pixels)
         return torch.from_numpy(np.stack(batch))
-
-    return prepare
-
-
-
-def build_hf_image_preprocessor(directory, runtime, options):
-    """Apply the model's local Hugging Face processor and transfer its tensors."""
-    from transformers import AutoImageProcessor, MobileNetV2ImageProcessor, ViTImageProcessor
-
-    options = dict(options)
-    processor_types = {
-        "auto": AutoImageProcessor,
-        "mobilenet_v2": MobileNetV2ImageProcessor,
-        "vit": ViTImageProcessor,
-    }
-    processor_type = processor_types[options.pop("type", "auto")]
-    processor = processor_type.from_pretrained(
-        directory, local_files_only=True, **options,
-    )
-
-    def prepare(images):
-        inputs = processor(images=images, return_tensors="pt")
-        return {name: runtime.move_batch(value) for name, value in inputs.items()}
-
-    return prepare
-
-
-def build_naflex_preprocessor(runtime, options):
-    """Build timm patch batches with aspect ratio and padding masks for NaFlexViT."""
-    from timm.data import create_naflex_loader
-
-    class ImageBatch:
-        def __init__(self, images):
-            self.images = images
-            self.transform = None
-
-        def __len__(self):
-            return len(self.images)
-
-        def __getitem__(self, index):
-            return self.transform(self.images[index]), 0
-
-    def prepare(images):
-        loader = create_naflex_loader(
-            ImageBatch(images),
-            batch_size=len(images),
-            num_workers=0,
-            is_training=False,
-            use_prefetcher=True,
-            pin_memory=runtime.device.type == "cuda",
-            device=runtime.device,
-            **options,
-        )
-        (inputs, _), = loader
-        return inputs
 
     return prepare

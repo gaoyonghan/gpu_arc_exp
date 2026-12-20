@@ -1,0 +1,17 @@
+{
+  "model_id": "nickmuchi/yolos-small-finetuned-license-plate-detection",
+  "model_path": "weights/detection/nickmuchi--yolos-small-finetuned-license-plate-detection/weights",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_nick_plate_v2/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/nickmuchi--yolos-small-finetuned-license-plate-detection/predictions.jsonl"
+  }
+}

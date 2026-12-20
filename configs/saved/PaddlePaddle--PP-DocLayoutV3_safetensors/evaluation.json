@@ -1,0 +1,31 @@
+{
+  "task": "detection",
+  "benchmark": "OmniDocBench detection bbox",
+  "ground_truth": "outputs/PaddlePaddle--PP-DocLayoutV3_safetensors/ground_truth.json",
+  "predictions": "outputs/PaddlePaddle--PP-DocLayoutV3_safetensors/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/PaddlePaddle--PP-DocLayoutV3_safetensors/metrics.json",
+  "category_mapping": {
+    "0": 1,
+    "2": 1,
+    "3": 3,
+    "4": 1,
+    "5": 5,
+    "6": 0,
+    "8": 2,
+    "9": 2,
+    "10": 2,
+    "11": 6,
+    "12": 2,
+    "13": 2,
+    "14": 3,
+    "16": 2,
+    "17": 0,
+    "21": 4,
+    "22": 1,
+    "23": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "Satellite Building Segmentation test (bbox)",
+  "ground_truth": "outputs/Yifeng-Liu--rt-detr-finetuned-for-satellite-image-roofs-detection/ground_truth.json",
+  "predictions": "outputs/Yifeng-Liu--rt-detr-finetuned-for-satellite-image-roofs-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/Yifeng-Liu--rt-detr-finetuned-for-satellite-image-roofs-detection/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

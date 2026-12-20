@@ -1,0 +1,17 @@
+{
+  "task": "detection",
+  "benchmark": "Valorant Object Detection test",
+  "ground_truth": "outputs/keremberke--yolov8m-valorant-detection/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8m-valorant-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8m-valorant-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3
+  }
+}

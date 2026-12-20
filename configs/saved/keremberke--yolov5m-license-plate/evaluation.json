@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "Vehicle Registration Plates v1 val",
+  "ground_truth": "outputs/keremberke--yolov5m-license-plate/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov5m-license-plate/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov5m-license-plate/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

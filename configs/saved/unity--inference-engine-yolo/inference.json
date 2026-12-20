@@ -1,0 +1,17 @@
+{
+  "model_id": "unity/inference-engine-yolo",
+  "model_path": "weights/detection/unity--inference-engine-yolo/weights/models/yolo11n.onnx",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "onnxruntime",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/unity--inference-engine-yolo/predictions.jsonl"
+  }
+}

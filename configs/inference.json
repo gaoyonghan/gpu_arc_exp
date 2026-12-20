@@ -1,17 +1,17 @@
 {
-  "model_id": "microsoft/resnet-18",
-  "model_path": "/models/microsoft_resnet-18/weights",
+  "model_id": "facebook/detr-resnet-101-dc5",
+  "model_path": "weights/detection/facebook--detr-resnet-101-dc5/weights",
   "input": {
-    "image_dir": "/datasets/ImageNet2012/val",
-    "recursive": true
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
+    "recursive": false
   },
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 32,
-    "top_k": 5
+    "batch_size": 1,
+    "score_threshold": 0
   },
   "output": {
-    "predictions": "outputs/microsoft_resnet-18/predictions.jsonl"
+    "predictions": "outputs/facebook--detr-resnet-101-dc5/predictions.jsonl"
   }
 }

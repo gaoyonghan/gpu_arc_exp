@@ -1,0 +1,23 @@
+{
+  "task": "detection",
+  "benchmark": "OmniDocBench paper academic + textbook public replacement",
+  "ground_truth": "outputs/qihoo360--360LayoutAnalysis/ground_truth.json",
+  "predictions": "outputs/qihoo360--360LayoutAnalysis/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/qihoo360--360LayoutAnalysis/metrics.json",
+  "category_mapping": {
+    "0": 2,
+    "1": 1,
+    "2": 4,
+    "3": 5,
+    "4": 6,
+    "5": 7,
+    "6": 3,
+    "7": 3,
+    "8": 2,
+    "9": 8
+  }
+}

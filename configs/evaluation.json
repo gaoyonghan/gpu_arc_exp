@@ -1,11 +1,11 @@
 {
-  "task": "classification",
-  "benchmark": "imagenet1k",
-  "predictions": "outputs/microsoft_resnet-18/predictions.jsonl",
-  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "task": "detection",
+  "benchmark": "COCO 2017 val2017",
+  "ground_truth": "outputs/facebook--detr-resnet-101-dc5/ground_truth.json",
+  "predictions": "outputs/facebook--detr-resnet-101-dc5/predictions.jsonl",
   "metrics": [
-    "top1_accuracy",
-    "top5_accuracy"
+    "AP",
+    "AP50"
   ],
-  "output": "outputs/microsoft_resnet-18/metrics.json"
+  "output": "outputs/facebook--detr-resnet-101-dc5/metrics.json"
 }

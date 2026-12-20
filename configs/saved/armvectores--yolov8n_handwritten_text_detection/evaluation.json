@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "Handwritten Text Detection test",
+  "ground_truth": "outputs/armvectores--yolov8n_handwritten_text_detection/ground_truth.json",
+  "predictions": "outputs/armvectores--yolov8n_handwritten_text_detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/armvectores--yolov8n_handwritten_text_detection/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model_id": "nvidia/nemotron-page-elements-v3",
+  "model_path": "weights/detection/nvidia--nemotron-page-elements-v3/weights",
+  "input": {
+    "image_manifest": "/data1/model inference for GPU adaptation/dataset/prepared/arc_nvidia_nemotron-page-elements-v3/images.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.0
+  },
+  "output": {
+    "predictions": "outputs/nvidia--nemotron-page-elements-v3/predictions.jsonl"
+  }
+}

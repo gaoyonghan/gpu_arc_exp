@@ -1,0 +1,24 @@
+{
+  "task": "detection",
+  "benchmark": "VisDrone2019-DET val",
+  "ground_truth": "outputs/dronefreak--visdrone-yolov8s/ground_truth.json",
+  "predictions": "outputs/dronefreak--visdrone-yolov8s/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/dronefreak--visdrone-yolov8s/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10
+  }
+}

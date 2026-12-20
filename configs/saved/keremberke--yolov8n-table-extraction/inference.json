@@ -1,0 +1,17 @@
+{
+  "model_id": "keremberke/yolov8n-table-extraction",
+  "model_path": "weights/detection/keremberke--yolov8n-table-extraction/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_keremberke--yolov8n-table-extraction/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/keremberke--yolov8n-table-extraction/predictions.jsonl"
+  }
+}

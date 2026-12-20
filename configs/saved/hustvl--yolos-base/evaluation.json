@@ -1,0 +1,11 @@
+{
+  "task": "detection",
+  "benchmark": "COCO 2017 val2017",
+  "ground_truth": "outputs/hustvl--yolos-base/ground_truth.json",
+  "predictions": "outputs/hustvl--yolos-base/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/hustvl--yolos-base/metrics.json"
+}

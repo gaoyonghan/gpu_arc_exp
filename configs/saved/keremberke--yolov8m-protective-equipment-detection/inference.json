@@ -1,0 +1,17 @@
+{
+  "model_id": "keremberke/yolov8m-protective-equipment-detection",
+  "model_path": "weights/detection/keremberke--yolov8m-protective-equipment-detection/weights/best.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_ppe_v7/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/keremberke--yolov8m-protective-equipment-detection/predictions.jsonl"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "Signature Detection test (registered PyTorch weights)",
+  "ground_truth": "outputs/tech4humans--yolov8s-signature-detector/ground_truth.json",
+  "predictions": "outputs/tech4humans--yolov8s-signature-detector/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/tech4humans--yolov8s-signature-detector/metrics.json",
+  "category_mapping": {
+    "0": 1
+  }
+}

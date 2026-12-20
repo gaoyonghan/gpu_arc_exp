@@ -1,0 +1,15 @@
+{
+  "task": "detection",
+  "benchmark": "Forklift Object Detection valid",
+  "ground_truth": "outputs/keremberke--yolov8m-forklift-detection/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8m-forklift-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8m-forklift-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task": "detection",
+  "benchmark": "AntiUAV val bbox",
+  "ground_truth": "outputs/wish44165--YOLOv12-BoT-SORT-ReID/ground_truth.json",
+  "predictions": "outputs/wish44165--YOLOv12-BoT-SORT-ReID/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/wish44165--YOLOv12-BoT-SORT-ReID/metrics.json",
+  "category_mapping": {
+    "0": 0
+  }
+}

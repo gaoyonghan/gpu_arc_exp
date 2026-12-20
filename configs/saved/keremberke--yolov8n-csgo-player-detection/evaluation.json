@@ -1,0 +1,17 @@
+{
+  "task": "detection",
+  "benchmark": "CSGO Object Detection valid",
+  "ground_truth": "outputs/keremberke--yolov8n-csgo-player-detection/ground_truth.json",
+  "predictions": "outputs/keremberke--yolov8n-csgo-player-detection/predictions.jsonl",
+  "metrics": [
+    "AP",
+    "AP50"
+  ],
+  "output": "outputs/keremberke--yolov8n-csgo-player-detection/metrics.json",
+  "category_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3
+  }
+}

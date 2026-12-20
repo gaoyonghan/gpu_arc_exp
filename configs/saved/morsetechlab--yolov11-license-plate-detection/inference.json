@@ -1,0 +1,17 @@
+{
+  "model_id": "morsetechlab/yolov11-license-plate-detection",
+  "model_path": "weights/detection/morsetechlab--yolov11-license-plate-detection/weights/license-plate-finetune-v1x.pt",
+  "input": {
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_morse_v11/images",
+    "recursive": false
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 1,
+    "score_threshold": 0.001
+  },
+  "output": {
+    "predictions": "outputs/morsetechlab--yolov11-license-plate-detection/predictions.jsonl"
+  }
+}

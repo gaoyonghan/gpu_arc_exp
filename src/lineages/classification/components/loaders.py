@@ -11,6 +11,8 @@ from torch import nn
 from transformers import (AutoConfig, AutoModelForImageClassification, CLIPVisionConfig,
                           CLIPVisionModel, SiglipVisionConfig, SiglipVisionModel)
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
+import h5py
+from peft import LoraConfig, get_peft_model
 from torchvision.models import resnet18
 
 def read_checkpoint(directory, spec):
@@ -48,7 +50,6 @@ def read_checkpoint(directory, spec):
 
 
 def read_keras_vit(path, layers):
-    import h5py
     state = {}
     with h5py.File(path, "r") as weights:
         group = next(iter(weights["vit"]))
@@ -82,13 +83,8 @@ def read_keras_vit(path, layers):
     return state
 
 
-def hf_classifier(config, initialize=True):
-    config = AutoConfig.for_model(**config)
-    if initialize:
-        return AutoModelForImageClassification.from_config(config)
-    from transformers.modeling_utils import no_init_weights
-    with no_init_weights():
-        return AutoModelForImageClassification.from_config(config)
+def hf_classifier(config):
+    return AutoModelForImageClassification.from_config(AutoConfig.for_model(**config))
 
 
 def timm_network(name, **kwargs):
@@ -100,7 +96,6 @@ def clip_vision(config):
 
 
 def siglip_lora(config, lora, dtype):
-    from peft import LoraConfig, get_peft_model
     model = SiglipVisionModel(SiglipVisionConfig(**config)).to(getattr(torch, dtype))
     return get_peft_model(model, LoraConfig(**lora))
 
@@ -154,12 +149,7 @@ def local_auto_network(directory, model_class, config):
     return network(network.config_class.from_dict(config))
 
 
-def mambavision(config):
-    from .mamba_models import MambaVisionConfig, MambaVisionModelForImageClassification
-    return MambaVisionModelForImageClassification(MambaVisionConfig(**config))
-
-
-FACTORIES = {'mambavision': mambavision, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
+FACTORIES = {'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
              'siglip_lora': siglip_lora, 'timm_lora': timm_lora, 'linear': nn.Linear,
              'sequential': sequential, 'named_sequential': named_sequential, 'small_image_resnet18': small_image_resnet18}
 
@@ -170,9 +160,6 @@ def build_module(spec, remaining, directory=None):
         return remaining.pop('module')
     if kind == 'local_auto_network':
         model = local_auto_network(directory, **spec['kwargs'])
-    elif kind == 'apple_fastvit_ma36':
-        from .apple_models import build_fastvit
-        model = build_fastvit(directory, **spec['kwargs'])
     else:
         model = FACTORIES[kind](**spec.get('kwargs', {}))
     prefix = spec.get('weights_prefix', '')
@@ -190,11 +177,10 @@ def build_module(spec, remaining, directory=None):
     # Older checkpoints may store an integer index rebuilt by the current network.
     derived = set(spec.get('recomputed_indices', []))
     official_rules = getattr(model, '_keys_to_ignore_on_load_unexpected', None) or ()
-    match_rule = re.search if spec.get('recomputed_indices_match') == 'search' else re.fullmatch
     for key in state.keys() - expected.keys():
         if (key.rsplit('.', 1)[-1] in derived
                 and state[key].dtype in (torch.int32, torch.int64)
-                and any(match_rule(rule, key) for rule in official_rules)):
+                and any(re.fullmatch(rule, key) for rule in official_rules)):
             del state[key]
     model.load_state_dict(state, strict=True)
     return model
