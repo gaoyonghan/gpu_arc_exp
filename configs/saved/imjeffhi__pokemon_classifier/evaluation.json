@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Pokemon_test_imjeffhi_matched",
+  "ground_truth": "outputs/imjeffhi__pokemon_classifier/ground_truth.jsonl",
+  "predictions": "outputs/imjeffhi__pokemon_classifier/predictions.jsonl",
+  "output": "outputs/imjeffhi__pokemon_classifier/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

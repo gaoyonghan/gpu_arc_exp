@@ -1,6 +1,6 @@
 {
   "model_id": "mrm8488/convnext-tiny-finetuned-eurosat",
-  "model_path": "/models-liubingxin/mrm8488_convnext-tiny-finetuned-eurosat/weights",
+  "model_path": "/workspace/weights/classification/mrm8488_convnext-tiny-finetuned-eurosat/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-c820a4bf52433001/images",
     "recursive": false

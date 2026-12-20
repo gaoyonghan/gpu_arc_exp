@@ -1,6 +1,6 @@
 {
   "model_id": "google/mobilenet_v2_1.0_224",
-  "model_path": "/models-liubingxin/google_mobilenet_v2_1.0_224/weights",
+  "model_path": "/workspace/weights/classification/google_mobilenet_v2_1.0_224/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "HHousen/household-rooms",
-  "model_path": "/models-liubingxin/HHousen_household-rooms/weights",
+  "model_path": "/workspace/weights/classification/HHousen_household-rooms/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/HHousen_household-rooms-baa0d404b880d6ff/images",
     "recursive": false

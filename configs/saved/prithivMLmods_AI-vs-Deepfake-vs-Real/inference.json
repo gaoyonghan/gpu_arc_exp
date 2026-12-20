@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/AI-vs-Deepfake-vs-Real",
-  "model_path": "/models-liubingxin/prithivMLmods_AI-vs-Deepfake-vs-Real/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_AI-vs-Deepfake-vs-Real/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-efde697d6e9e580f/images",
     "recursive": false

@@ -1,6 +1,6 @@
 {
   "model_id": "PriyamSheta/EmotionClassModel",
-  "model_path": "/models-liubingxin/PriyamSheta_EmotionClassModel/weights",
+  "model_path": "/workspace/weights/classification/PriyamSheta_EmotionClassModel/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/PriyamSheta_EmotionClassModel-79ff4157d6a26f62/images",
     "recursive": false

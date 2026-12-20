@@ -1,0 +1,18 @@
+{
+  "model_id": "haywoodsloan/ai-image-detector-deploy",
+  "model_path": "/workspace/weights/classification/haywoodsloan__ai-image-detector-deploy/weights",
+  "input": {
+    "image_dir": "/published-datasets/AIGCDetectionBenchmark_ADM_test",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/haywoodsloan__ai-image-detector-deploy__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/haywoodsloan__ai-image-detector-deploy/predictions.jsonl"
+  }
+}

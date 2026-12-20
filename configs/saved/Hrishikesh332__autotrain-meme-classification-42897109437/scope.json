@@ -1,0 +1,24 @@
+{
+  "dataset": "Meme_author_valid",
+  "expected": 67,
+  "expected_timed": 67,
+  "k": 2,
+  "native_classes": 2,
+  "revision": "3e3fb371a45dcf694dab213673bdc0e1aa6224bf",
+  "checkpoint_sha256": {
+    "config.json": "64ee49d3ee481592987edc801f5e57f92447f8c21931f54808ba4a659f89a010",
+    "preprocessor_config.json": "60d7e7aab498a422f4079c3d4379f2f5ad991c0f44c878f556c45fb49de68ebf",
+    "pytorch_model.bin": "6c1448eb2d8b429f2badb065ff1c1da1212ede1c8b8ccae196332d9edd6c816e"
+  },
+  "source_mlu_run": "full_20261124_143005_591895868",
+  "source_manifest_sha256": "b01f5dfd82ac50ba9ef011c9c8a244d4c08fd38f20a0ec782c5af167ea87c154",
+  "sample_manifest_sha256": "01ac4ed33ad8772b9c77a132f4db1873fac1d611b87ae5bd39d481c69c252486",
+  "ground_truth_sha256": "243fa9d1c50e012f5420597c4b7bf5511f7db1a03ad364ea3167a7c461172f20",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/Hrishikesh332_autotrain-meme-classification-42897109437/result/a100_full_20261203_072458_088522/",
+    "top1": 0.9850746268656716,
+    "ms": 2.8303804348653823
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

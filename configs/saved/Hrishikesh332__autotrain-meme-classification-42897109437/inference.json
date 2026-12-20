@@ -1,0 +1,18 @@
+{
+  "model_id": "Hrishikesh332/autotrain-meme-classification-42897109437",
+  "model_path": "/workspace/weights/classification/Hrishikesh332__autotrain-meme-classification-42897109437/weights",
+  "input": {
+    "image_dir": "/published-datasets/Meme_author_valid",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/Hrishikesh332__autotrain-meme-classification-42897109437__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 2,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/Hrishikesh332__autotrain-meme-classification-42897109437/predictions.jsonl"
+  }
+}

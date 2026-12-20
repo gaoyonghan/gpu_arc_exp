@@ -1,0 +1,48 @@
+{
+  "checkpoint": {
+    "type": "hf_native_classifier",
+    "assets": {
+      "config.json": "11e5565736fd56642c122b70841960d9a697b01411a3a4e114f6857be475a4a1",
+      "preprocessor_config.json": "af4eb4d79cf61b47010fc0bc9352ee967579c417423b4917188d809b7e048948",
+      "pytorch_model.bin": "66e39e730324ea3494d76fe134f30b2bd3190db295d8476d20ace0a82cb7474e"
+    },
+    "file": "pytorch_model.bin",
+    "constructor": "AutoModelForImageClassification",
+    "model_kwargs": {
+      "attn_implementation": "eager"
+    }
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "hf_processor",
+        "kwargs": {
+          "constructor": "AutoImageProcessor",
+          "options": {
+            "use_fast": false
+          }
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

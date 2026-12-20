@@ -1,6 +1,6 @@
 {
   "model_id": "itorrento/iabditorrentoModel",
-  "model_path": "/models-liubingxin/itorrento_iabditorrentoModel/weights",
+  "model_path": "/workspace/weights/classification/itorrento_iabditorrentoModel/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-446f64f191236419/images",
     "recursive": false

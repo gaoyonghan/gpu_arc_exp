@@ -1,0 +1,23 @@
+{
+  "dataset": "ImageNet2012",
+  "expected": 50000,
+  "expected_timed": 50000,
+  "k": 5,
+  "native_classes": 1000,
+  "revision": "063c6c38a5d8510b2e57df480445e94b231dad2c",
+  "checkpoint_sha256": {
+    "config.json": "b2d2d7d483d964889a9bdf7fcad9da6f3dd7fd3ffdf05def4807a29980ce6a16",
+    "model.safetensors": "32aa17d6e17b43500f531d5f6dc9bc93e56ed8841b8a75682e1bb295d722405b"
+  },
+  "source_mlu_run": "run_001",
+  "source_manifest_sha256": null,
+  "sample_manifest_sha256": "4fb46b853f1572a31877050754373aafebbff98e64093145a2e3976f746c2b41",
+  "ground_truth_sha256": "179a9e40b8d37cd69c367fc8f95e6218d4e50f7aa720ca0c6d08ce2ffb54ac3f",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/timm_vit_base_patch16_224.augreg2_in21k_ft_in1k/result/a100_full_20261203_070028_614119/",
+    "top1": 0.85102,
+    "ms": 2.1060643368959426
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

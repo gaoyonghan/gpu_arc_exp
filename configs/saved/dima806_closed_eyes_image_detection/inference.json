@@ -1,6 +1,6 @@
 {
   "model_id": "dima806/closed_eyes_image_detection",
-  "model_path": "/models-liubingxin/dima806_closed_eyes_image_detection/weights",
+  "model_path": "/workspace/weights/classification/dima806_closed_eyes_image_detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-658aa8e5702427f3/images",
     "recursive": false

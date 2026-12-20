@@ -1,6 +1,6 @@
 {
   "model_id": "microsoft/dit-base-finetuned-rvlcdip",
-  "model_path": "/models-liubingxin/microsoft_dit-base-finetuned-rvlcdip/weights",
+  "model_path": "/workspace/weights/classification/microsoft_dit-base-finetuned-rvlcdip/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/RVL-CDIP-0c2e12ae54873f07/images",
     "recursive": false

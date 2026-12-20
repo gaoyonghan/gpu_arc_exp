@@ -1,6 +1,6 @@
 {
   "model_id": "microsoft/swinv2-large-patch4-window12-192-22k",
-  "model_path": "/models-liubingxin/microsoft_swinv2-large-patch4-window12-192-22k/weights",
+  "model_path": "/workspace/weights/classification/microsoft_swinv2-large-patch4-window12-192-22k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-a7da98731f83fd87/images",
     "recursive": false

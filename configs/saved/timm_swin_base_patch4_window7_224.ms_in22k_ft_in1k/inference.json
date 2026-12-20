@@ -1,6 +1,6 @@
 {
   "model_id": "timm/swin_base_patch4_window7_224.ms_in22k_ft_in1k",
-  "model_path": "/models-liubingxin/timm_swin_base_patch4_window7_224.ms_in22k_ft_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm_swin_base_patch4_window7_224.ms_in22k_ft_in1k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-92e3b5a85c337732/images",
     "recursive": false

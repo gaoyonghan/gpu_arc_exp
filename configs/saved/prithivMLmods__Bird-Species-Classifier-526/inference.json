@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Bird-Species-Classifier-526",
-  "model_path": "/models/prithivMLmods__Bird-Species-Classifier-526/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Bird-Species-Classifier-526/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__Bird-Species-Classifier-526/images",
     "recursive": true

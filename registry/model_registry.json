@@ -1,4 +1,579 @@
 {
+  "apple/AIM-3B": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/apple--AIM-3B/model.json"
+  },
+  "HPAI-BSC/SuSy": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/HPAI-BSC--SuSy/model.json"
+  },
+  "Hrishikesh332/autotrain-meme-classification-42897109437": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Hrishikesh332--autotrain-meme-classification-42897109437/model.json"
+  },
+  "IrshadG/Clothes_Classification_hnm_1": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/IrshadG--Clothes_Classification_hnm_1/model.json"
+  },
+  "Jayanth2002/dinov2-base-finetuned-SkinDisease": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Jayanth2002--dinov2-base-finetuned-SkinDisease/model.json"
+  },
+  "NTQAI/pedestrian_gender_recognition": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/NTQAI--pedestrian_gender_recognition/model.json"
+  },
+  "Nahrawy/AIorNot": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Nahrawy--AIorNot/model.json"
+  },
+  "ProjectPersonal/GenderClassifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/ProjectPersonal--GenderClassifier/model.json"
+  },
+  "Rajaram1996/FacialEmoRecog": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Rajaram1996--FacialEmoRecog/model.json"
+  },
+  "SeyedAli/Remote-Sensing-UAV-image-classification": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/SeyedAli--Remote-Sensing-UAV-image-classification/model.json"
+  },
+  "Sumsub/Sumsub-ffs-synthetic-1.0_sd_200": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Sumsub--Sumsub-ffs-synthetic-1.0_sd_200/model.json"
+  },
+  "WinKawaks/vit-small-patch16-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/WinKawaks--vit-small-patch16-224/model.json"
+  },
+  "Wvolf/ViT_Deepfake_Detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Wvolf--ViT_Deepfake_Detection/model.json"
+  },
+  "aaraki/vit-base-patch16-224-in21k-finetuned-cifar10": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/aaraki--vit-base-patch16-224-in21k-finetuned-cifar10/model.json"
+  },
+  "abhilash88/age-gender-prediction": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/abhilash88--age-gender-prediction/model.json"
+  },
+  "andupets/real-estate-image-classification": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/andupets--real-estate-image-classification/model.json"
+  },
+  "apple/AIM-600M": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/apple--AIM-600M/model.json"
+  },
+  "apple/AIM-7B": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/apple--AIM-7B/model.json"
+  },
+  "apple/mobilevit-xx-small": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/apple--mobilevit-xx-small/model.json"
+  },
+  "buildborderless/CommunityForensics-DeepfakeDet-ViT": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/buildborderless--CommunityForensics-DeepfakeDet-ViT/model.json"
+  },
+  "chriamue/bird-species-classifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/chriamue--bird-species-classifier/model.json"
+  },
+  "cledoux42/Ethnicity_Test_v003": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/cledoux42--Ethnicity_Test_v003/model.json"
+  },
+  "dennisjooo/Birds-Classifier-EfficientNetB2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dennisjooo--Birds-Classifier-EfficientNetB2/model.json"
+  },
+  "dima806/facial_age_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--facial_age_image_detection/model.json"
+  },
+  "dima806/fruit_100_types_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--fruit_100_types_image_detection/model.json"
+  },
+  "dima806/man_woman_face_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--man_woman_face_image_detection/model.json"
+  },
+  "dima806/skin_types_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--skin_types_image_detection/model.json"
+  },
+  "eslamxm/vit-base-food101": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/eslamxm--vit-base-food101/model.json"
+  },
+  "facebook/convnext-tiny-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnext-tiny-224/model.json"
+  },
+  "facebook/deit-base-patch16-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--deit-base-patch16-224/model.json"
+  },
+  "facebook/deit-tiny-patch16-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--deit-tiny-patch16-224/model.json"
+  },
+  "haywoodsloan/ai-image-detector-deploy": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/haywoodsloan--ai-image-detector-deploy/model.json"
+  },
+  "imfarzanansari/skintelligent-acne": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/imfarzanansari--skintelligent-acne/model.json"
+  },
+  "imjeffhi/pokemon_classifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/imjeffhi--pokemon_classifier/model.json"
+  },
+  "keremberke/yolov8m-scene-classification": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/keremberke--yolov8m-scene-classification/model.json"
+  },
+  "lazyturtl/roomclassifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/lazyturtl--roomclassifier/model.json"
+  },
+  "microsoft/cvt-13": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--cvt-13/model.json"
+  },
+  "microsoft/swinv2-tiny-patch4-window16-256": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swinv2-tiny-patch4-window16-256/model.json"
+  },
+  "microsoft/swinv2-tiny-patch4-window8-256": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swinv2-tiny-patch4-window8-256/model.json"
+  },
+  "nateraw/vit-base-beans": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nateraw--vit-base-beans/model.json"
+  },
+  "nateraw/vit-base-patch16-224-cifar10": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nateraw--vit-base-patch16-224-cifar10/model.json"
+  },
+  "nvidia/MambaVision-L-1K": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nvidia--MambaVision-L-1K/model.json"
+  },
+  "nvidia/MambaVision-L-21K": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nvidia--MambaVision-L-21K/model.json"
+  },
+  "nvidia/mit-b5": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nvidia--mit-b5/model.json"
+  },
+  "prithivMLmods/Food-101-93M": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/prithivMLmods--Food-101-93M/model.json"
+  },
+  "syntheticbot/clip-face-expression": {
+    "task": "classification",
+    "lineage": "shared_encoder_multi_head",
+    "recipe": "classification/syntheticbot--clip-face-expression/model.json"
+  },
+  "timm/eva02_large_patch14_448.mim_m38m_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_large_patch14_448.mim_m38m_ft_in1k/model.json"
+  },
+  "timm/eva02_large_patch14_448.mim_m38m_ft_in22k_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_large_patch14_448.mim_m38m_ft_in22k_in1k/model.json"
+  },
+  "timm/eva02_large_patch14_clip_336.merged2b_ft_inat21": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_large_patch14_clip_336.merged2b_ft_inat21/model.json"
+  },
+  "timm/resnet18.a1_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--resnet18.a1_in1k/model.json"
+  },
+  "timm/vit_base_patch16_224.augreg2_in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_patch16_224.augreg2_in21k_ft_in1k/model.json"
+  },
+  "timm/vit_tiny_patch16_224.augreg_in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_tiny_patch16_224.augreg_in21k_ft_in1k/model.json"
+  },
+  "tonyassi/fashion-clothing-decade": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/tonyassi--fashion-clothing-decade/model.json"
+  },
+  "DunnBC22/vit-base-patch16-224-in21k_vegetables_clf": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/DunnBC22--vit-base-patch16-224-in21k_vegetables_clf/model.json"
+  },
+  "Sumsub/Sumsub-ffs-synthetic-1.0_mj_5": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Sumsub--Sumsub-ffs-synthetic-1.0_mj_5/model.json"
+  },
+  "aspis/swin-finetuned-food101": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/aspis--swin-finetuned-food101/model.json"
+  },
+  "dima806/bird_species_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--bird_species_image_detection/model.json"
+  },
+  "dima806/chest_xray_pneumonia_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--chest_xray_pneumonia_detection/model.json"
+  },
+  "dima806/clothes_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--clothes_image_detection/model.json"
+  },
+  "dima806/fairface_gender_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--fairface_gender_image_detection/model.json"
+  },
+  "edadaltocg/resnet18_cifar100": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/edadaltocg--resnet18_cifar100/model.json"
+  },
+  "facebook/convnext-small-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnext-small-224/model.json"
+  },
+  "facebook/convnext-xlarge-384-22k-1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnext-xlarge-384-22k-1k/model.json"
+  },
+  "facebook/convnextv2-base-1k-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnextv2-base-1k-224/model.json"
+  },
+  "facebook/convnextv2-huge-22k-384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnextv2-huge-22k-384/model.json"
+  },
+  "facebook/convnextv2-large-22k-384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnextv2-large-22k-384/model.json"
+  },
+  "facebook/convnextv2-tiny-22k-224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnextv2-tiny-22k-224/model.json"
+  },
+  "facebook/convnextv2-tiny-22k-384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnextv2-tiny-22k-384/model.json"
+  },
+  "facebook/data2vec-vision-large-ft1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--data2vec-vision-large-ft1k/model.json"
+  },
+  "facebook/levit-128S": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--levit-128S/model.json"
+  },
+  "gianlab/swin-tiny-patch4-window7-224-finetuned-plantdisease": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/gianlab--swin-tiny-patch4-window7-224-finetuned-plantdisease/model.json"
+  },
+  "google/bit-50": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/google--bit-50/model.json"
+  },
+  "google/efficientnet-b2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/google--efficientnet-b2/model.json"
+  },
+  "google/mobilenet_v2_1.4_224": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/google--mobilenet_v2_1.4_224/model.json"
+  },
+  "keremberke/yolov8m-chest-xray-classification": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/keremberke--yolov8m-chest-xray-classification/model.json"
+  },
+  "microsoft/beit-base-patch16-384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--beit-base-patch16-384/model.json"
+  },
+  "microsoft/swin-large-patch4-window12-384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swin-large-patch4-window12-384/model.json"
+  },
+  "microsoft/swinv2-large-patch4-window12to16-192to256-22kto1k-ft": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swinv2-large-patch4-window12to16-192to256-22kto1k-ft/model.json"
+  },
+  "microsoft/swinv2-large-patch4-window12to24-192to384-22kto1k-ft": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swinv2-large-patch4-window12to24-192to384-22kto1k-ft/model.json"
+  },
+  "nateraw/vit-base-food101": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nateraw--vit-base-food101/model.json"
+  },
+  "naver-ai/rdnet_tiny.nv_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/naver-ai--rdnet_tiny.nv_in1k/model.json"
+  },
+  "nickmuchi/vit-base-xray-pneumonia": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nickmuchi--vit-base-xray-pneumonia/model.json"
+  },
+  "nvidia/mit-b1": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nvidia--mit-b1/model.json"
+  },
+  "prithivMLmods/Fire-Detection-Siglip2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/prithivMLmods--Fire-Detection-Siglip2/model.json"
+  },
+  "snap-research/efficientformer-l1-300": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/snap-research--efficientformer-l1-300/model.json"
+  },
+  "timm/convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384/model.json"
+  },
+  "timm/convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320/model.json"
+  },
+  "timm/convnext_xxlarge.clip_laion2b_soup_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--convnext_xxlarge.clip_laion2b_soup_ft_in1k/model.json"
+  },
+  "timm/convnextv2_nano.fcmae_ft_in22k_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--convnextv2_nano.fcmae_ft_in22k_in1k/model.json"
+  },
+  "timm/convnextv2_tiny.fcmae_ft_in22k_in1k_384": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--convnextv2_tiny.fcmae_ft_in22k_in1k_384/model.json"
+  },
+  "timm/efficientnet_b3.ra2_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--efficientnet_b3.ra2_in1k/model.json"
+  },
+  "timm/efficientvit_b0.r224_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--efficientvit_b0.r224_in1k/model.json"
+  },
+  "timm/eva02_base_patch14_448.mim_in22k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_base_patch14_448.mim_in22k_ft_in1k/model.json"
+  },
+  "timm/eva02_tiny_patch14_336.mim_in22k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_tiny_patch14_336.mim_in22k_ft_in1k/model.json"
+  },
+  "timm/maxvit_xlarge_tf_512.in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--maxvit_xlarge_tf_512.in21k_ft_in1k/model.json"
+  },
+  "timm/mobilenetv2_100.ra_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--mobilenetv2_100.ra_in1k/model.json"
+  },
+  "timm/mobilenetv4_conv_small_050.e3000_r224_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--mobilenetv4_conv_small_050.e3000_r224_in1k/model.json"
+  },
+  "timm/mobilenetv4_hybrid_large.ix_e600_r384_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--mobilenetv4_hybrid_large.ix_e600_r384_in1k/model.json"
+  },
+  "timm/tf_efficientnetv2_m.in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--tf_efficientnetv2_m.in21k_ft_in1k/model.json"
+  },
+  "timm/tf_efficientnetv2_xl.in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--tf_efficientnetv2_xl.in21k_ft_in1k/model.json"
+  },
+  "timm/vit_base_patch16_clip_384.laion2b_ft_in12k_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_patch16_clip_384.laion2b_ft_in12k_in1k/model.json"
+  },
+  "timm/vit_base_patch16_clip_384.laion2b_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_patch16_clip_384.laion2b_ft_in1k/model.json"
+  },
+  "timm/vit_base_patch32_clip_448.laion2b_ft_in12k_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_patch32_clip_448.laion2b_ft_in12k_in1k/model.json"
+  },
+  "timm/vit_base_patch8_224.augreg2_in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_patch8_224.augreg2_in21k_ft_in1k/model.json"
+  },
+  "timm/vit_base_r50_s16_384.orig_in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_base_r50_s16_384.orig_in21k_ft_in1k/model.json"
+  },
+  "timm/vit_small_patch16_224.augreg_in21k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--vit_small_patch16_224.augreg_in21k_ft_in1k/model.json"
+  },
+  "SixAILab/nepa-base-patch14-224-sft": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/SixAILab--nepa-base-patch14-224-sft/model.json"
+  },
+  "Sumsub/Sumsub-ffs-synthetic-1.0_sd_5": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Sumsub--Sumsub-ffs-synthetic-1.0_sd_5/model.json"
+  },
+  "Vishaltiwari2019/food_classifier_one": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Vishaltiwari2019--food_classifier_one/model.json"
+  },
+  "boluobobo/ItsNotAI-ai-detector-v2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/boluobobo--ItsNotAI-ai-detector-v2/model.json"
+  },
+  "gtfintechlab/ipomine-yolov8-classifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/gtfintechlab--ipomine-yolov8-classifier/model.json"
+  },
+  "ianpan/mammoscreen": {
+    "task": "classification",
+    "lineage": "mammoscreen",
+    "recipe": "classification/ianpan--mammoscreen/model.json"
+  },
+  "nvidia/MambaVision-L2-512-21K": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/nvidia--MambaVision-L2-512-21K/model.json"
+  },
+  "prithivMLmods/Multilabel-GeoSceneNet": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/prithivMLmods--Multilabel-GeoSceneNet/model.json"
+  },
+  "valentinocc/dog-breed-classifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/valentinocc--dog-breed-classifier/model.json"
+  },
   "Bazaar/cv_solar_panel_defect_detection": {
     "task": "classification",
     "lineage": "direct_score_classification",

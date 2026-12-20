@@ -1,6 +1,6 @@
 {
   "model_id": "Hemant201/hmansukhaniModel",
-  "model_path": "/models-liubingxin/Hemant201_hmansukhaniModel/weights",
+  "model_path": "/workspace/weights/classification/Hemant201_hmansukhaniModel/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Hemant201_hmansukhaniModel-9db48c26b403b9e2/images",
     "recursive": false

@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "imagenet1k",
   "predictions": "outputs/apple_mobilevitv2-1.0-imagenet1k-256/predictions.jsonl",
-  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "ground_truth": "outputs/apple_mobilevitv2-1.0-imagenet1k-256/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

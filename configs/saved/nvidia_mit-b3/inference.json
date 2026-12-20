@@ -1,6 +1,6 @@
 {
   "model_id": "nvidia/mit-b3",
-  "model_path": "/models-liubingxin/nvidia_mit-b3/weights",
+  "model_path": "/workspace/weights/classification/nvidia_mit-b3/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-4fa058fb1c47737a/images",
     "recursive": false

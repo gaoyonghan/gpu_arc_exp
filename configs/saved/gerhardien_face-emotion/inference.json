@@ -1,6 +1,6 @@
 {
   "model_id": "gerhardien/face-emotion",
-  "model_path": "/models-liubingxin/gerhardien_face-emotion/weights",
+  "model_path": "/workspace/weights/classification/gerhardien_face-emotion/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8fbb9032515a1d1c/images",
     "recursive": false

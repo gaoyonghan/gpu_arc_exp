@@ -1,6 +1,6 @@
 {
   "model_id": "microsoft/beit-base-patch16-224",
-  "model_path": "/models-liubingxin/microsoft_beit-base-patch16-224/weights",
+  "model_path": "/workspace/weights/classification/microsoft_beit-base-patch16-224/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

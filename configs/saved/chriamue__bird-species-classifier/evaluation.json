@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Birds525",
+  "ground_truth": "outputs/chriamue__bird-species-classifier/ground_truth.jsonl",
+  "predictions": "outputs/chriamue__bird-species-classifier/predictions.jsonl",
+  "output": "outputs/chriamue__bird-species-classifier/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

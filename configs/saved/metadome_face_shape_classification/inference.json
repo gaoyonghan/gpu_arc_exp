@@ -1,6 +1,6 @@
 {
   "model_id": "metadome/face_shape_classification",
-  "model_path": "/models-liubingxin/metadome_face_shape_classification/weights",
+  "model_path": "/workspace/weights/classification/metadome_face_shape_classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-d4d14034eae89fa5/images",
     "recursive": false

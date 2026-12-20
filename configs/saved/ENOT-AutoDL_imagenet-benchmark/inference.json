@@ -1,6 +1,6 @@
 {
   "model_id": "ENOT-AutoDL/imagenet-benchmark",
-  "model_path": "/models-liubingxin/ENOT-AutoDL_imagenet-benchmark/weights/ResNet50-ENOT-x2.pth",
+  "model_path": "/workspace/weights/classification/ENOT-AutoDL_imagenet-benchmark/weights/ResNet50-ENOT-x2.pth",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

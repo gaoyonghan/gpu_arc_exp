@@ -1,0 +1,21 @@
+{
+  "dataset": "chest-xray-pneumonia/chest_xray/test",
+  "original_images": 624,
+  "selected_images": 624,
+  "matched_classes": 2,
+  "native_classes": 2,
+  "excluded_labels": {},
+  "label_to_native_index": {
+    "NORMAL": 0,
+    "PNEUMONIA": 1
+  },
+  "recorded_source": {},
+  "note": null,
+  "expected": 624,
+  "source_run": "mlu590_full_20261208_090814_b856ecdc",
+  "revision": "88ed5e734541f070860c5c0f5680bcbaa8b68908",
+  "image_ids": "Sequential paths in original evaluation order",
+  "k": 2,
+  "checkpoint_revision": "88ed5e734541f070860c5c0f5680bcbaa8b68908",
+  "checkpoint_sha256": "15aa0157ed85e3772270d99f87476a385401049f3836b6633ddf751cc8a58127"
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "yangy50/garbage-classification",
-  "model_path": "/models-liubingxin/yangy50_garbage-classification/weights",
+  "model_path": "/workspace/weights/classification/yangy50_garbage-classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-3e5b9f0d0ebfecf5/images",
     "recursive": false

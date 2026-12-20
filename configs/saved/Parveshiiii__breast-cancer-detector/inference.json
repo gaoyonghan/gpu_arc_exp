@@ -1,6 +1,6 @@
 {
   "model_id": "Parveshiiii/breast-cancer-detector",
-  "model_path": "/models/Parveshiiii__breast-cancer-detector/weights",
+  "model_path": "/workspace/weights/classification/Parveshiiii__breast-cancer-detector/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/Parveshiiii__breast-cancer-detector/images",
     "recursive": true

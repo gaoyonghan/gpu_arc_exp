@@ -1,0 +1,184 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "70f6857a1b7f4f72199af2f4cbde4970c994b794982d84f21796fb7678686c13"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "abiu",
+          "1": "acai",
+          "2": "acerola",
+          "3": "ackee",
+          "4": "ambarella",
+          "5": "apple",
+          "6": "apricot",
+          "7": "avocado",
+          "8": "banana",
+          "9": "barbadine",
+          "10": "barberry",
+          "11": "betel_nut",
+          "12": "bitter_gourd",
+          "13": "black_berry",
+          "14": "black_mullberry",
+          "15": "brazil_nut",
+          "16": "camu_camu",
+          "17": "cashew",
+          "18": "cempedak",
+          "19": "chenet",
+          "20": "cherimoya",
+          "21": "chico",
+          "22": "chokeberry",
+          "23": "cluster_fig",
+          "24": "coconut",
+          "25": "corn_kernel",
+          "26": "cranberry",
+          "27": "cupuacu",
+          "28": "custard_apple",
+          "29": "damson",
+          "30": "dewberry",
+          "31": "dragonfruit",
+          "32": "durian",
+          "33": "eggplant",
+          "34": "elderberry",
+          "35": "emblic",
+          "36": "feijoa",
+          "37": "fig",
+          "38": "finger_lime",
+          "39": "gooseberry",
+          "40": "goumi",
+          "41": "grape",
+          "42": "grapefruit",
+          "43": "greengage",
+          "44": "grenadilla",
+          "45": "guava",
+          "46": "hard_kiwi",
+          "47": "hawthorn",
+          "48": "hog_plum",
+          "49": "horned_melon",
+          "50": "indian_strawberry",
+          "51": "jaboticaba",
+          "52": "jackfruit",
+          "53": "jalapeno",
+          "54": "jamaica_cherry",
+          "55": "jambul",
+          "56": "jocote",
+          "57": "jujube",
+          "58": "kaffir_lime",
+          "59": "kumquat",
+          "60": "lablab",
+          "61": "langsat",
+          "62": "longan",
+          "63": "mabolo",
+          "64": "malay_apple",
+          "65": "mandarine",
+          "66": "mango",
+          "67": "mangosteen",
+          "68": "medlar",
+          "69": "mock_strawberry",
+          "70": "morinda",
+          "71": "mountain_soursop",
+          "72": "oil_palm",
+          "73": "olive",
+          "74": "otaheite_apple",
+          "75": "papaya",
+          "76": "passion_fruit",
+          "77": "pawpaw",
+          "78": "pea",
+          "79": "pineapple",
+          "80": "plumcot",
+          "81": "pomegranate",
+          "82": "prikly_pear",
+          "83": "quince",
+          "84": "rambutan",
+          "85": "raspberry",
+          "86": "redcurrant",
+          "87": "rose_hip",
+          "88": "rose_leaf_bramble",
+          "89": "salak",
+          "90": "santol",
+          "91": "sapodilla",
+          "92": "sea_buckthorn",
+          "93": "strawberry_guava",
+          "94": "sugar_apple",
+          "95": "taxus_baccata",
+          "96": "ugli_fruit",
+          "97": "white_currant",
+          "98": "yali_pear",
+          "99": "yellow_plum"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "nickmuchi/vit-finetuned-chest-xray-pneumonia",
-  "model_path": "/models/nickmuchi_vit-finetuned-chest-xray-pneumonia/weights",
+  "model_path": "/workspace/weights/classification/nickmuchi_vit-finetuned-chest-xray-pneumonia/weights",
   "input": {
     "image_dir": "/datasets/chest-xray-pneumonia/chest_xray/test",
     "recursive": true

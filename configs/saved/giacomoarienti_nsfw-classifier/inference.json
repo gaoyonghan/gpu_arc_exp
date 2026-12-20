@@ -1,6 +1,6 @@
 {
   "model_id": "giacomoarienti/nsfw-classifier",
-  "model_path": "/models-liubingxin/giacomoarienti_nsfw-classifier/weights",
+  "model_path": "/workspace/weights/classification/giacomoarienti_nsfw-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/NSFW-MultiDomain-Classification-608e1cec666dff9c/images",
     "recursive": false

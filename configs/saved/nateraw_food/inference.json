@@ -1,6 +1,6 @@
 {
   "model_id": "nateraw/food",
-  "model_path": "/models-liubingxin/nateraw_food/weights",
+  "model_path": "/workspace/weights/classification/nateraw_food/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Food101_validation-23d1365e02ac4850/images",
     "recursive": false

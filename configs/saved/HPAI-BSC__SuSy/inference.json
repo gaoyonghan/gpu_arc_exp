@@ -1,0 +1,18 @@
+{
+  "model_id": "HPAI-BSC/SuSy",
+  "model_path": "/workspace/weights/classification/HPAI-BSC__SuSy/weights",
+  "input": {
+    "image_dir": "/published-datasets/SuSy_author_test_center224",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/HPAI-BSC__SuSy__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/HPAI-BSC__SuSy/predictions.jsonl"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "Diginsa/Plant-Disease-Detection-Project",
-  "model_path": "/models-liubingxin/Diginsa_Plant-Disease-Detection-Project/weights",
+  "model_path": "/workspace/weights/classification/Diginsa_Plant-Disease-Detection-Project/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Diginsa_Plant-Disease-Detection-Project-59c68825fbe98d02/images",
     "recursive": false

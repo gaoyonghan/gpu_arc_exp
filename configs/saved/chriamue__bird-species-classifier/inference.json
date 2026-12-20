@@ -1,0 +1,18 @@
+{
+  "model_id": "chriamue/bird-species-classifier",
+  "model_path": "/workspace/weights/classification/chriamue__bird-species-classifier/weights",
+  "input": {
+    "image_dir": "/published-datasets/Birds525",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/chriamue__bird-species-classifier__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/chriamue__bird-species-classifier/predictions.jsonl"
+  }
+}

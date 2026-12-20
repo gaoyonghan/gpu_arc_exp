@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/facial-age-detection",
-  "model_path": "/models-liubingxin/prithivMLmods_facial-age-detection/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_facial-age-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-f6f3cb1872bb5bcb/images",
     "recursive": false

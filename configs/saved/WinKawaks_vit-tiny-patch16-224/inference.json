@@ -1,6 +1,6 @@
 {
   "model_id": "WinKawaks/vit-tiny-patch16-224",
-  "model_path": "/models-liubingxin/WinKawaks_vit-tiny-patch16-224/weights",
+  "model_path": "/workspace/weights/classification/WinKawaks_vit-tiny-patch16-224/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

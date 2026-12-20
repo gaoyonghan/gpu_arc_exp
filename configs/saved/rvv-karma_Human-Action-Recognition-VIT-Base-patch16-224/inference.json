@@ -1,6 +1,6 @@
 {
   "model_id": "rvv-karma/Human-Action-Recognition-VIT-Base-patch16-224",
-  "model_path": "/models/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224/weights",
+  "model_path": "/workspace/weights/classification/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/rvv-karma_Human-Action-Recognition-VIT-Base-patch16-224",
     "recursive": true

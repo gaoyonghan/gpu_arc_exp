@@ -1,6 +1,6 @@
 {
   "model_id": "mo-thecreator/vit-Facial-Expression-Recognition",
-  "model_path": "/models-liubingxin/mo-thecreator_vit-Facial-Expression-Recognition/weights",
+  "model_path": "/workspace/weights/classification/mo-thecreator_vit-Facial-Expression-Recognition/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/FER2013-a1491613eb393218/images",
     "recursive": false

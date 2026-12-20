@@ -1,6 +1,6 @@
 {
   "model_id": "SanketJadhav/PlantDiseaseClassifier-Resnet50",
-  "model_path": "/models-liubingxin/SanketJadhav_PlantDiseaseClassifier-Resnet50/weights",
+  "model_path": "/workspace/weights/classification/SanketJadhav_PlantDiseaseClassifier-Resnet50/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/SanketJadhav_PlantDiseaseClassifier-Resnet50-59c68825fbe98d02/images",
     "recursive": false

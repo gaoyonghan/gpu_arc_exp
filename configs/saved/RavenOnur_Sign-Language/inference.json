@@ -1,6 +1,6 @@
 {
   "model_id": "RavenOnur/Sign-Language",
-  "model_path": "/models/RavenOnur_Sign-Language/weights",
+  "model_path": "/workspace/weights/classification/RavenOnur_Sign-Language/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/RavenOnur_Sign-Language",
     "recursive": true

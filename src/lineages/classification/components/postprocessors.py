@@ -2,6 +2,7 @@
 from functools import partial
 
 import torch
+from torch.nn import functional as F
 
 
 def format_ranked(scores, indices):
@@ -12,6 +13,14 @@ def format_ranked(scores, indices):
 def topk(scores, k):
     values, ids = scores.topk(min(k, scores.size(-1)), dim=-1)
     return format_ranked(values, ids)
+
+
+def build_mobileclip_postprocessor(classifier):
+    def decode(features, top_k):
+        logits = 100.0 * F.normalize(features, dim=-1) @ classifier
+        return topk(logits, top_k)
+
+    return decode
 
 
 def rank_binary_threshold(scores, k, threshold=0.5):
@@ -50,6 +59,8 @@ OPERATIONS = {
     "mapped_imagenet1k_topk": mapped_imagenet1k_topk,
     "select_output": lambda out, k, field: out[field], "topk": topk,
     "softmax": lambda scores, k: scores.float().softmax(dim=-1),
+    "sigmoid": lambda scores, k: scores.sigmoid(),
+    "select_class_score": lambda scores, k, index: scores[:, index],
     "binary_sigmoid": lambda out, k: out.squeeze(-1).sigmoid().float(),
     "expand_binary": lambda p, k: torch.stack((1 - p, p), dim=1),
     "rank_binary_threshold": rank_binary_threshold,

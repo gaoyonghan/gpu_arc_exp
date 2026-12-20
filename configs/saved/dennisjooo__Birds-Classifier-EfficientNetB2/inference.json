@@ -1,0 +1,18 @@
+{
+  "model_id": "dennisjooo/Birds-Classifier-EfficientNetB2",
+  "model_path": "/workspace/weights/classification/dennisjooo__Birds-Classifier-EfficientNetB2/weights",
+  "input": {
+    "image_dir": "/published-datasets/Birds525",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/dennisjooo__Birds-Classifier-EfficientNetB2__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/dennisjooo__Birds-Classifier-EfficientNetB2/predictions.jsonl"
+  }
+}

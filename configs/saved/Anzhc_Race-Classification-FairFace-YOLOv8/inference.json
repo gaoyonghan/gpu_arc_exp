@@ -1,6 +1,6 @@
 {
   "model_id": "Anzhc/Race-Classification-FairFace-YOLOv8",
-  "model_path": "/models-liubingxin/Anzhc_Race-Classification-FairFace-YOLOv8/weights/Race-CLS-FairFace_yolo11l.pt",
+  "model_path": "/workspace/weights/classification/Anzhc_Race-Classification-FairFace-YOLOv8/weights/Race-CLS-FairFace_yolo11l.pt",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Anzhc_Race-Classification-FairFace-YOLOv8-d79f4dfb41dd9240/images",
     "recursive": false

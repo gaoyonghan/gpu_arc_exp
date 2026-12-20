@@ -1,6 +1,6 @@
 {
   "model_id": "julien-c/hotdog-not-hotdog",
-  "model_path": "/models-liubingxin/julien-c_hotdog-not-hotdog/weights",
+  "model_path": "/workspace/weights/classification/julien-c_hotdog-not-hotdog/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/hotdog-5a5eba225fb45525/images",
     "recursive": false

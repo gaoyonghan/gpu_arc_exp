@@ -15,6 +15,13 @@ from torchvision.models import resnet18
 
 def read_checkpoint(directory, spec):
     path = Path(directory) / spec['file']
+    if spec['type'] in ('hf_native_classifier', 'torchscript_classifier', 'apple_aim_classifier'):
+        from .paired_classifiers import load_pinned_module
+
+        return {'module': load_pinned_module(directory, spec)}
+    if spec['type'] == 'verified_yolov8_classifier':
+        from .yolov8_legacy import load_classifier
+        return load_classifier(path, spec)
     if spec['type'] == 'verified_module':
         # These legacy checkpoints embed a Python module, not just tensors.
         with path.open('rb') as stream:
@@ -83,12 +90,17 @@ def read_keras_vit(path, layers):
 
 
 def hf_classifier(config, initialize=True):
-    config = AutoConfig.for_model(**config)
+    architecture = next(iter(config.get('architectures') or ()), None)
+    cfg = AutoConfig.for_model(**config)
+    build = AutoModelForImageClassification.from_config
+    if architecture in {'EfficientFormerForImageClassificationWithTeacher', 'LevitForImageClassificationWithTeacher'}:
+        import transformers
+        build = getattr(transformers, architecture)
     if initialize:
-        return AutoModelForImageClassification.from_config(config)
+        return build(cfg)
     from transformers.modeling_utils import no_init_weights
     with no_init_weights():
-        return AutoModelForImageClassification.from_config(config)
+        return build(cfg)
 
 
 def timm_network(name, **kwargs):
@@ -168,11 +180,18 @@ def build_module(spec, remaining, directory=None):
     kind = spec['type']
     if kind == 'serialized_module':
         return remaining.pop('module')
-    if kind == 'local_auto_network':
+    if kind == 'paired_timm':
+        from .paired_classifiers import paired_timm
+
+        model = paired_timm(**spec['kwargs'])
+    elif kind == 'local_auto_network':
         model = local_auto_network(directory, **spec['kwargs'])
     elif kind == 'apple_fastvit_ma36':
         from .apple_models import build_fastvit
         model = build_fastvit(directory, **spec['kwargs'])
+    elif kind == 'itsnotai':
+        from .itsnotai import ItsNotAIClassifier
+        model = ItsNotAIClassifier(**spec['kwargs'])
     else:
         model = FACTORIES[kind](**spec.get('kwargs', {}))
     prefix = spec.get('weights_prefix', '')
@@ -191,10 +210,14 @@ def build_module(spec, remaining, directory=None):
     derived = set(spec.get('recomputed_indices', []))
     official_rules = getattr(model, '_keys_to_ignore_on_load_unexpected', None) or ()
     match_rule = re.search if spec.get('recomputed_indices_match') == 'search' else re.fullmatch
+    buffers = dict(model.named_buffers()) if derived else {}
     for key in state.keys() - expected.keys():
-        if (key.rsplit('.', 1)[-1] in derived
-                and state[key].dtype in (torch.int32, torch.int64)
-                and any(match_rule(rule, key) for rule in official_rules)):
+        value = state[key]
+        if key.rsplit('.', 1)[-1] not in derived or value.dtype not in (torch.int32, torch.int64):
+            continue
+        buffer = buffers.get(key)
+        if ((buffer is not None and value.dtype == buffer.dtype and torch.equal(value, buffer))
+                or any(match_rule(rule, key) for rule in official_rules)):
             del state[key]
     model.load_state_dict(state, strict=True)
     return model

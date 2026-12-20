@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "animal15-available-overlapping-classes",
   "predictions": "outputs/ashduino101__furry-species-classification/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/ashduino101__furry-species-classification/ground_truth.jsonl",
+  "ground_truth": "outputs/ashduino101__furry-species-classification/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

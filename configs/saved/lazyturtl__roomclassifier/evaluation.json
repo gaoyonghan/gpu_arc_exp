@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "IndoorScene_test_andupets_matched",
+  "ground_truth": "outputs/lazyturtl__roomclassifier/ground_truth.jsonl",
+  "predictions": "outputs/lazyturtl__roomclassifier/predictions.jsonl",
+  "output": "outputs/lazyturtl__roomclassifier/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "dataset": "ImageNet2012",
+  "expected": 50000,
+  "expected_timed": 50000,
+  "k": 5,
+  "native_classes": 1000,
+  "revision": "84e365a5f6a5ca987486abb25f3d8e5265cdc44d",
+  "checkpoint_sha256": {
+    "config.json": "06fa33d90a96b5b22e95f3ab54a9ed6ed1725c13ec546d4ae0bbca3fd15a115f",
+    "preprocessor_config.json": "fd575b890da5a949493e1d1e7a70bfcb9e4b99fe444004d2dbfa253add254741",
+    "pytorch_model.bin": "77c0a16fa66a3c762159966806b8b22e13c4f0e6c879544e83621e6053f5a8e2"
+  },
+  "source_mlu_run": "run_001",
+  "source_manifest_sha256": null,
+  "sample_manifest_sha256": "4fb46b853f1572a31877050754373aafebbff98e64093145a2e3976f746c2b41",
+  "ground_truth_sha256": "179a9e40b8d37cd69c367fc8f95e6218d4e50f7aa720ca0c6d08ce2ffb54ac3f",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/microsoft_cvt-13/result/a100_full_20261203_065640_968250/",
+    "top1": 0.81406,
+    "ms": 0.9434806851297617
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

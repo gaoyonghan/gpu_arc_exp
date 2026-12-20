@@ -1,6 +1,6 @@
 {
   "model_id": "Organika/sdxl-detector",
-  "model_path": "/models-liubingxin/Organika_sdxl-detector/weights",
+  "model_path": "/workspace/weights/classification/Organika_sdxl-detector/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/CIFAKE-d455f1400fb392f6/images",
     "recursive": false

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet2012",
+  "ground_truth": "outputs/microsoft__cvt-13/ground_truth.jsonl",
+  "predictions": "outputs/microsoft__cvt-13/predictions.jsonl",
+  "output": "outputs/microsoft__cvt-13/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

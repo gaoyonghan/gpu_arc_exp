@@ -1,0 +1,24 @@
+{
+  "dataset": "FairFace025_validation",
+  "expected": 10954,
+  "expected_timed": 10954,
+  "k": 2,
+  "native_classes": 2,
+  "revision": "197eea7efe525284e55f82d51368c43d18a7f5b2",
+  "checkpoint_sha256": {
+    "config.json": "29b9e11501b7e30a2a3dc5daa1eb31eccc263c1550e71ced138bed1ac16754df",
+    "preprocessor_config.json": "1361e1722f3efdfd838109c0bf7dc6487293e6924b15de5b9efa7aa18e50b6f9",
+    "pytorch_model.bin": "bd6cc564dafb45e2d362114617e37ba5e02b9daf22fa536a46d2e01d7365445f"
+  },
+  "source_mlu_run": "full_20261124_131144_001314617",
+  "source_manifest_sha256": "9158838a72c3e66977971aa1d20b2c1f0a2a7307110b7beba9f441bcda68f821",
+  "sample_manifest_sha256": "a1add1fe3f62571f7f7ca94f6e67a6695d60373c402af8ee967a5ab65ed0e8f4",
+  "ground_truth_sha256": "5f05dab3a7df614885078356a3fab9653b6e9ee5fe2e1f574222df0b69b038eb",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/abhilash88_age-gender-prediction/result/a100_full_20261203_071532_630442/",
+    "top1": 0.8665327734161037,
+    "ms": 2.326496576991355
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

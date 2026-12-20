@@ -1,6 +1,6 @@
 {
   "model_id": "rizvandwiki/gender-classification-2",
-  "model_path": "/models-liubingxin/rizvandwiki_gender-classification-2/weights",
+  "model_path": "/workspace/weights/classification/rizvandwiki_gender-classification-2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/FairFace025_validation-13cc085b1131991f/images",
     "recursive": false

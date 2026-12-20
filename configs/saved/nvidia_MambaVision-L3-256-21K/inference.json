@@ -1,6 +1,6 @@
 {
   "model_id": "nvidia/MambaVision-L3-256-21K",
-  "model_path": "/models-liubingxin/nvidia_MambaVision-L3-256-21K/weights",
+  "model_path": "/workspace/weights/classification/nvidia_MambaVision-L3-256-21K/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-4fa058fb1c47737a/images",
     "recursive": false

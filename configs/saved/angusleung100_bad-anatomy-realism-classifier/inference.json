@@ -1,6 +1,6 @@
 {
   "model_id": "angusleung100/bad-anatomy-realism-classifier",
-  "model_path": "/models-liubingxin/angusleung100_bad-anatomy-realism-classifier/weights",
+  "model_path": "/workspace/weights/classification/angusleung100_bad-anatomy-realism-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/angusleung100_bad-anatomy-realism-classifier-06de9feeeb0d033b/images",
     "recursive": false

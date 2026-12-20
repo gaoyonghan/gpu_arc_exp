@@ -1,0 +1,66 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "2b637111126f3557cd93e1b33af80dd1a7ae713e74cc30aa41abefe6f6b2312b"
+  },
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "vit_base_patch32_clip_448.laion2b_ft_in12k_in1k",
+      "num_classes": 1000
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "shortest_edge": 448
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            448,
+            448
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

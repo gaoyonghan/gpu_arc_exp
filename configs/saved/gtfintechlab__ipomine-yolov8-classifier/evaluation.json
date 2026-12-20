@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ipo-images-frozen-train-5000",
+  "predictions": "outputs/gtfintechlab__ipomine-yolov8-classifier/predictions.jsonl",
+  "ground_truth": "outputs/gtfintechlab__ipomine-yolov8-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/gtfintechlab__ipomine-yolov8-classifier/metrics.json"
+}

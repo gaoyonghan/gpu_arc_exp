@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "ground_truth": "outputs/timm__vit_base_patch32_clip_448.laion2b_ft_in12k_in1k/ground_truth.jsonl",
+  "predictions": "outputs/timm__vit_base_patch32_clip_448.laion2b_ft_in12k_in1k/predictions.jsonl",
+  "output": "outputs/timm__vit_base_patch32_clip_448.laion2b_ft_in12k_in1k/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

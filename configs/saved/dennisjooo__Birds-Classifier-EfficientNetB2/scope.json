@@ -1,0 +1,24 @@
+{
+  "dataset": "Birds525",
+  "expected": 2625,
+  "expected_timed": 2625,
+  "k": 5,
+  "native_classes": 525,
+  "revision": "4748f6dd9363f45dd2b3ddeb3d5714f54932f7e9",
+  "checkpoint_sha256": {
+    "config.json": "41d4115ac70d97ad824b35b49aff71cf03f308d4db8868b35a54471f5e48ec58",
+    "model.safetensors": "22638ea5e4d128de83610863180aec15cab1e141090bd6170520cfee76c2cf17",
+    "preprocessor_config.json": "e5c1c31bc1aa9353d711de56a264baca5e0ebfedb599475c5c012680aaf7a0fe"
+  },
+  "source_mlu_run": "full_20261123_163719",
+  "source_manifest_sha256": null,
+  "sample_manifest_sha256": "bc6b568b1e52c132a309edcaec4395fa551a7ecf1e355abdc83f0bee66fa94ab",
+  "ground_truth_sha256": "c7e6e685f094bac1e87da2f7b65e478ff6ef9fe1a559ba043f68249ce45aded0",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/dennisjooo_Birds-Classifier-EfficientNetB2/result/a100_full_20261203_070337_183676/",
+    "top1": 0.9870476190476191,
+    "ms": 0.5509899286996751
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

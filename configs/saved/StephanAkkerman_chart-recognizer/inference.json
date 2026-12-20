@@ -1,6 +1,6 @@
 {
   "model_id": "StephanAkkerman/chart-recognizer",
-  "model_path": "/models-liubingxin/StephanAkkerman_chart-recognizer/weights",
+  "model_path": "/workspace/weights/classification/StephanAkkerman_chart-recognizer/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/StephanAkkerman_chart-recognizer-6777cd269bb7d99b/images",
     "recursive": false

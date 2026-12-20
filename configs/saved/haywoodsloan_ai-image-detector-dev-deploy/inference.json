@@ -1,6 +1,6 @@
 {
   "model_id": "haywoodsloan/ai-image-detector-dev-deploy",
-  "model_path": "/models-liubingxin/haywoodsloan_ai-image-detector-dev-deploy/weights",
+  "model_path": "/workspace/weights/classification/haywoodsloan_ai-image-detector-dev-deploy/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-d21c90310f849565/images",
     "recursive": false

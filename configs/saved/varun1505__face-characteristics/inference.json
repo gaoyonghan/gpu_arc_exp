@@ -1,6 +1,6 @@
 {
   "model_id": "varun1505/face-characteristics",
-  "model_path": "/models/varun1505__face-characteristics/weights",
+  "model_path": "/workspace/weights/classification/varun1505__face-characteristics/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/varun1505__face-characteristics/images",
     "recursive": true

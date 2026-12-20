@@ -1,6 +1,6 @@
 {
   "model_id": "histai/SPIDER-colorectal-model",
-  "model_path": "/models-liubingxin/histai_SPIDER-colorectal-model/weights",
+  "model_path": "/workspace/weights/classification/histai_SPIDER-colorectal-model/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-e0dc9111ca8d4368/images",
     "recursive": false

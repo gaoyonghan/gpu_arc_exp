@@ -1,6 +1,6 @@
 {
   "model_id": "arize-ai/resnet-50-fashion-mnist-quality-drift",
-  "model_path": "/models-liubingxin/arize-ai_resnet-50-fashion-mnist-quality-drift/weights",
+  "model_path": "/workspace/weights/classification/arize-ai_resnet-50-fashion-mnist-quality-drift/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-946b139552a9db9a/images",
     "recursive": false

@@ -1,6 +1,6 @@
 {
   "model_id": "mperalsapa/helloworld_model",
-  "model_path": "/models-liubingxin/mperalsapa_helloworld_model/weights",
+  "model_path": "/workspace/weights/classification/mperalsapa_helloworld_model/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Hemant201_hmansukhaniModel-9db48c26b403b9e2/images",
     "recursive": false

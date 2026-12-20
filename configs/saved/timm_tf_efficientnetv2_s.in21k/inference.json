@@ -1,6 +1,6 @@
 {
   "model_id": "timm/tf_efficientnetv2_s.in21k",
-  "model_path": "/models-liubingxin/timm_tf_efficientnetv2_s.in21k/weights",
+  "model_path": "/workspace/weights/classification/timm_tf_efficientnetv2_s.in21k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-96758cfd6c77078f/images",
     "recursive": false

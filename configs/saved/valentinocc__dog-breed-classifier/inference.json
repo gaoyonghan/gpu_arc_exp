@@ -1,0 +1,17 @@
+{
+  "model_id": "valentinocc/dog-breed-classifier",
+  "model_path": "/workspace/weights/classification/valentinocc__dog-breed-classifier/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/valentinocc__dog-breed-classifier/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/valentinocc__dog-breed-classifier/predictions.jsonl"
+  }
+}

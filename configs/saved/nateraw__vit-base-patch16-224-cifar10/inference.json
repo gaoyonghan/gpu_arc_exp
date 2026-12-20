@@ -1,0 +1,18 @@
+{
+  "model_id": "nateraw/vit-base-patch16-224-cifar10",
+  "model_path": "/workspace/weights/classification/nateraw__vit-base-patch16-224-cifar10/weights",
+  "input": {
+    "image_dir": "/published-datasets/CIFAR10_test",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/nateraw__vit-base-patch16-224-cifar10__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/nateraw__vit-base-patch16-224-cifar10/predictions.jsonl"
+  }
+}

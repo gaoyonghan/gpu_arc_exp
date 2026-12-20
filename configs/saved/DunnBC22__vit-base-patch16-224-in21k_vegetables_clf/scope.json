@@ -1,0 +1,38 @@
+{
+  "dataset": "Vegetable Image Dataset/test (MaTU-30 mirror)",
+  "original_images": 3000,
+  "selected_images": 3000,
+  "matched_classes": 15,
+  "native_classes": 15,
+  "excluded_labels": {},
+  "label_to_native_index": {
+    "Capsicum": 6,
+    "Bitter_Gourd": 1,
+    "Cauliflower": 8,
+    "Broccoli": 4,
+    "Potato": 11,
+    "Pumpkin": 12,
+    "Bean": 0,
+    "Radish": 13,
+    "Cucumber": 9,
+    "Bottle_Gourd": 2,
+    "Brinjal": 3,
+    "Cabbage": 5,
+    "Papaya": 10,
+    "Carrot": 7,
+    "Tomato": 14
+  },
+  "recorded_source": {
+    "repo_id": "Nousphera/MaTU-30",
+    "revision": "09bf85338fbb0ff82f3b2124ffa484184dd68e1b",
+    "artifact_sha256": "8f5074adca7ef1c9f5b0c6edc62773aa4b70cdceae5c1178555c407de1650316"
+  },
+  "note": null,
+  "expected": 3000,
+  "source_run": "mlu590_full_20261208_092832_99aa0c48",
+  "revision": "3bf2326d00cf38dc5d06684af81feacff220c943",
+  "image_ids": "Sequential paths in original evaluation order",
+  "k": 5,
+  "checkpoint_revision": "3bf2326d00cf38dc5d06684af81feacff220c943",
+  "checkpoint_sha256": "1606ca9a86ca644767642e3142a012de34330da325501f6a64de564e35229ce8"
+}

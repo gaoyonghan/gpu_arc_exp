@@ -1,0 +1,24 @@
+{
+  "dataset": "UTKFace_Revised_valid_age23",
+  "expected": 846,
+  "expected_timed": 846,
+  "k": 5,
+  "native_classes": 23,
+  "revision": "ad35933da48272de7295530766f3d6c56702eba8",
+  "checkpoint_sha256": {
+    "config.json": "289798cae95d170600f7fab1f1563a1928633b9aebf2246885cb4f9a60482ce2",
+    "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+    "model.safetensors": "4ce822b91f33fbf51b75c71d447d6fa3eace831fb056c511b719e79bd117f097"
+  },
+  "source_mlu_run": "full_20261126_061039_025257173",
+  "source_manifest_sha256": "ba2048f9be1bca10c54f1ccea760157f1ee6c0ba5d6a72a669d1d28fd19d07dd",
+  "sample_manifest_sha256": "231d80ee21bf4f1ef75315b806b2463ddd5db58dde6e0caf848cb2b46321fe25",
+  "ground_truth_sha256": "3b3fa3b89304d34573fb496e0336c50a1dd2e4a012721e511ea6f4a5626d7b5b",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/dima806_facial_age_image_detection/result/a100_full_20261203_081421_496557/",
+    "top1": 0.5815602836879432,
+    "ms": 2.327844698695426
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

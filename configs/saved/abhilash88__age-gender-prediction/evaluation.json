@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "FairFace025_validation",
+  "ground_truth": "outputs/abhilash88__age-gender-prediction/ground_truth.jsonl",
+  "predictions": "outputs/abhilash88__age-gender-prediction/predictions.jsonl",
+  "output": "outputs/abhilash88__age-gender-prediction/metrics.json",
+  "metrics": [
+    "top1_accuracy"
+  ]
+}

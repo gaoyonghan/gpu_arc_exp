@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "SkinCancer_test_dinov2_matched",
+  "ground_truth": "outputs/Jayanth2002__dinov2-base-finetuned-SkinDisease/ground_truth.jsonl",
+  "predictions": "outputs/Jayanth2002__dinov2-base-finetuned-SkinDisease/predictions.jsonl",
+  "output": "outputs/Jayanth2002__dinov2-base-finetuned-SkinDisease/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "Tanneru/Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large",
-  "model_path": "/models-liubingxin/Tanneru_Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/weights",
+  "model_path": "/workspace/weights/classification/Tanneru_Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-cd8f47a70db23566/images",
     "recursive": false

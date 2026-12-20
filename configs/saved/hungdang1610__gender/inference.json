@@ -1,6 +1,6 @@
 {
   "model_id": "hungdang1610/gender",
-  "model_path": "/models/hungdang1610__gender/weights",
+  "model_path": "/workspace/weights/classification/hungdang1610__gender/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/hungdang1610__gender/images",
     "recursive": true

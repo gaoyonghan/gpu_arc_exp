@@ -1,6 +1,6 @@
 {
   "model_id": "gatecitypreservation/architectural_styles",
-  "model_path": "/models-liubingxin/gatecitypreservation_architectural_styles/weights",
+  "model_path": "/workspace/weights/classification/gatecitypreservation_architectural_styles/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8ec056ab059405dd/images",
     "recursive": false

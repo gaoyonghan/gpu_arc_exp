@@ -1,6 +1,6 @@
 {
   "model_id": "Xenova/facial_emotions_image_detection",
-  "model_path": "/models-liubingxin/Xenova_facial_emotions_image_detection/weights",
+  "model_path": "/workspace/weights/classification/Xenova_facial_emotions_image_detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-e2d26f8878e4a2df/images",
     "recursive": false

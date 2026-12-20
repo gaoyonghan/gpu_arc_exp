@@ -42,20 +42,26 @@ def _synchronize(devices):
                 synchronize(device)
 
 
-def forward(model, inputs, runtime, *, input_field=None, autocast_dtype=None, unpack_inputs=False):
+def forward(model, inputs, runtime, *, input_field=None, autocast_dtype=None, unpack_inputs=False,
+            model_kwargs=None):
+    model_kwargs = model_kwargs or {}
     context = (torch.autocast(runtime.device.type, dtype=getattr(torch, autocast_dtype))
                if autocast_dtype else nullcontext())
     batch = next(iter(inputs.values())) if isinstance(inputs, Mapping) else inputs
     image_count = batch.size(0)
     with context:
+        if unpack_inputs:
+            args, kwargs = (), dict(inputs, **model_kwargs)
+        elif input_field:
+            args, kwargs = (), {input_field: inputs, **model_kwargs}
+        else:
+            args, kwargs = (inputs,), model_kwargs
+        if not hasattr(runtime, "_classification_forward_timing"):
+            for _ in range(getattr(runtime, "warmup_batches", 0)):
+                model(*args, **kwargs)
         _synchronize(runtime.devices)
         start = perf_counter()
-        if unpack_inputs:
-            output = model(**inputs)
-        elif input_field:
-            output = model(**{input_field: inputs})
-        else:
-            output = model(inputs)
+        output = model(*args, **kwargs)
         _synchronize(runtime.devices)
         elapsed = perf_counter() - start
 

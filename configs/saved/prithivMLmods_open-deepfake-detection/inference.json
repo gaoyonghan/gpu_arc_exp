@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/open-deepfake-detection",
-  "model_path": "/models-liubingxin/prithivMLmods_open-deepfake-detection/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_open-deepfake-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6d3a15e34698d431/images",
     "recursive": false

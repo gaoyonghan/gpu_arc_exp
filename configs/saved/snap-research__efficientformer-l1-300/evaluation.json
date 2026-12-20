@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "ground_truth": "outputs/snap-research__efficientformer-l1-300/ground_truth.jsonl",
+  "predictions": "outputs/snap-research__efficientformer-l1-300/predictions.jsonl",
+  "output": "outputs/snap-research__efficientformer-l1-300/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

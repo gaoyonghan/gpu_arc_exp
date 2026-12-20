@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "predictions": "outputs/timm__convnextv2_nano.fcmae_ft_in22k_in1k/predictions.jsonl",
+  "ground_truth": "outputs/timm__convnextv2_nano.fcmae_ft_in22k_in1k/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/timm__convnextv2_nano.fcmae_ft_in22k_in1k/metrics.json"
+}

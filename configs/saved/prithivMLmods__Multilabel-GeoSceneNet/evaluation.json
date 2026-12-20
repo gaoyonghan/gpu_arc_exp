@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "geoscenenet-train-single-label",
+  "predictions": "outputs/prithivMLmods__Multilabel-GeoSceneNet/predictions.jsonl",
+  "ground_truth": "outputs/prithivMLmods__Multilabel-GeoSceneNet/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/prithivMLmods__Multilabel-GeoSceneNet/metrics.json"
+}

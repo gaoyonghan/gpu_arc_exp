@@ -1,6 +1,6 @@
 {
   "model_id": "apple/coreml-FastViT-MA36",
-  "model_path": "/models/apple_coreml-FastViT-MA36/weights",
+  "model_path": "/workspace/weights/classification/apple_coreml-FastViT-MA36/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

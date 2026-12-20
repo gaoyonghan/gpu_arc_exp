@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Trash-Net",
-  "model_path": "/models/prithivMLmods__Trash-Net/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Trash-Net/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__Trash-Net-s5000-aligned/images",
     "recursive": true
@@ -12,6 +12,6 @@
     "top_k": 5
   },
   "output": {
-    "predictions": "outputs/prithivMLmods__Trash-Net/s5000-aligned/predictions.jsonl"
+    "predictions": "outputs/prithivMLmods__Trash-Net/predictions.jsonl"
   }
 }

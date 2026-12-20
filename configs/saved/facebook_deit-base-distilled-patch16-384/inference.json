@@ -1,6 +1,6 @@
 {
   "model_id": "facebook/deit-base-distilled-patch16-384",
-  "model_path": "/models-liubingxin/facebook_deit-base-distilled-patch16-384/weights",
+  "model_path": "/workspace/weights/classification/facebook_deit-base-distilled-patch16-384/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

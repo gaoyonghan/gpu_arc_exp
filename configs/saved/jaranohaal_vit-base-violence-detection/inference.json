@@ -1,6 +1,6 @@
 {
   "model_id": "jaranohaal/vit-base-violence-detection",
-  "model_path": "/models-liubingxin/jaranohaal_vit-base-violence-detection/weights",
+  "model_path": "/workspace/weights/classification/jaranohaal_vit-base-violence-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-90c7ba828fdb3c68/images",
     "recursive": false

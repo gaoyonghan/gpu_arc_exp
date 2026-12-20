@@ -1,0 +1,18 @@
+{
+  "model_id": "timm/resnet18.a1_in1k",
+  "model_path": "/workspace/weights/classification/timm__resnet18.a1_in1k/weights",
+  "input": {
+    "image_dir": "/datasets/ImageNet2012/val",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/timm__resnet18.a1_in1k__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/timm__resnet18.a1_in1k/predictions.jsonl"
+  }
+}

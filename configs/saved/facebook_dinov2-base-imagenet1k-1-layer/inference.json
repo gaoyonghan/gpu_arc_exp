@@ -1,6 +1,6 @@
 {
   "model_id": "facebook/dinov2-base-imagenet1k-1-layer",
-  "model_path": "/models-liubingxin/facebook_dinov2-base-imagenet1k-1-layer/weights",
+  "model_path": "/workspace/weights/classification/facebook_dinov2-base-imagenet1k-1-layer/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-92e3b5a85c337732/images",
     "recursive": false

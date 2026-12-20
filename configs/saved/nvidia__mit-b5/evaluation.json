@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet2012",
+  "ground_truth": "outputs/nvidia__mit-b5/ground_truth.jsonl",
+  "predictions": "outputs/nvidia__mit-b5/predictions.jsonl",
+  "output": "outputs/nvidia__mit-b5/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

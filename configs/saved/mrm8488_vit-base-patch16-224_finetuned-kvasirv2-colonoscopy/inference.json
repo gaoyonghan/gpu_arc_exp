@@ -1,6 +1,6 @@
 {
   "model_id": "mrm8488/vit-base-patch16-224_finetuned-kvasirv2-colonoscopy",
-  "model_path": "/models-liubingxin/mrm8488_vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/weights",
+  "model_path": "/workspace/weights/classification/mrm8488_vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8dc108cb3dd6ad98/images",
     "recursive": false

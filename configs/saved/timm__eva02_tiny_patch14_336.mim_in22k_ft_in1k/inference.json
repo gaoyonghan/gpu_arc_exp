@@ -1,0 +1,17 @@
+{
+  "model_id": "timm/eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+  "model_path": "/workspace/weights/classification/timm__eva02_tiny_patch14_336.mim_in22k_ft_in1k/weights",
+  "input": {
+    "image_dir": "/datasets/ImageNet2012/val",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/timm__eva02_tiny_patch14_336.mim_in22k_ft_in1k/predictions.jsonl"
+  }
+}

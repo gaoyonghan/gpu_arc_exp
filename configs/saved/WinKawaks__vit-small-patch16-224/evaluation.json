@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ImageNet2012",
+  "ground_truth": "outputs/WinKawaks__vit-small-patch16-224/ground_truth.jsonl",
+  "predictions": "outputs/WinKawaks__vit-small-patch16-224/predictions.jsonl",
+  "output": "outputs/WinKawaks__vit-small-patch16-224/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

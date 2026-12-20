@@ -1,6 +1,6 @@
 {
   "model_id": "subh71/medical",
-  "model_path": "/models/subh71__medical/weights",
+  "model_path": "/workspace/weights/classification/subh71__medical/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/subh71__medical/images",
     "recursive": true

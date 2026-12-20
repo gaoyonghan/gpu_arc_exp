@@ -1,6 +1,6 @@
 {
   "model_id": "apple/mobilevit-x-small",
-  "model_path": "/models-liubingxin/apple_mobilevit-x-small/weights",
+  "model_path": "/workspace/weights/classification/apple_mobilevit-x-small/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

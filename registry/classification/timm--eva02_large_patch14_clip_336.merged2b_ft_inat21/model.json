@@ -1,0 +1,79 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "94eda60d0f0fdb5b8d497bd897c1927a3d5fb80a783c77726414926d330656be"
+  },
+  "network": {
+    "type": "paired_timm",
+    "kwargs": {
+      "name": "eva02_large_patch14_clip_336",
+      "num_classes": 10000,
+      "pretrained_cfg": {
+        "tag": "merged2b",
+        "custom_load": false,
+        "input_size": [
+          3,
+          336,
+          336
+        ],
+        "fixed_input_size": true,
+        "interpolation": "bicubic",
+        "crop_pct": 1.0,
+        "crop_mode": "center",
+        "mean": [
+          0.48145466,
+          0.4578275,
+          0.40821073
+        ],
+        "std": [
+          0.26862954,
+          0.26130258,
+          0.27577711
+        ],
+        "num_classes": 768,
+        "pool_size": null,
+        "first_conv": "patch_embed.proj",
+        "classifier": "head",
+        "license": "mit"
+      },
+      "eager": true
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "timm_eval_transform",
+        "kwargs": {
+          "input_size": [
+            3,
+            336,
+            336
+          ],
+          "interpolation": "bicubic",
+          "crop_pct": 1.0,
+          "crop_mode": "center",
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

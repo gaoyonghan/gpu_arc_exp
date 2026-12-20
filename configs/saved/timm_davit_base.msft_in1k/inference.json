@@ -1,6 +1,6 @@
 {
   "model_id": "timm/davit_base.msft_in1k",
-  "model_path": "/models-liubingxin/timm_davit_base.msft_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm_davit_base.msft_in1k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-4fa058fb1c47737a/images",
     "recursive": false

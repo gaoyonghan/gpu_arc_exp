@@ -1,6 +1,6 @@
 {
   "model_id": "nvidia/mit-b0",
-  "model_path": "/models-liubingxin/nvidia_mit-b0/weights",
+  "model_path": "/workspace/weights/classification/nvidia_mit-b0/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

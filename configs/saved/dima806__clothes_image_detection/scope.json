@@ -1,0 +1,77 @@
+{
+  "dataset": "Myntra_external_hnm_matched",
+  "original_images": 22497,
+  "selected_images": 11951,
+  "matched_classes": 7,
+  "native_classes": 15,
+  "excluded_labels": {
+    "Sunglasses": 1073,
+    "Clutches": 288,
+    "Earrings": 416,
+    "Wallets": 928,
+    "Socks": 686,
+    "Handbags": 1759,
+    "Watches": 2542,
+    "Belts": 813,
+    "Necklace and Chains": 160,
+    "Scarves": 119,
+    "Trousers": 530,
+    "Sandals": 895,
+    "Ties": 263,
+    "Bracelet": 66,
+    "Blazers": 8
+  },
+  "label_to_native_index": {
+    "Shirts": 9,
+    "Tshirts": 14,
+    "Shorts": 10,
+    "Dresses": 3,
+    "Jackets": 5,
+    "Sweaters": 13,
+    "Skirts": 11
+  },
+  "recorded_source": {
+    "source": {
+      "kind": "parquet",
+      "repo_id": "ashraq/fashion-product-images-small",
+      "revision": "3859c76db2f6f3d3b9a3863345e3ccdbff75879d",
+      "split": "train",
+      "expected_images": 44072,
+      "artifacts": [
+        {
+          "rfilename": "data/train-00000-of-00002-6cff4c59f91661c3.parquet",
+          "blobId": "d8b8ba34530383a13ddc3493159be9cd65b0e498",
+          "size": 136091680,
+          "lfs": {
+            "sha256": "0f9b4042c6eea3c77aa0794630c956d1985de791c365abdb332f9d9cfa78d00a",
+            "size": 136091680,
+            "pointerSize": 134
+          }
+        },
+        {
+          "rfilename": "data/train-00001-of-00002-bb459e5ac5f01e71.parquet",
+          "blobId": "67a9fb085d7448ea97928c2f02d289fe0e12d09d",
+          "size": 135404761,
+          "lfs": {
+            "sha256": "57937f698f0bef26a2c3c3772134901ad9c42b97eeedfae9573d852cf72210c6",
+            "size": 135404761,
+            "pointerSize": 134
+          }
+        }
+      ],
+      "label_column": "articleType",
+      "label_mode": "string",
+      "value_to_label": {},
+      "evaluation_note": "All matched examples from an external catalog; source only publishes train, so this is an external benchmark, not an author independent test split."
+    },
+    "manifest_sha256": "cf1b31942c230994d2caebd8d872b9e6ab166774b64350073021cc770883ec13"
+  },
+  "note": "External Myntra subset, selected by reviewed garment name equivalences.",
+  "expected": 11951,
+  "source_run": "mlu590_full_20261208_091019_4201aaeb",
+  "revision": "649dbb348805d6b711a6da28dc58531259280b77",
+  "image_ids": "Sequential paths in original evaluation order",
+  "k": 5,
+  "checkpoint_revision": "649dbb348805d6b711a6da28dc58531259280b77",
+  "checkpoint_sha256": "23a080e7e8acf4c1d4e7f178e05dbec278d9a1156545ebd583c53dcfcf2495d1"
+}

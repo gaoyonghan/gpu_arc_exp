@@ -1,6 +1,6 @@
 {
   "model_id": "LH-Tech-AI/GyroScope",
-  "model_path": "/models-liubingxin/LH-Tech-AI_GyroScope/weights",
+  "model_path": "/workspace/weights/classification/LH-Tech-AI_GyroScope/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/ImageNet2012-GyroScope-four-rotations/images",
     "recursive": false

@@ -1,6 +1,6 @@
 {
   "model_id": "akahana/vit-base-cats-vs-dogs",
-  "model_path": "/models-liubingxin/akahana_vit-base-cats-vs-dogs/weights",
+  "model_path": "/workspace/weights/classification/akahana_vit-base-cats-vs-dogs/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-446f64f191236419/images",
     "recursive": false

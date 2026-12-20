@@ -1,6 +1,6 @@
 {
   "model_id": "google/vit-large-patch32-384",
-  "model_path": "/models-liubingxin/google_vit-large-patch32-384/weights",
+  "model_path": "/workspace/weights/classification/google_vit-large-patch32-384/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

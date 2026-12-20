@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "stanford-dogs-test",
+  "predictions": "outputs/valentinocc__dog-breed-classifier/predictions.jsonl",
+  "ground_truth": "outputs/valentinocc__dog-breed-classifier/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ],
+  "output": "outputs/valentinocc__dog-breed-classifier/metrics.json"
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "ozair23/mobilenet_v2_1.0_224-finetuned-plantdisease",
-  "model_path": "/models-liubingxin/ozair23_mobilenet_v2_1.0_224-finetuned-plantdisease/weights",
+  "model_path": "/workspace/weights/classification/ozair23_mobilenet_v2_1.0_224-finetuned-plantdisease/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-63bdce3dc62f073c/images",
     "recursive": false

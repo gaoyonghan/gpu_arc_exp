@@ -1,6 +1,6 @@
 {
   "model_id": "ibombonato/vit-age-classifier",
-  "model_path": "/models-liubingxin/ibombonato_vit-age-classifier/weights",
+  "model_path": "/workspace/weights/classification/ibombonato_vit-age-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8ab46e999657eb80/images",
     "recursive": false

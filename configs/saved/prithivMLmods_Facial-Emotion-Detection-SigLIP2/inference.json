@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Facial-Emotion-Detection-SigLIP2",
-  "model_path": "/models-liubingxin/prithivMLmods_Facial-Emotion-Detection-SigLIP2/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_Facial-Emotion-Detection-SigLIP2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8cc810b046a05c49/images",
     "recursive": false

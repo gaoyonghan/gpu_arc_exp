@@ -1,0 +1,25 @@
+{
+  "dataset": "keremberke/chest-xray-classification/test",
+  "original_images": 582,
+  "selected_images": 582,
+  "matched_classes": 2,
+  "native_classes": 2,
+  "excluded_labels": {},
+  "label_to_native_index": {
+    "NORMAL": 0,
+    "PNEUMONIA": 1
+  },
+  "recorded_source": {
+    "repo_id": "keremberke/chest-xray-classification",
+    "revision": "15439bd777b2fb82f090c80e12d4da40c06522b4",
+    "artifact_sha256": "7f0db6949696b314952e42d92ee9a843f34b437ae33e963b45aca62206626947"
+  },
+  "note": null,
+  "expected": 582,
+  "source_run": "mlu590_full_20261208_092441_e8288bee",
+  "revision": "11e19c66b649be7860de11a42597c92c11f14661",
+  "image_ids": "Sequential paths in original evaluation order",
+  "k": 2,
+  "checkpoint_revision": "11e19c66b649be7860de11a42597c92c11f14661",
+  "checkpoint_sha256": "d6ad1d125ada51cf94c233a5f6596c97250136ae61acf4b9dcbf8841604161e6"
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Realistic-Gender-Classification",
-  "model_path": "/models-liubingxin/prithivMLmods_Realistic-Gender-Classification/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_Realistic-Gender-Classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-2c81ae7e5df31aed/images",
     "recursive": false

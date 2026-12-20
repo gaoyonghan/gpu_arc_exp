@@ -1,0 +1,72 @@
+{
+  "checkpoint": {
+    "type": "apple_aim_classifier",
+    "assets": {
+      "config.json": "132ad78684b87ac5c370de6e80a6c3713952a2ab0012a3fe0728ac3323af8398",
+      "pytorch_model.bin": "4c0f9855357861bbdf9a725571eadab19ec56ff0d889205a73d388ff078a6f41"
+    },
+    "file": "pytorch_model.bin",
+    "vendor_source": {
+      "repository": "https://github.com/apple-aiml-research/ml-aim",
+      "commit": "a018ae3208ef3289cae9aa024947e0bb3b71d3ff",
+      "artifact_sha256": {
+        "LICENSE": "f4d6d16c2f351b3924e547664cf4b3334709cc2c3abdf2ee0665b4142c98159a",
+        "aim/v1/constants.py": "7b4725d39e5532e53c9ac835d5676330b7f7869b08049c211d7d8983a77dda86",
+        "aim/v1/logger.py": "35acab07cf06612280d55ef7c188dcf5cfa251c7b35f9366a267c11c4a3064e4",
+        "aim/v1/mixins.py": "bdf145b7ed9617aebce6b21812cc024270edf6743b61345fa8bc349493e17f8c",
+        "aim/v1/utils.py": "d1edcf1b08b1621e7d9644308bce4d3a6ba0fb1d66e9639bb26d29214967781a",
+        "aim/v1/__init__.py": "2548c901dd131be1883f285de3681b4a9f6314be9afdfdf6df6f207db8a4807e",
+        "aim/v1/jax/layers.py": "ea084c9c0b10294087c04799ec0e28b82459c940fa554afe81a449d5326ca53a",
+        "aim/v1/jax/models.py": "0913e291d20e1dd3503c6b8524a72c2e3a7125c1b81de2c577465041ac1b8684",
+        "aim/v1/jax/__init__.py": "0cb2cfe20270ea2d5f2072ea7e7fc5d9c8fc242fa3714a9bc3f08030f8d3a75c",
+        "aim/v1/mlx/layers.py": "2d1d546905869106bf98d960989a981000f267c4a0f716d04df61997d01d5852",
+        "aim/v1/mlx/models.py": "bb80fb7ccc05f1652ce6475848b38480e8677e253e8e93f8808ae2f8d132aae6",
+        "aim/v1/mlx/__init__.py": "0cb2cfe20270ea2d5f2072ea7e7fc5d9c8fc242fa3714a9bc3f08030f8d3a75c",
+        "aim/v1/torch/data.py": "d2638e49174573aee44bb2077e314e8ee1a5f1876b2a91d8da47fca8f4046854",
+        "aim/v1/torch/layers.py": "b99806adfac4e7ea08b138f36ee0b111d455cbbf7b2bb38ee2042f9fdc2151ac",
+        "aim/v1/torch/models.py": "b733de1d96d9771096c139acbcd598ff65262b397c40244a032a18ec4e1a277f",
+        "aim/v1/torch/__init__.py": "a6ec86f73d206593da1296d33be2f7bbc5de158f8c33a4cb7a9b12187a8bdba8"
+      }
+    },
+    "code_sha256": {
+      "aim/v1/__init__.py": "2548c901dd131be1883f285de3681b4a9f6314be9afdfdf6df6f207db8a4807e",
+      "aim/v1/constants.py": "7b4725d39e5532e53c9ac835d5676330b7f7869b08049c211d7d8983a77dda86",
+      "aim/v1/jax/__init__.py": "0cb2cfe20270ea2d5f2072ea7e7fc5d9c8fc242fa3714a9bc3f08030f8d3a75c",
+      "aim/v1/jax/layers.py": "ea084c9c0b10294087c04799ec0e28b82459c940fa554afe81a449d5326ca53a",
+      "aim/v1/jax/models.py": "0913e291d20e1dd3503c6b8524a72c2e3a7125c1b81de2c577465041ac1b8684",
+      "aim/v1/logger.py": "35acab07cf06612280d55ef7c188dcf5cfa251c7b35f9366a267c11c4a3064e4",
+      "aim/v1/mixins.py": "bdf145b7ed9617aebce6b21812cc024270edf6743b61345fa8bc349493e17f8c",
+      "aim/v1/mlx/__init__.py": "0cb2cfe20270ea2d5f2072ea7e7fc5d9c8fc242fa3714a9bc3f08030f8d3a75c",
+      "aim/v1/mlx/layers.py": "2d1d546905869106bf98d960989a981000f267c4a0f716d04df61997d01d5852",
+      "aim/v1/mlx/models.py": "bb80fb7ccc05f1652ce6475848b38480e8677e253e8e93f8808ae2f8d132aae6",
+      "aim/v1/torch/__init__.py": "a6ec86f73d206593da1296d33be2f7bbc5de158f8c33a4cb7a9b12187a8bdba8",
+      "aim/v1/torch/data.py": "d2638e49174573aee44bb2077e314e8ee1a5f1876b2a91d8da47fca8f4046854",
+      "aim/v1/torch/layers.py": "b99806adfac4e7ea08b138f36ee0b111d455cbbf7b2bb38ee2042f9fdc2151ac",
+      "aim/v1/torch/models.py": "b733de1d96d9771096c139acbcd598ff65262b397c40244a032a18ec4e1a277f",
+      "aim/v1/utils.py": "d1edcf1b08b1621e7d9644308bce4d3a6ba0fb1d66e9639bb26d29214967781a"
+    }
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "apple_aim_transform"
+      }
+    ]
+  },
+  "forward": {
+    "model_kwargs": {
+      "max_block_id": -1
+    }
+  },
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

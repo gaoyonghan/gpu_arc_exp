@@ -1,6 +1,6 @@
 {
   "model_id": "wasmdashai/vit-face-expression-v1",
-  "model_path": "/models-liubingxin/wasmdashai_vit-face-expression-v1/weights",
+  "model_path": "/workspace/weights/classification/wasmdashai_vit-face-expression-v1/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-cd8f47a70db23566/images",
     "recursive": false

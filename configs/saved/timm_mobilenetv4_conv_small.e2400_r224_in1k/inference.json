@@ -1,6 +1,6 @@
 {
   "model_id": "timm/mobilenetv4_conv_small.e2400_r224_in1k",
-  "model_path": "/models-liubingxin/timm_mobilenetv4_conv_small.e2400_r224_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm_mobilenetv4_conv_small.e2400_r224_in1k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-1c88ec974092dcdc/images",
     "recursive": false

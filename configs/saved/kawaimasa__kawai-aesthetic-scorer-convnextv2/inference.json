@@ -1,6 +1,6 @@
 {
   "model_id": "kawaimasa/kawai-aesthetic-scorer-convnextv2",
-  "model_path": "/models/kawaimasa__kawai-aesthetic-scorer-convnextv2/weights",
+  "model_path": "/workspace/weights/classification/kawaimasa__kawai-aesthetic-scorer-convnextv2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/kawaimasa__kawai-aesthetic-scorer-convnextv2/images",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "JuanMa360/room-classification",
-  "model_path": "/models/JuanMa360__room-classification/weights",
+  "model_path": "/workspace/weights/classification/JuanMa360__room-classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/JuanMa360__room-classification-s5000-full/images",
     "recursive": true
@@ -12,6 +12,6 @@
     "top_k": 5
   },
   "output": {
-    "predictions": "outputs/JuanMa360__room-classification/s5000-full-test/predictions.jsonl"
+    "predictions": "outputs/JuanMa360__room-classification/predictions.jsonl"
   }
 }

@@ -1,6 +1,6 @@
 {
   "model_id": "timm/vgg16.tv_in1k",
-  "model_path": "/models-liubingxin/timm_vgg16.tv_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm_vgg16.tv_in1k/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-92e3b5a85c337732/images",
     "recursive": false

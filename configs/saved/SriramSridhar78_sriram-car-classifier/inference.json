@@ -1,6 +1,6 @@
 {
   "model_id": "SriramSridhar78/sriram-car-classifier",
-  "model_path": "/models-liubingxin/SriramSridhar78_sriram-car-classifier/weights",
+  "model_path": "/workspace/weights/classification/SriramSridhar78_sriram-car-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/SriramSridhar78_sriram-car-classifier-a8a2b763843e77cf/images",
     "recursive": false

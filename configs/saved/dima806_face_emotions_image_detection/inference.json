@@ -1,6 +1,6 @@
 {
   "model_id": "dima806/face_emotions_image_detection",
-  "model_path": "/models-liubingxin/dima806_face_emotions_image_detection/weights",
+  "model_path": "/workspace/weights/classification/dima806_face_emotions_image_detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-8cc810b046a05c49/images",
     "recursive": false

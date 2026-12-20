@@ -1,6 +1,6 @@
 {
   "model_id": "trpakov/vit-face-expression",
-  "model_path": "/models-liubingxin/trpakov_vit-face-expression/weights",
+  "model_path": "/workspace/weights/classification/trpakov_vit-face-expression/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/FER2013-a1491613eb393218/images",
     "recursive": false

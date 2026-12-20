@@ -1,6 +1,6 @@
 {
   "model_id": "InfoBayAI/resnet18-mri-anatomy-classifier",
-  "model_path": "/models/InfoBayAI__resnet18-mri-anatomy-classifier/weights",
+  "model_path": "/workspace/weights/classification/InfoBayAI__resnet18-mri-anatomy-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/InfoBayAI__resnet18-mri-anatomy-classifier/images",
     "recursive": true

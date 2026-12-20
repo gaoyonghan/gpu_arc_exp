@@ -1,6 +1,6 @@
 {
   "model_id": "skylord/swin-finetuned-food101",
-  "model_path": "/models-liubingxin/skylord_swin-finetuned-food101/weights",
+  "model_path": "/workspace/weights/classification/skylord_swin-finetuned-food101/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-1690e6e25c9f398e/images",
     "recursive": false

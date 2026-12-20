@@ -1,6 +1,6 @@
 {
   "model_id": "dima806/medicinal_plants_image_detection",
-  "model_path": "/models-liubingxin/dima806_medicinal_plants_image_detection/weights",
+  "model_path": "/workspace/weights/classification/dima806_medicinal_plants_image_detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-83b55836b420c545/images",
     "recursive": false

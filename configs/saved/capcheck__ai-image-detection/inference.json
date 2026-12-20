@@ -1,6 +1,6 @@
 {
   "model_id": "capcheck/ai-image-detection",
-  "model_path": "/models/capcheck__ai-image-detection/weights",
+  "model_path": "/workspace/weights/classification/capcheck__ai-image-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/capcheck__ai-image-detection/images",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/AIorNot-SigLIP2",
-  "model_path": "/models/prithivMLmods__AIorNot-SigLIP2/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__AIorNot-SigLIP2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__AIorNot-SigLIP2/images",
     "recursive": true

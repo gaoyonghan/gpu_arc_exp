@@ -1,6 +1,6 @@
 {
   "model_id": "timm/mobilenetv3_large_100.ra_in1k",
-  "model_path": "/models-liubingxin/timm_mobilenetv3_large_100.ra_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm_mobilenetv3_large_100.ra_in1k/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

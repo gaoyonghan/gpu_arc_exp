@@ -1,0 +1,18 @@
+{
+  "model_id": "cledoux42/Ethnicity_Test_v003",
+  "model_path": "/workspace/weights/classification/cledoux42__Ethnicity_Test_v003/weights",
+  "input": {
+    "image_dir": "/published-datasets/Ethnicity_v003_valid",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/cledoux42__Ethnicity_Test_v003__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/cledoux42__Ethnicity_Test_v003/predictions.jsonl"
+  }
+}

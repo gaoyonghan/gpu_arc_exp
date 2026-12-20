@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Myntra_external_hnm_matched",
+  "ground_truth": "outputs/dima806__clothes_image_detection/ground_truth.jsonl",
+  "predictions": "outputs/dima806__clothes_image_detection/predictions.jsonl",
+  "output": "outputs/dima806__clothes_image_detection/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

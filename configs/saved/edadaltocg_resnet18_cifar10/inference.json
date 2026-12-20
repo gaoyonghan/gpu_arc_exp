@@ -1,6 +1,6 @@
 {
   "model_id": "edadaltocg/resnet18_cifar10",
-  "model_path": "/models-liubingxin/edadaltocg_resnet18_cifar10/weights",
+  "model_path": "/workspace/weights/classification/edadaltocg_resnet18_cifar10/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-67a01ea9c435a0ec/images",
     "recursive": false

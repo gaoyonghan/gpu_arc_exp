@@ -1,6 +1,6 @@
 {
   "model_id": "farleyknight-org-username/vit-base-mnist",
-  "model_path": "/models-liubingxin/farleyknight-org-username_vit-base-mnist/weights",
+  "model_path": "/workspace/weights/classification/farleyknight-org-username_vit-base-mnist/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-2f3cdb5291fec4d2/images",
     "recursive": false

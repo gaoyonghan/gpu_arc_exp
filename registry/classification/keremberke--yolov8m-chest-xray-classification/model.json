@@ -1,0 +1,56 @@
+{
+  "checkpoint": {
+    "type": "verified_yolov8_classifier",
+    "file": "best.pt",
+    "sha256": "d6ad1d125ada51cf94c233a5f6596c97250136ae61acf4b9dcbf8841604161e6",
+    "labels": [
+      "NORMAL",
+      "PNEUMONIA"
+    ],
+    "vendor_manifest_sha256": "5e982cd6040900fb0fba2b052cd61d6f9e473a98d170b429e1465b68b926aa5d"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "square_crop_resize",
+        "kwargs": {
+          "size": 224
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

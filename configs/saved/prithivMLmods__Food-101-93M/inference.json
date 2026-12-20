@@ -1,0 +1,18 @@
+{
+  "model_id": "prithivMLmods/Food-101-93M",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Food-101-93M/weights",
+  "input": {
+    "image_dir": "/published-datasets/Food101_validation",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/prithivMLmods__Food-101-93M__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/prithivMLmods__Food-101-93M/predictions.jsonl"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "glazzova/body_complexion",
-  "model_path": "/models/glazzova__body_complexion/weights",
+  "model_path": "/workspace/weights/classification/glazzova__body_complexion/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/glazzova__body_complexion/images",
     "recursive": true

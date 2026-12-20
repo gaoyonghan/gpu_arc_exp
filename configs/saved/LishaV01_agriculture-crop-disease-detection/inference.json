@@ -1,6 +1,6 @@
 {
   "model_id": "LishaV01/agriculture-crop-disease-detection",
-  "model_path": "/models-liubingxin/LishaV01_agriculture-crop-disease-detection/weights",
+  "model_path": "/workspace/weights/classification/LishaV01_agriculture-crop-disease-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-20d47283f7cc4c95/images",
     "recursive": false

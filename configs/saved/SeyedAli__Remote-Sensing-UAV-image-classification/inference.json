@@ -1,0 +1,17 @@
+{
+  "model_id": "SeyedAli/Remote-Sensing-UAV-image-classification",
+  "model_path": "/workspace/weights/classification/SeyedAli__Remote-Sensing-UAV-image-classification/weights",
+  "input": {
+    "image_dir": "/datasets/arc_classification_prepared/zhouyuyan/SeyedAli__Remote-Sensing-UAV-image-classification/images",
+    "recursive": true
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5
+  },
+  "output": {
+    "predictions": "outputs/SeyedAli__Remote-Sensing-UAV-image-classification/predictions.jsonl"
+  }
+}

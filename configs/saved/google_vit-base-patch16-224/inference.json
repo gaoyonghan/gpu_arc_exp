@@ -1,6 +1,6 @@
 {
   "model_id": "google/vit-base-patch16-224",
-  "model_path": "/models-liubingxin/google_vit-base-patch16-224/weights",
+  "model_path": "/workspace/weights/classification/google_vit-base-patch16-224/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Food101_validation",
+  "ground_truth": "outputs/prithivMLmods__Food-101-93M/ground_truth.jsonl",
+  "predictions": "outputs/prithivMLmods__Food-101-93M/predictions.jsonl",
+  "output": "outputs/prithivMLmods__Food-101-93M/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

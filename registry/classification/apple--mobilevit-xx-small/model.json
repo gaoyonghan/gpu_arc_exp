@@ -1,0 +1,44 @@
+{
+  "checkpoint": {
+    "type": "hf_native_classifier",
+    "assets": {
+      "config.json": "6f1b7c93da05058a62efcd10266079bbf1e6b430babd9367c8e20fdb21726f22",
+      "preprocessor_config.json": "ac69eb9624defabf01056e9dee3c68eb9d5f528a550007033c7574d7179249ec",
+      "pytorch_model.bin": "9d11a44822385937be46ecfa81757e306e47143323cba5cdc09a3b48966fe22a"
+    },
+    "file": "pytorch_model.bin",
+    "constructor": "MobileViTForImageClassification",
+    "model_kwargs": {}
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "hf_processor",
+        "kwargs": {
+          "constructor": "MobileViTImageProcessor",
+          "options": {}
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

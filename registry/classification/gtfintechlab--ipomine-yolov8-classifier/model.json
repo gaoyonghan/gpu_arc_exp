@@ -1,0 +1,69 @@
+{
+  "checkpoint": {
+    "type": "verified_module",
+    "file": "ipomine-yolov8-classifier.pt",
+    "module_key": "model",
+    "sha256": "b9732c3dcca3ab2a6285915bed1693d2bdf3f940980723a181fe58cb7b6adc15"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "shortest_edge": 384
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "std": [
+            1,
+            1,
+            1
+          ],
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": 0
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

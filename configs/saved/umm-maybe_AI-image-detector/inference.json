@@ -1,6 +1,6 @@
 {
   "model_id": "umm-maybe/AI-image-detector",
-  "model_path": "/models-liubingxin/umm-maybe_AI-image-detector/weights",
+  "model_path": "/workspace/weights/classification/umm-maybe_AI-image-detector/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/CIFAKE-d455f1400fb392f6/images",
     "recursive": false

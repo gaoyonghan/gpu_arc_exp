@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "NewPlantDiseases_valid_v2",
+  "ground_truth": "outputs/gianlab__swin-tiny-patch4-window7-224-finetuned-plantdisease/ground_truth.jsonl",
+  "predictions": "outputs/gianlab__swin-tiny-patch4-window7-224-finetuned-plantdisease/predictions.jsonl",
+  "output": "outputs/gianlab__swin-tiny-patch4-window7-224-finetuned-plantdisease/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

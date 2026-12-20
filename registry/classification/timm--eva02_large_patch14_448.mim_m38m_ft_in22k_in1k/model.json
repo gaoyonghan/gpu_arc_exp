@@ -1,0 +1,79 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors",
+    "sha256": "1b54182f1f92613b96bc9e325f3795bde38bd1708233bb77a07d5c52eed2d638"
+  },
+  "network": {
+    "type": "paired_timm",
+    "kwargs": {
+      "name": "eva02_large_patch14_448",
+      "num_classes": 1000,
+      "pretrained_cfg": {
+        "tag": "mim_m38m_ft_in22k_in1k",
+        "custom_load": false,
+        "input_size": [
+          3,
+          448,
+          448
+        ],
+        "fixed_input_size": true,
+        "interpolation": "bicubic",
+        "crop_pct": 1.0,
+        "crop_mode": "squash",
+        "mean": [
+          0.48145466,
+          0.4578275,
+          0.40821073
+        ],
+        "std": [
+          0.26862954,
+          0.26130258,
+          0.27577711
+        ],
+        "num_classes": 1000,
+        "pool_size": null,
+        "first_conv": "patch_embed.proj",
+        "classifier": "head",
+        "license": "mit"
+      },
+      "eager": false
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "timm_eval_transform",
+        "kwargs": {
+          "input_size": [
+            3,
+            448,
+            448
+          ],
+          "interpolation": "bicubic",
+          "crop_pct": 1.0,
+          "crop_mode": "squash",
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

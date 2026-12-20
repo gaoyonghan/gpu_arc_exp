@@ -1,6 +1,6 @@
 {
   "model_id": "flatmoon102/fruits_and_vegetables_image_classification",
-  "model_path": "/models/flatmoon102__fruits_and_vegetables_image_classification/weights",
+  "model_path": "/workspace/weights/classification/flatmoon102__fruits_and_vegetables_image_classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/flatmoon102__fruits_and_vegetables_image_classification/images",
     "recursive": true

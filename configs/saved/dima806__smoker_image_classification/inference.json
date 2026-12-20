@@ -1,6 +1,6 @@
 {
   "model_id": "dima806/smoker_image_classification",
-  "model_path": "/models/dima806__smoker_image_classification/weights",
+  "model_path": "/workspace/weights/classification/dima806__smoker_image_classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/dima806__smoker_image_classification/images",
     "recursive": true

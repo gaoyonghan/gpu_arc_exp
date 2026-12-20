@@ -1,0 +1,32 @@
+{
+  "dataset": "RESISC45-test-7-matched-classes",
+  "expected": 983,
+  "native_classes": 7,
+  "matched_classes": 7,
+  "per_source_class": {
+    "rectangular_farmland": 135,
+    "dense_residential": 144,
+    "parking_lot": 135,
+    "meadow": 130,
+    "forest": 146,
+    "industrial_area": 140,
+    "river": 153
+  },
+  "class_mapping": {
+    "rectangular_farmland": "field",
+    "forest": "forest",
+    "meadow": "grass",
+    "industrial_area": "industry",
+    "parking_lot": "parking",
+    "dense_residential": "resident",
+    "river": "river or lake"
+  },
+  "revision": "fce23b7c1bc231ace0fc9b7e1062a71d71638623",
+  "dataset_source": "timm/resisc45",
+  "dataset_revision": "fe12fc5f1b7606543b0355eda392f1ddc54625c6",
+  "parquet_sha256": "55b3bd4bb0005b31a95d53a378a5a371ad4669768fca70502aa5d6d518fe80fe",
+  "note": "Public external test split, restricted to seven matched scene categories.",
+  "k": 5,
+  "checkpoint_revision": "fce23b7c1bc231ace0fc9b7e1062a71d71638623",
+  "checkpoint_sha256": "c30266ac0f4b06041230e43e597e04b48659117354390545b7b7c7c9fdf0d071"
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Mnist-Digits-SigLIP2",
-  "model_path": "/models/prithivMLmods__Mnist-Digits-SigLIP2/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Mnist-Digits-SigLIP2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__Mnist-Digits-SigLIP2/images",
     "recursive": true

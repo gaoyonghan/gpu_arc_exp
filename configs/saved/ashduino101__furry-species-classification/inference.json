@@ -1,6 +1,6 @@
 {
   "model_id": "ashduino101/furry-species-classification",
-  "model_path": "/models/ashduino101__furry-species-classification/weights",
+  "model_path": "/workspace/weights/classification/ashduino101__furry-species-classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/ashduino101__furry-species-classification/images",
     "recursive": true

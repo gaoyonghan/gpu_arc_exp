@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "imagenet1k",
   "predictions": "outputs/apple_coreml-FastViT-MA36/predictions.jsonl",
-  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "ground_truth": "outputs/apple_coreml-FastViT-MA36/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

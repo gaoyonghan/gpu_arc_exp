@@ -1,0 +1,24 @@
+{
+  "dataset": "AIGCDetectionBenchmark_ADM_test",
+  "expected": 12000,
+  "expected_timed": 12000,
+  "k": 2,
+  "native_classes": 2,
+  "revision": "569e9f0798e4b20f10c3ec408e32c2316b9fa0bb",
+  "checkpoint_sha256": {
+    "config.json": "9664a088ae9a85045248e43f3bdc58ed280fd83debc5a443aeba6ad980979c45",
+    "preprocessor_config.json": "8c49e9b9f82ff239cd37f8096bd975eae58ec0eccf9d3604b82c862566198c56",
+    "pytorch_model.bin": "0c8b468cd5d1b1c5e2d169ef8944c91cf40b3ab32e9a09bcc8d1aaf77aeacab9"
+  },
+  "source_mlu_run": "full_20261124_131342_363207281",
+  "source_manifest_sha256": "5df731273cf16cec738a391e01eaac4ad44cb93912949248c0a1b8773f20caee",
+  "sample_manifest_sha256": "2231669489dace2aecf3dbcbb68274b862e4c6335b27a3c37e6113677e7ada94",
+  "ground_truth_sha256": "df211fb6ed10160b4cc51c8d22f1fa1b7e6a7f0ebe6e1b0fdd0fa769897b5f72",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/Nahrawy_AIorNot/result/a100_full_20261203_071621_283129/",
+    "top1": 0.5698333333333333,
+    "ms": 1.0248209809263547
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

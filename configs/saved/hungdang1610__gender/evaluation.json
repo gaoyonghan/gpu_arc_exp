@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "utkface-gender-available",
   "predictions": "outputs/hungdang1610__gender/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/hungdang1610__gender/ground_truth.jsonl",
+  "ground_truth": "outputs/hungdang1610__gender/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy"
   ],

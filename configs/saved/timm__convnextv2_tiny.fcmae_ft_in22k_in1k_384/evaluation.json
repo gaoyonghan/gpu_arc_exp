@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "imagenet1k",
+  "ground_truth": "outputs/timm__convnextv2_tiny.fcmae_ft_in22k_in1k_384/ground_truth.jsonl",
+  "predictions": "outputs/timm__convnextv2_tiny.fcmae_ft_in22k_in1k_384/predictions.jsonl",
+  "output": "outputs/timm__convnextv2_tiny.fcmae_ft_in22k_in1k_384/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

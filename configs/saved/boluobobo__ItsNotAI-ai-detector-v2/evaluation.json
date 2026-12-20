@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "cifake-test-s5000-aligned",
+  "predictions": "outputs/boluobobo__ItsNotAI-ai-detector-v2/predictions.jsonl",
+  "ground_truth": "outputs/boluobobo__ItsNotAI-ai-detector-v2/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/boluobobo__ItsNotAI-ai-detector-v2/metrics.json"
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "Illia56/Illia56-Military-Aircraft-Detection",
-  "model_path": "/models/Illia56_Illia56-Military-Aircraft-Detection/weights",
+  "model_path": "/workspace/weights/classification/Illia56_Illia56-Military-Aircraft-Detection/weights",
   "input": {
     "image_dir": "/datasets/Military-Aircraft-Detection",
     "recursive": true

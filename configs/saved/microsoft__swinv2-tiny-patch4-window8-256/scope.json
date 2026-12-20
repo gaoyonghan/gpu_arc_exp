@@ -1,0 +1,24 @@
+{
+  "dataset": "ImageNet2012",
+  "expected": 50000,
+  "expected_timed": 50000,
+  "k": 5,
+  "native_classes": 1000,
+  "revision": "40213dad8563a5a916d434a1291443c0fa6358f0",
+  "checkpoint_sha256": {
+    "config.json": "a8057a9805a3ca19599b0e684eff2ab40b8cd3ec367fda6db0d8906877471e6b",
+    "preprocessor_config.json": "e0fb630f4b475b31d7d3c50be22c1901c1bf108c9dfd450c890e98f37881c535",
+    "pytorch_model.bin": "98c07f4209b97055e7ce5f6814af0409993aa627132e014ba709214c706bae8e"
+  },
+  "source_mlu_run": "full_20261126_061608_265061079",
+  "source_manifest_sha256": null,
+  "sample_manifest_sha256": "4fb46b853f1572a31877050754373aafebbff98e64093145a2e3976f746c2b41",
+  "ground_truth_sha256": "179a9e40b8d37cd69c367fc8f95e6218d4e50f7aa720ca0c6d08ce2ffb54ac3f",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/microsoft_swinv2-tiny-patch4-window8-256/result/a100_full_20261203_081939_387466/",
+    "top1": 0.81358,
+    "ms": 1.9184434121102094
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

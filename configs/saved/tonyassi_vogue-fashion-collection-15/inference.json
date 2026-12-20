@@ -1,6 +1,6 @@
 {
   "model_id": "tonyassi/vogue-fashion-collection-15",
-  "model_path": "/models-liubingxin/tonyassi_vogue-fashion-collection-15/weights",
+  "model_path": "/workspace/weights/classification/tonyassi_vogue-fashion-collection-15/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-7a6b173370835d2b/images",
     "recursive": false

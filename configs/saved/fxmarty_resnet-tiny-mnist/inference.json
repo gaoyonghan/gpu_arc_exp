@@ -1,6 +1,6 @@
 {
   "model_id": "fxmarty/resnet-tiny-mnist",
-  "model_path": "/models-liubingxin/fxmarty_resnet-tiny-mnist/weights",
+  "model_path": "/workspace/weights/classification/fxmarty_resnet-tiny-mnist/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-2f3cdb5291fec4d2/images",
     "recursive": false

@@ -26,6 +26,9 @@ class TorchBackend:
 
         self.devices = [torch.device(name) for name in names]
         self.device = self.devices[0]
+        self.warmup_batches = int(device_config.get("warmup_batches", 0))
+        if self.warmup_batches < 0:
+            raise ValueError("runtime.warmup_batches must be nonnegative")
         if len(self.devices) > 1 and any(device.type != "cuda" for device in self.devices):
             raise ValueError("Multiple devices are currently supported only for CUDA devices")
         if self.device.type == "cuda":
@@ -43,7 +46,7 @@ class TorchBackend:
                     f"Configured CUDA devices {names}, but Torch reports {device_count} device(s)"
                 )
             self.device_ids = indices
-            
+
         elif self.device.type == "mlu":
             if not torch.mlu.is_available():
                 raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")

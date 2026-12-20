@@ -1,6 +1,6 @@
 {
   "model_id": "Modotte/AIRealNet",
-  "model_path": "/models-liubingxin/Modotte_AIRealNet/weights",
+  "model_path": "/workspace/weights/classification/Modotte_AIRealNet/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Modotte_AIRealNet-c1f6b3c69fa98af6/images",
     "recursive": false

@@ -1,6 +1,6 @@
 {
   "model_id": "Dewa/dog_emotion_v3",
-  "model_path": "/models/Dewa__dog_emotion_v3/weights",
+  "model_path": "/workspace/weights/classification/Dewa__dog_emotion_v3/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/Dewa__dog_emotion_v3/images",
     "recursive": true

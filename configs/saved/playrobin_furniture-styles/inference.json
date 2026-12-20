@@ -1,6 +1,6 @@
 {
   "model_id": "playrobin/furniture-styles",
-  "model_path": "/models-liubingxin/playrobin_furniture-styles/weights",
+  "model_path": "/workspace/weights/classification/playrobin_furniture-styles/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-a5ef584d7c4d9130/images",
     "recursive": false

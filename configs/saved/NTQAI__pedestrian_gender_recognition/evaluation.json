@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "PA100K_test",
+  "ground_truth": "outputs/NTQAI__pedestrian_gender_recognition/ground_truth.jsonl",
+  "predictions": "outputs/NTQAI__pedestrian_gender_recognition/predictions.jsonl",
+  "output": "outputs/NTQAI__pedestrian_gender_recognition/metrics.json",
+  "metrics": [
+    "top1_accuracy"
+  ]
+}

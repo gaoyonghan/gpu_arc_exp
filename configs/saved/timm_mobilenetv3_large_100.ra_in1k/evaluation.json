@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "imagenet1k",
   "predictions": "outputs/timm_mobilenetv3_large_100.ra_in1k/predictions.jsonl",
-  "ground_truth": "outputs/imagenet1k-val-gt.jsonl",
+  "ground_truth": "outputs/timm_mobilenetv3_large_100.ra_in1k/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

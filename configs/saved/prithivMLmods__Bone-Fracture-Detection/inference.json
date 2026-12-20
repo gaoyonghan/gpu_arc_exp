@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Bone-Fracture-Detection",
-  "model_path": "/models/prithivMLmods__Bone-Fracture-Detection/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Bone-Fracture-Detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__Bone-Fracture-Detection/images",
     "recursive": true

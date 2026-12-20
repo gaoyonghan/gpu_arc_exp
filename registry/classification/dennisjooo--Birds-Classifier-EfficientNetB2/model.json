@@ -1,0 +1,44 @@
+{
+  "checkpoint": {
+    "type": "hf_native_classifier",
+    "assets": {
+      "config.json": "41d4115ac70d97ad824b35b49aff71cf03f308d4db8868b35a54471f5e48ec58",
+      "model.safetensors": "22638ea5e4d128de83610863180aec15cab1e141090bd6170520cfee76c2cf17",
+      "preprocessor_config.json": "e5c1c31bc1aa9353d711de56a264baca5e0ebfedb599475c5c012680aaf7a0fe"
+    },
+    "file": "model.safetensors",
+    "constructor": "EfficientNetForImageClassification",
+    "model_kwargs": {}
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "hf_processor",
+        "kwargs": {
+          "constructor": "EfficientNetImageProcessor",
+          "options": {}
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "model_id": "facebook/deit-base-patch16-224",
+  "model_path": "/workspace/weights/classification/facebook__deit-base-patch16-224/weights",
+  "input": {
+    "image_dir": "/datasets/ImageNet2012/val",
+    "sample_manifest": "/datasets/arc_classification_prepared/zhouyuyan/a100_paired/facebook__deit-base-patch16-224__a100_paired/samples.jsonl"
+  },
+  "runtime": {
+    "backend": "torch",
+    "device": "mlu:0",
+    "batch_size": 32,
+    "top_k": 5,
+    "warmup_batches": 2
+  },
+  "output": {
+    "predictions": "outputs/facebook__deit-base-patch16-224/predictions.jsonl"
+  }
+}

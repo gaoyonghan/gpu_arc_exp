@@ -1,6 +1,6 @@
 {
   "model_id": "Devarshi/Brain_Tumor_Classification",
-  "model_path": "/models/Devarshi_Brain_Tumor_Classification/weights",
+  "model_path": "/workspace/weights/classification/Devarshi_Brain_Tumor_Classification/weights",
   "input": {
     "image_dir": "/datasets/Brain-Tumor-Classification/Testing",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "syntheticbot/clip-face-attribute-classifier",
-  "model_path": "/models-liubingxin/syntheticbot_clip-face-attribute-classifier/weights",
+  "model_path": "/workspace/weights/classification/syntheticbot_clip-face-attribute-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-116b8b77966901bf/images",
     "recursive": false

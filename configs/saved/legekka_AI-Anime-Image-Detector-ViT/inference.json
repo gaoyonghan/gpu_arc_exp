@@ -1,6 +1,6 @@
 {
   "model_id": "legekka/AI-Anime-Image-Detector-ViT",
-  "model_path": "/models-liubingxin/legekka_AI-Anime-Image-Detector-ViT/weights",
+  "model_path": "/workspace/weights/classification/legekka_AI-Anime-Image-Detector-ViT/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-93c8a54cd0049059/images",
     "recursive": false

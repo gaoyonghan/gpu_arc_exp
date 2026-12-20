@@ -1,6 +1,6 @@
 {
   "model_id": "Marcblanes/iabdmarcblanes_model",
-  "model_path": "/models-liubingxin/Marcblanes_iabdmarcblanes_model/weights",
+  "model_path": "/workspace/weights/classification/Marcblanes_iabdmarcblanes_model/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Marcblanes_iabdmarcblanes_model-9db48c26b403b9e2/images",
     "recursive": false

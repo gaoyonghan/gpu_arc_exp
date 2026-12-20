@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/Deepfake-Detect-Siglip2",
-  "model_path": "/models/prithivMLmods__Deepfake-Detect-Siglip2/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods__Deepfake-Detect-Siglip2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/prithivMLmods__Deepfake-Detect-Siglip2/images",
     "recursive": true

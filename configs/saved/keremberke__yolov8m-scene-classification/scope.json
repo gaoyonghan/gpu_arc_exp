@@ -1,0 +1,23 @@
+{
+  "dataset": "IndoorScene_test_yolo_matched",
+  "expected": 1558,
+  "expected_timed": 1558,
+  "k": 5,
+  "native_classes": 64,
+  "revision": "0384a0c2da66dc64b698762aa1d93a8827595c72",
+  "checkpoint_sha256": {
+    "config.json": "118373fcf9d6c3c522e0bb1ff0f8713e3dde9a02ae95350b6a734ce7f194461a",
+    "best.pt": "f01a8e3acea31df6849306558eb29f580b2617d0f22940db83d8bdc42bb01e21"
+  },
+  "source_mlu_run": "full_20261124_131700_117544587",
+  "source_manifest_sha256": "141937f4afcd36343b187c78483e8261bde4a12712b864c5b6373f3701bcd4a3",
+  "sample_manifest_sha256": "90fd8aed6b20f69b79766f4985c5a756c28fc77e05343d28122623bec3ebc6b8",
+  "ground_truth_sha256": "8084565f5f2f2edaf7ba18c6a4291050415a6637d2237d794a6c442de975332b",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/keremberke_yolov8m-scene-classification/result/a100_full_20261203_071943_858636/",
+    "top1": 0.15083440308087293,
+    "ms": 0.22937451155715177
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

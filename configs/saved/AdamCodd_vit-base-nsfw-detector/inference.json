@@ -1,6 +1,6 @@
 {
   "model_id": "AdamCodd/vit-base-nsfw-detector",
-  "model_path": "/models-liubingxin/AdamCodd_vit-base-nsfw-detector/weights",
+  "model_path": "/workspace/weights/classification/AdamCodd_vit-base-nsfw-detector/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/MV-VDB-photos-small-d0f9ef736a214d38/images",
     "recursive": false

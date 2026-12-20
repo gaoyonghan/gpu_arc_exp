@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "cifake-test",
   "predictions": "outputs/capcheck__ai-image-detection/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/capcheck__ai-image-detection/ground_truth.jsonl",
+  "ground_truth": "outputs/capcheck__ai-image-detection/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy"
   ],

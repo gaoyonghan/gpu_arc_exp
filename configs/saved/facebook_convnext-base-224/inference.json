@@ -1,6 +1,6 @@
 {
   "model_id": "facebook/convnext-base-224",
-  "model_path": "/models-liubingxin/facebook_convnext-base-224/weights",
+  "model_path": "/workspace/weights/classification/facebook_convnext-base-224/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-74f35c74fdfba028/images",
     "recursive": false

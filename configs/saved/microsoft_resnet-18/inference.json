@@ -1,6 +1,6 @@
 {
   "model_id": "microsoft/resnet-18",
-  "model_path": "/models/microsoft_resnet-18/weights",
+  "model_path": "/workspace/weights/classification/microsoft_resnet-18/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

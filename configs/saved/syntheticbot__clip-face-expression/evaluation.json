@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "FER2013_msambare_test",
+  "ground_truth": "outputs/syntheticbot__clip-face-expression/ground_truth.jsonl",
+  "predictions": "outputs/syntheticbot__clip-face-expression/predictions.jsonl",
+  "output": "outputs/syntheticbot__clip-face-expression/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

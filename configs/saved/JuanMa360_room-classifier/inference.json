@@ -1,6 +1,6 @@
 {
   "model_id": "JuanMa360/room-classifier",
-  "model_path": "/models-liubingxin/JuanMa360_room-classifier/weights",
+  "model_path": "/workspace/weights/classification/JuanMa360_room-classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/JuanMa360_room-classifier-a1f72064b917c191/images",
     "recursive": false

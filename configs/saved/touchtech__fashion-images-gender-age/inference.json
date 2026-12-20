@@ -1,6 +1,6 @@
 {
   "model_id": "touchtech/fashion-images-gender-age",
-  "model_path": "/models/touchtech__fashion-images-gender-age/weights",
+  "model_path": "/workspace/weights/classification/touchtech__fashion-images-gender-age/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/touchtech__fashion-images-gender-age/images",
     "recursive": true

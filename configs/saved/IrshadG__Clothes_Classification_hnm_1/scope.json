@@ -1,0 +1,24 @@
+{
+  "dataset": "Myntra_external_hnm_matched",
+  "expected": 22497,
+  "expected_timed": 22497,
+  "k": 5,
+  "native_classes": 77,
+  "revision": "6ad63a07d21d606e836e88ba41ec63474a47199c",
+  "checkpoint_sha256": {
+    "config.json": "4bb42eab9e6182eb977b66d39e7a7d53e9caed9d31e7ca1710d8ceb17131df43",
+    "preprocessor_config.json": "b09d2030f83f2a59d12c717d41a9135a3f0c1ba0a2a5df694dbc40f77735daed",
+    "model.safetensors": "df5437fbb744e81924d7573bb3a1300cdc2789d4a671f4dacb9d53885a095438"
+  },
+  "source_mlu_run": "full_20261126_061136_774268426",
+  "source_manifest_sha256": "cf1b31942c230994d2caebd8d872b9e6ab166774b64350073021cc770883ec13",
+  "sample_manifest_sha256": "f864594e155cda6af42e7b38997585d3878cdba5ba44185fcb96e513bf4ba72e",
+  "ground_truth_sha256": "f47adbb102ab21eb7410bc1cb869d54afe10d966c27988a1513d5b803e62d32c",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/IrshadG_Clothes_Classification_hnm_1/result/a100_full_20261203_081452_576519/",
+    "top1": 0.6524425478952749,
+    "ms": 2.324336460224919
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

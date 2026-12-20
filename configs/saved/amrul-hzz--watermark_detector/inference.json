@@ -1,6 +1,6 @@
 {
   "model_id": "amrul-hzz/watermark_detector",
-  "model_path": "/models/amrul-hzz--watermark_detector/weights",
+  "model_path": "/workspace/weights/classification/amrul-hzz--watermark_detector/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/amrul-hzz--watermark_detector",
     "recursive": true

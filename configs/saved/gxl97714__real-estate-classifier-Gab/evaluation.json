@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "indoor-scene-test-overlapping-classes",
   "predictions": "outputs/gxl97714__real-estate-classifier-Gab/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/gxl97714__real-estate-classifier-Gab/ground_truth.jsonl",
+  "ground_truth": "outputs/gxl97714__real-estate-classifier-Gab/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy"
   ],

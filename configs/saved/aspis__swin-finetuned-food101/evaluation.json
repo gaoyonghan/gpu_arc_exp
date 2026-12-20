@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "Food101_validation",
+  "ground_truth": "outputs/aspis__swin-finetuned-food101/ground_truth.jsonl",
+  "predictions": "outputs/aspis__swin-finetuned-food101/predictions.jsonl",
+  "output": "outputs/aspis__swin-finetuned-food101/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

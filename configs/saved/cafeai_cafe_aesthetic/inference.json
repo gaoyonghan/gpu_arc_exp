@@ -1,6 +1,6 @@
 {
   "model_id": "cafeai/cafe_aesthetic",
-  "model_path": "/models-liubingxin/cafeai_cafe_aesthetic/weights",
+  "model_path": "/workspace/weights/classification/cafeai_cafe_aesthetic/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/AADB-b4008bb27aab8818/images",
     "recursive": false

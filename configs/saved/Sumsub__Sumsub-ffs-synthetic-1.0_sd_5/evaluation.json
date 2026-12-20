@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "sd-faces-ai-only",
+  "predictions": "outputs/Sumsub__Sumsub-ffs-synthetic-1.0_sd_5/predictions.jsonl",
+  "ground_truth": "outputs/Sumsub__Sumsub-ffs-synthetic-1.0_sd_5/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/Sumsub__Sumsub-ffs-synthetic-1.0_sd_5/metrics.json"
+}

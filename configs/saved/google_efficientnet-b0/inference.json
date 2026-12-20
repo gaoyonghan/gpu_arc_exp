@@ -1,6 +1,6 @@
 {
   "model_id": "google/efficientnet-b0",
-  "model_path": "/models-liubingxin/google_efficientnet-b0/weights",
+  "model_path": "/workspace/weights/classification/google_efficientnet-b0/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "facebook/convnext-large-224",
-  "model_path": "/models-liubingxin/facebook_convnext-large-224/weights",
+  "model_path": "/workspace/weights/classification/facebook_convnext-large-224/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

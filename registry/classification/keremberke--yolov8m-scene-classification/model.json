@@ -1,0 +1,121 @@
+{
+  "checkpoint": {
+    "type": "verified_yolov8_classifier",
+    "file": "best.pt",
+    "sha256": "f01a8e3acea31df6849306558eb29f580b2617d0f22940db83d8bdc42bb01e21",
+    "labels": [
+      "airport_inside",
+      "artstudio",
+      "auditorium",
+      "bakery",
+      "bookstore",
+      "bowling",
+      "buffet",
+      "casino",
+      "children_room",
+      "church_inside",
+      "classroom",
+      "cloister",
+      "closet",
+      "clothingstore",
+      "computerroom",
+      "concert_hall",
+      "corridor",
+      "deli",
+      "dentaloffice",
+      "dining_room",
+      "elevator",
+      "fastfood_restaurant",
+      "florist",
+      "gameroom",
+      "garage",
+      "greenhouse",
+      "grocerystore",
+      "gym",
+      "hairsalon",
+      "hospitalroom",
+      "inside_bus",
+      "inside_subway",
+      "jewelleryshop",
+      "kindergarden",
+      "kitchen",
+      "laboratorywet",
+      "laundromat",
+      "library",
+      "livingroom",
+      "lobby",
+      "locker_room",
+      "mall",
+      "meeting_room",
+      "movietheater",
+      "museum",
+      "nursery",
+      "office",
+      "operating_room",
+      "pantry",
+      "poolinside",
+      "prisoncell",
+      "restaurant",
+      "restaurant_kitchen",
+      "shoeshop",
+      "stairscase",
+      "studiomusic",
+      "subway",
+      "toystore",
+      "trainstation",
+      "tv_studio",
+      "videostore",
+      "waitingroom",
+      "warehouse",
+      "winecellar"
+    ],
+    "vendor_manifest_sha256": "5e982cd6040900fb0fba2b052cd61d6f9e473a98d170b429e1465b68b926aa5d"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "square_crop_resize",
+        "kwargs": {
+          "size": 224
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "dataset": "CIFAR10_test",
+  "expected": 10000,
+  "expected_timed": 10000,
+  "k": 5,
+  "native_classes": 10,
+  "revision": "b55eeb4221d3a568f627078ed6f27b967810be3d",
+  "checkpoint_sha256": {
+    "config.json": "023d3a73dda8033904073b7cffd703048c2427afbe200ee1966e42f568c4f0e4",
+    "preprocessor_config.json": "90d1ae427c27d2b9dcb01f6a62ba96aa67aac2de1697c59cd212055b5035c4a2",
+    "pytorch_model.bin": "5888ea39698a0fe8bb8ddeb8b41aa0d62e26585bcfc119948be1999d1fc49698"
+  },
+  "source_mlu_run": "full_20261126_061323_301949360",
+  "source_manifest_sha256": "b1f5e9fa131d6bda7797f7eba9075b3f6ec34fd1e3025c7b0faf078552831baf",
+  "sample_manifest_sha256": "17b6cce5da794b21164e8dde2497d12ac2a891caab7067b098aeea0d12962005",
+  "ground_truth_sha256": "cbd020a7d5f2eebabedd592c31d1faffbefe2156de0118bfe39668a6ff9c2770",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/nateraw_vit-base-patch16-224-cifar10/result/a100_full_20261203_081759_383133/",
+    "top1": 0.9853,
+    "ms": 2.342294213175774
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

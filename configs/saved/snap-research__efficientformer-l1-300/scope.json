@@ -1,0 +1,9 @@
+{
+  "expected": 50000,
+  "native_classes": 1000,
+  "k": 5,
+  "checkpoint_revision": "4fba71133c40a9fab4faf094f0c78ab8c2e82e81",
+  "checkpoint_sha256": "62609fe0764f07c9a9aaf5d97da0ed6ee42630616dff958b88fddca5096bebc0",
+  "python_env": "pytorch_infer",
+  "runtime_note": "The image also contains the original Transformers 4.57.1 environment for this legacy model."
+}

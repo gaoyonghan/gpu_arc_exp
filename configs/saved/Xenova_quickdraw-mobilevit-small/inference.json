@@ -1,6 +1,6 @@
 {
   "model_id": "Xenova/quickdraw-mobilevit-small",
-  "model_path": "/models-liubingxin/Xenova_quickdraw-mobilevit-small/weights",
+  "model_path": "/workspace/weights/classification/Xenova_quickdraw-mobilevit-small/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-bba9c0d6d39ba413/images",
     "recursive": false

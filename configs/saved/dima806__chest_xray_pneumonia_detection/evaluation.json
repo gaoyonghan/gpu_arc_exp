@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "chest-xray-pneumonia/chest_xray/test",
+  "ground_truth": "outputs/dima806__chest_xray_pneumonia_detection/ground_truth.jsonl",
+  "predictions": "outputs/dima806__chest_xray_pneumonia_detection/predictions.jsonl",
+  "output": "outputs/dima806__chest_xray_pneumonia_detection/metrics.json",
+  "metrics": [
+    "top1_accuracy"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "dataset": "iNat2021_official_val",
+  "expected": 100000,
+  "expected_timed": 100000,
+  "k": 5,
+  "native_classes": 10000,
+  "revision": "e3840d8ba7d93092d9c23dfb02b5df5d30917f79",
+  "checkpoint_sha256": {
+    "config.json": "e07af5d9f95e742a6674b803d21526ebfbd428f99312d691617aa657c0781f09",
+    "model.safetensors": "94eda60d0f0fdb5b8d497bd897c1927a3d5fb80a783c77726414926d330656be"
+  },
+  "source_mlu_run": "full_20261124_163202_376053659",
+  "source_manifest_sha256": "f73e0bd558b622baeaf5a7017d9b14bf4e1ca4239aed65af1628a4986ca69806",
+  "sample_manifest_sha256": "6f20654d34f659fc275b15c1f34a145e2a39a617e4c3b24cbf782e03b9ce716b",
+  "ground_truth_sha256": "c8ed666e7e7078094147ff18b706c95cdfed940ca9d90b857f7573e4dec76ebc",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/timm_eva02_large_patch14_clip_336.merged2b_ft_inat21/result/a100_full_20261203_072703_270380/",
+    "top1": 0.92055,
+    "ms": 26.440250453427435
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

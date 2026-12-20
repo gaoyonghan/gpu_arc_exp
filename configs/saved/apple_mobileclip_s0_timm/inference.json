@@ -1,6 +1,6 @@
 {
   "model_id": "apple/mobileclip_s0_timm",
-  "model_path": "/models/apple_mobileclip_s0_timm/weights",
+  "model_path": "/workspace/weights/classification/apple_mobileclip_s0_timm/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

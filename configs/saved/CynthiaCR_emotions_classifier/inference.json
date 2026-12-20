@@ -1,6 +1,6 @@
 {
   "model_id": "CynthiaCR/emotions_classifier",
-  "model_path": "/models-liubingxin/CynthiaCR_emotions_classifier/weights",
+  "model_path": "/workspace/weights/classification/CynthiaCR_emotions_classifier/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-4922f2022060e72d/images",
     "recursive": false

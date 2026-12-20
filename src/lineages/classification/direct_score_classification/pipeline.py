@@ -21,7 +21,7 @@ class DirectScoreClassificationLineage(ClassificationStages):
         elif 'naflex_preprocess' in spec:
             preprocess = build_naflex_preprocessor(runtime, spec['naflex_preprocess'])
         else:
-            preprocess = build_batch_preprocessor(spec, runtime)
+            preprocess = build_batch_preprocessor(spec, runtime, model_path)
         return cls(
             model=model,
             preprocess=preprocess,

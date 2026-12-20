@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "CIFAR10_test",
+  "ground_truth": "outputs/aaraki__vit-base-patch16-224-in21k-finetuned-cifar10/ground_truth.jsonl",
+  "predictions": "outputs/aaraki__vit-base-patch16-224-in21k-finetuned-cifar10/predictions.jsonl",
+  "output": "outputs/aaraki__vit-base-patch16-224-in21k-finetuned-cifar10/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

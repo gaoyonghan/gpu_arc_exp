@@ -1,0 +1,24 @@
+{
+  "dataset": "Birds525",
+  "expected": 2625,
+  "expected_timed": 2625,
+  "k": 5,
+  "native_classes": 525,
+  "revision": "c8b211833491b1032250462c2b7e53e02f4de336",
+  "checkpoint_sha256": {
+    "config.json": "c0e5dcd2132ca2bb1e25c2b6d5bddee5201418307fda9d7cfe063600729afeb4",
+    "model.safetensors": "2321555c8dae044f37b02055a11673543a7742910c760396e3813b4eba13e4cf",
+    "preprocessor_config.json": "e3902c9a869edcc79488457af8e5db1f95ca75df61055ca105cf1447117ee0f8"
+  },
+  "source_mlu_run": "full_20261123_163911",
+  "source_manifest_sha256": null,
+  "sample_manifest_sha256": "bc6b568b1e52c132a309edcaec4395fa551a7ecf1e355abdc83f0bee66fa94ab",
+  "ground_truth_sha256": "c7e6e685f094bac1e87da2f7b65e478ff6ef9fe1a559ba043f68249ce45aded0",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/chriamue_bird-species-classifier/result/a100_full_20261203_070254_416192/",
+    "top1": 0.9828571428571429,
+    "ms": 0.5519067318666548
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

@@ -1,6 +1,6 @@
 {
   "model_id": "EdBianchi/vit-fire-detection",
-  "model_path": "/models/EdBianchi_vit-fire-detection/weights",
+  "model_path": "/workspace/weights/classification/EdBianchi_vit-fire-detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/EdBianchi_vit-fire-detection",
     "recursive": true

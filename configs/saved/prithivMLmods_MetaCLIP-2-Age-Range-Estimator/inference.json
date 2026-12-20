@@ -1,6 +1,6 @@
 {
   "model_id": "prithivMLmods/MetaCLIP-2-Age-Range-Estimator",
-  "model_path": "/models-liubingxin/prithivMLmods_MetaCLIP-2-Age-Range-Estimator/weights",
+  "model_path": "/workspace/weights/classification/prithivMLmods_MetaCLIP-2-Age-Range-Estimator/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-5c8f6f64fff7327e/images",
     "recursive": false

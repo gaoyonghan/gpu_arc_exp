@@ -1,6 +1,6 @@
 {
   "model_id": "Suzana/new-york-tokyo-london",
-  "model_path": "/models-liubingxin/Suzana_new-york-tokyo-london/weights",
+  "model_path": "/workspace/weights/classification/Suzana_new-york-tokyo-london/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Suzana_new-york-tokyo-london-20bd8b9c7f9a9bbf/images",
     "recursive": false

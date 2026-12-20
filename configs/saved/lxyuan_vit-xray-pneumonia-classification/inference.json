@@ -1,6 +1,6 @@
 {
   "model_id": "lxyuan/vit-xray-pneumonia-classification",
-  "model_path": "/models-liubingxin/lxyuan_vit-xray-pneumonia-classification/weights",
+  "model_path": "/workspace/weights/classification/lxyuan_vit-xray-pneumonia-classification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-3a583f70ab2f8e91/images",
     "recursive": false

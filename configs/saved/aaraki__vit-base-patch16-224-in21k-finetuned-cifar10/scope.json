@@ -1,0 +1,24 @@
+{
+  "dataset": "CIFAR10_test",
+  "expected": 10000,
+  "expected_timed": 10000,
+  "k": 5,
+  "native_classes": 10,
+  "revision": "63acc43bab8617ad96b6a9cc35760802ba495fa1",
+  "checkpoint_sha256": {
+    "config.json": "efb7893468f2250d3934d897feaebeea59394e6270acaa2996ff552a67173daf",
+    "preprocessor_config.json": "af4eb4d79cf61b47010fc0bc9352ee967579c417423b4917188d809b7e048948",
+    "pytorch_model.bin": "5e738962ed1175c80087a29447e899372301113b4995a6fbe1127ad2a53d7ac4"
+  },
+  "source_mlu_run": "full_20261126_061434_144431559",
+  "source_manifest_sha256": "b1f5e9fa131d6bda7797f7eba9075b3f6ec34fd1e3025c7b0faf078552831baf",
+  "sample_manifest_sha256": "17b6cce5da794b21164e8dde2497d12ac2a891caab7067b098aeea0d12962005",
+  "ground_truth_sha256": "cbd020a7d5f2eebabedd592c31d1faffbefe2156de0118bfe39668a6ff9c2770",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/aaraki_vit-base-patch16-224-in21k-finetuned-cifar10/result/a100_full_20261203_081849_348149/",
+    "top1": 0.9788,
+    "ms": 2.3439305398613213
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

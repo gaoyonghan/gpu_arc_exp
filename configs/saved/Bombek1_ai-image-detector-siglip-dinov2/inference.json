@@ -1,6 +1,6 @@
 {
   "model_id": "Bombek1/ai-image-detector-siglip-dinov2",
-  "model_path": "/models-liubingxin/Bombek1_ai-image-detector-siglip-dinov2/weights",
+  "model_path": "/workspace/weights/classification/Bombek1_ai-image-detector-siglip-dinov2/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6d3a15e34698d431/images",
     "recursive": false

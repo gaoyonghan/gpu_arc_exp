@@ -1,6 +1,6 @@
 {
   "model_id": "Ganesh-KSV/vit-face-recognition-1",
-  "model_path": "/models/Ganesh-KSV__vit-face-recognition-1/weights",
+  "model_path": "/workspace/weights/classification/Ganesh-KSV__vit-face-recognition-1/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/Ganesh-KSV__vit-face-recognition-1/images",
     "recursive": true

@@ -1,6 +1,6 @@
 {
   "model_id": "ashish-001/deepfake-detection-using-ViT",
-  "model_path": "/models/ashish-001__deepfake-detection-using-ViT/weights",
+  "model_path": "/workspace/weights/classification/ashish-001__deepfake-detection-using-ViT/weights",
   "input": {
     "image_dir": "/datasets/deepfake-and-real-images",
     "recursive": true

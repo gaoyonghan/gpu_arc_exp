@@ -33,6 +33,10 @@ def main():
     if args.recursive:
         config["input"]["recursive"] = True
     project_dir = Path(__file__).resolve().parent
+    # Transformers 5 removed ViT Hybrid. Use the pinned stack only in this model's CLI process.
+    if config["model_id"] == "google/vit-hybrid-base-bit-384":
+        import sys
+        sys.path.insert(0, str(project_dir / "src/compat/vit_hybrid"))
     model_record = load_model_record(config["model_id"], project_dir)
     run = PIPELINES[model_record["task"]]
     output = args.output or Path(config["output"]["predictions"])

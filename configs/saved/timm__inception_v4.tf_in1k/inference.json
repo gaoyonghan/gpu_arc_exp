@@ -1,6 +1,6 @@
 {
   "model_id": "timm/inception_v4.tf_in1k",
-  "model_path": "/models/timm__inception_v4.tf_in1k/weights",
+  "model_path": "/workspace/weights/classification/timm__inception_v4.tf_in1k/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

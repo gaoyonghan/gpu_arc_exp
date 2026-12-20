@@ -1,6 +1,6 @@
 {
   "model_id": "nvidia/MambaVision-T-1K",
-  "model_path": "/models-liubingxin/nvidia_MambaVision-T-1K/weights",
+  "model_path": "/workspace/weights/classification/nvidia_MambaVision-T-1K/weights",
   "input": {
     "image_dir": "/datasets/ImageNet2012/val",
     "recursive": true

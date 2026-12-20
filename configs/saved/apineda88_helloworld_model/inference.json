@@ -1,6 +1,6 @@
 {
   "model_id": "apineda88/helloworld_model",
-  "model_path": "/models-liubingxin/apineda88_helloworld_model/weights",
+  "model_path": "/workspace/weights/classification/apineda88_helloworld_model/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Hemant201_hmansukhaniModel-9db48c26b403b9e2/images",
     "recursive": false

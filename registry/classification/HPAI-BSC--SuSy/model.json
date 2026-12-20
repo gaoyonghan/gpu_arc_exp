@@ -1,0 +1,41 @@
+{
+  "checkpoint": {
+    "type": "torchscript_classifier",
+    "assets": {
+      "config.json": "7d096c50eecc6406769787679da6e8e9ec46e67fe2253ffb0d16d8ec46971a3b",
+      "SuSy.pt": "fa10fae300ee2742c7a373b6c3332c2595b461954b8f5616d2d382ef2751020e"
+    },
+    "file": "SuSy.pt"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "topk"
+    }
+  ]
+}

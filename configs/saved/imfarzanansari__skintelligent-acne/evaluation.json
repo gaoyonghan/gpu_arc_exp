@@ -1,0 +1,11 @@
+{
+  "task": "classification",
+  "benchmark": "ACNE04_fold0_test_matched",
+  "ground_truth": "outputs/imfarzanansari__skintelligent-acne/ground_truth.jsonl",
+  "predictions": "outputs/imfarzanansari__skintelligent-acne/predictions.jsonl",
+  "output": "outputs/imfarzanansari__skintelligent-acne/metrics.json",
+  "metrics": [
+    "top1_accuracy",
+    "top5_accuracy"
+  ]
+}

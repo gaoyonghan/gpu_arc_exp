@@ -1,6 +1,6 @@
 {
   "model_id": "Pavarissy/ConvNextV2-large-DogBreed",
-  "model_path": "/models-liubingxin/Pavarissy_ConvNextV2-large-DogBreed/weights",
+  "model_path": "/workspace/weights/classification/Pavarissy_ConvNextV2-large-DogBreed/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/Pavarissy_ConvNextV2-large-DogBreed-1e7501e5fee4a955/images",
     "recursive": false

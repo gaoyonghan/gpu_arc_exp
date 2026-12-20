@@ -1,6 +1,6 @@
 {
   "model_id": "sgugger/resnet50d",
-  "model_path": "/models-liubingxin/sgugger_resnet50d/weights",
+  "model_path": "/workspace/weights/classification/sgugger_resnet50d/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-1c88ec974092dcdc/images",
     "recursive": false

@@ -6,6 +6,8 @@ import torch
 from PIL import Image
 from torchvision.transforms import functional as tv
 
+from .yolov8_legacy import square_crop_resize
+
 
 def resize(image, resample, size=None, shortest_edge=None, layout=None):
     if layout == 'chw':
@@ -85,6 +87,7 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
+    "square_crop_resize": square_crop_resize,
     "resize": resize, "letterbox": letterbox, "center_crop": center_crop,
     "relative_center_crop": relative_center_crop,
     "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
@@ -120,6 +123,14 @@ def build_preprocessor(steps):
 
     return prepare
 
+
+
+def build_transform_preprocessor(transform, runtime):
+    """Apply an image transform and move the batch to the runtime device."""
+    def prepare(images):
+        return runtime.move_batch(torch.stack([transform(image) for image in images]))
+
+    return prepare
 
 
 def build_hf_image_preprocessor(directory, runtime, options):

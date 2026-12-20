@@ -1,6 +1,6 @@
 {
   "model_id": "avazquez2/helloWorld",
-  "model_path": "/models-liubingxin/avazquez2_helloWorld/weights",
+  "model_path": "/workspace/weights/classification/avazquez2_helloWorld/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-bbaaf77ac07cc348/images",
     "recursive": false

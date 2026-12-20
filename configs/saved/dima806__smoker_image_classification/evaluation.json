@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "smoking-test",
   "predictions": "outputs/dima806__smoker_image_classification/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/dima806__smoker_image_classification/ground_truth.jsonl",
+  "ground_truth": "outputs/dima806__smoker_image_classification/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy"
   ],

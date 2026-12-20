@@ -1,6 +1,6 @@
 {
   "model_id": "cledoux42/GenderNew_v002",
-  "model_path": "/models/cledoux42__GenderNew_v002/weights",
+  "model_path": "/workspace/weights/classification/cledoux42__GenderNew_v002/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/cledoux42__GenderNew_v002/images",
     "recursive": true

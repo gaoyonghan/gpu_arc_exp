@@ -1,0 +1,10 @@
+{
+  "task": "classification",
+  "benchmark": "rsna-breast-subset-s5000-aligned",
+  "predictions": "outputs/ianpan__mammoscreen/predictions.jsonl",
+  "ground_truth": "outputs/ianpan__mammoscreen/ground_truth.jsonl",
+  "metrics": [
+    "top1_accuracy"
+  ],
+  "output": "outputs/ianpan__mammoscreen/metrics.json"
+}

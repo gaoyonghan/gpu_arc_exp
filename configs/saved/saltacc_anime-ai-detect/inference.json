@@ -1,6 +1,6 @@
 {
   "model_id": "saltacc/anime-ai-detect",
-  "model_path": "/models-liubingxin/saltacc_anime-ai-detect/weights",
+  "model_path": "/workspace/weights/classification/saltacc_anime-ai-detect/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/AniPro-e781c51cf107006a/images",
     "recursive": false

@@ -1,0 +1,24 @@
+{
+  "dataset": "IndoorScene_test_andupets_matched",
+  "expected": 237,
+  "expected_timed": 237,
+  "k": 5,
+  "native_classes": 6,
+  "revision": "9459b019773ca1279fe099c515762acf5e06b71e",
+  "checkpoint_sha256": {
+    "config.json": "67e53ea7cf26f6a058be8163f1eed80c95bdf2fc7e06cf1e9d3566c2f3056e01",
+    "preprocessor_config.json": "af4eb4d79cf61b47010fc0bc9352ee967579c417423b4917188d809b7e048948",
+    "pytorch_model.bin": "b64738bebc8f5c9c3185d8585e99296902d29517f4e89e6e6ac573a5b8f4cc70"
+  },
+  "source_mlu_run": "full_20261124_130223_785145022",
+  "source_manifest_sha256": "057618f34d348943ac1d5f104a4c79d67f0d9571e7f565c8cfdf1a4a1eb2872d",
+  "sample_manifest_sha256": "7f71d10553bf8016c739b7a50d6a6073d7bfb7827591923412963402e228482b",
+  "ground_truth_sha256": "4610c0b9d9b0084a0bf944e1f204929e57e7d1c9ca301c525d7e086ec9a9166b",
+  "a100_reference": {
+    "directory": "model inference for GPU adaptation/classification/zhouyuyan/models/lazyturtl_roomclassifier/result/a100_full_20261203_071118_286641/",
+    "top1": 0.8185654008438819,
+    "ms": 2.4264089385919934
+  },
+  "pair_batch_size": 32,
+  "pair_warmup": 2
+}

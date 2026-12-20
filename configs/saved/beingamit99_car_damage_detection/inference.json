@@ -1,6 +1,6 @@
 {
   "model_id": "beingamit99/car_damage_detection",
-  "model_path": "/models-liubingxin/beingamit99_car_damage_detection/weights",
+  "model_path": "/workspace/weights/classification/beingamit99_car_damage_detection/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/CarDD-dec4c55033af6dbf/images",
     "recursive": false

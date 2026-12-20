@@ -2,7 +2,7 @@
   "task": "classification",
   "benchmark": "fruit-vegetable-test",
   "predictions": "outputs/flatmoon102__fruits_and_vegetables_image_classification/predictions.jsonl",
-  "ground_truth": "/datasets/arc_classification_prepared/flatmoon102__fruits_and_vegetables_image_classification/ground_truth.jsonl",
+  "ground_truth": "outputs/flatmoon102__fruits_and_vegetables_image_classification/ground_truth.jsonl",
   "metrics": [
     "top1_accuracy",
     "top5_accuracy"

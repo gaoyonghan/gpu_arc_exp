@@ -1,6 +1,6 @@
 {
   "model_id": "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
-  "model_path": "/models-liubingxin/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/weights",
+  "model_path": "/workspace/weights/classification/linkanjarad_mobilenet_v2_1.0_224-plant-disease-identification/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/PlantVillage-071b2bbd634b9f34/images",
     "recursive": false

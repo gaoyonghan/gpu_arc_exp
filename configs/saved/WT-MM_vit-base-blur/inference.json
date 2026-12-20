@@ -1,6 +1,6 @@
 {
   "model_id": "WT-MM/vit-base-blur",
-  "model_path": "/models-liubingxin/WT-MM_vit-base-blur/weights",
+  "model_path": "/workspace/weights/classification/WT-MM_vit-base-blur/weights",
   "input": {
     "image_dir": "/datasets/arc_classification_prepared/liubingxin/selection-6376e8f7a906c144/images",
     "recursive": false
