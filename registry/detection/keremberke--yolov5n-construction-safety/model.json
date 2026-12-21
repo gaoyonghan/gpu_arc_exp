@@ -1,0 +1,112 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/keremberke/yolov5n-construction-safety/best.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "3ce9a9eaf22c56759786ff7a52952d0d09c38877a53ce3eb016db2b2baceb989",
+        "module_key": "model"
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "color": [
+          114,
+          114,
+          114
+        ],
+        "batch_stride": 32,
+        "stride_pad": 0.5,
+        "rounding": "floor",
+        "realized_scale": true,
+        "downsample_area": true
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BNC",
+        "index": 0,
+        "objectness": true,
+        "class_count": "model"
+      }
+    },
+    {
+      "type": "combine_objectness"
+    },
+    {
+      "type": "positive_pairs",
+      "kwargs": {
+        "default": 0.001
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.6
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "undo_padding",
+      "kwargs": {
+        "uniform_height": true,
+        "fractional": true
+      }
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

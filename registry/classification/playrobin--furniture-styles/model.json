@@ -83,27 +83,7 @@
       }
     },
     {
-      "type": "reorder_class_columns",
-      "kwargs": {
-        "indices": [
-          1,
-          2,
-          4
-        ]
-      }
-    },
-    {
       "type": "topk"
-    },
-    {
-      "type": "map_class_ids",
-      "kwargs": {
-        "native_to_target": [
-          1,
-          2,
-          4
-        ]
-      }
     }
   ]
 }

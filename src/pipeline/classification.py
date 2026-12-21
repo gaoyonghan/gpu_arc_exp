@@ -16,15 +16,15 @@ def _batches(items, size):
 def run(config, model_record, output_path, max_images=None):
     runtime_config = config["runtime"]
     batch_size = int(runtime_config["batch_size"])
-    top_k = int(runtime_config.get("top_k", 5))
-    if batch_size < 1 or top_k < 1:
-        raise ValueError("runtime.batch_size and runtime.top_k must be positive")
+    if batch_size < 1:
+        raise ValueError("runtime.batch_size must be positive")
     if max_images is not None and max_images < 1:
         raise ValueError("max_images must be positive")
 
     backend = create_backend(runtime_config)
     lineage = build_lineage(model_record, config["model_path"], backend)
 
+    decode = model_record["components"].get("decode", {})
     image_root = Path(config["input"]["image_dir"])
     paths = list_images(image_root, config["input"].get("recursive", False))
     if max_images is not None:
@@ -36,9 +36,9 @@ def run(config, model_record, output_path, max_images=None):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as output, backend.inference_context():
         for path_batch in _batches(paths, batch_size):
-            images = load_rgb_images(path_batch)
+            images = load_rgb_images(path_batch, **decode)
             try:
-                predictions = lineage.predict_batch(images, top_k)
+                predictions = lineage.predict_batch(images)
                 for path, ranked in zip(path_batch, predictions, strict=True):
                     record = {
                         "sample_id": sample_id(path, image_root),

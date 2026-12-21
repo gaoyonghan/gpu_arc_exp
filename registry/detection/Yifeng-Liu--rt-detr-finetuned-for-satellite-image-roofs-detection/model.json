@@ -1,0 +1,102 @@
+{
+  "network": {
+    "type": "hf_detector",
+    "kwargs": {
+      "config_dir": "weights",
+      "config": {
+        "use_pretrained_backbone": false
+      }
+    }
+  },
+  "checkpoint": {
+    "file": "weights/model.safetensors",
+    "reader": {
+      "type": "safetensors"
+    },
+    "transforms": [
+      {
+        "type": "restore_tied"
+      }
+    ]
+  },
+  "preprocess": [
+    {
+      "type": "ensure_rgb"
+    },
+    {
+      "type": "resize_fixed",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "resample": 2
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "pixel_values",
+        "mask_field": null
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "query_outputs",
+      "kwargs": {
+        "scores": "logits",
+        "boxes": "pred_boxes"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "sigmoid"
+      }
+    },
+    {
+      "type": "topk_pairs",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "config"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}

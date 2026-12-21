@@ -1,0 +1,92 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "type": "torchscript",
+    "file": "model.torchscript",
+    "sha256": "115aaef567b22d53727cc7c4252a920b15594de3f8aff1d179a1ec0743b68975"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "center_crop_aspect",
+        "kwargs": {
+          "size": [
+            460,
+            460
+          ]
+        }
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            460,
+            460
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "resize_tensor",
+        "kwargs": {
+          "size": [
+            448,
+            448
+          ],
+          "mode": "area"
+        }
+      },
+      {
+        "type": "resize_tensor",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "mode": "bilinear",
+          "align_corners": true,
+          "padding_mode": "reflection"
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      },
+      {
+        "type": "contiguous"
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

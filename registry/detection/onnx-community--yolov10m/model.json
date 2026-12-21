@@ -1,0 +1,81 @@
+{
+  "network": {
+    "type": "onnx_graph"
+  },
+  "checkpoint": {
+    "file": "weights/model.onnx",
+    "labels_file": "weights/config.json"
+  },
+  "preprocess": [
+    {
+      "type": "resize_fixed",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "keep_ratio": true,
+        "rounding": "floor_2dp"
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098,
+        "dtype": "float64"
+      }
+    },
+    {
+      "type": "layout"
+    },
+    {
+      "type": "pad_canvas",
+      "kwargs": {
+        "height": 640,
+        "width": 640
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "images",
+        "as_tensor": false
+      }
+    }
+  ],
+  "forward": {
+    "type": "run_graph"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "index": "output0",
+        "layout": "BNC",
+        "end_to_end": true
+      }
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "asset"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

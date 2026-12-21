@@ -1,0 +1,137 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architecture": "regnety_160",
+        "architectures": [
+          "TimmWrapperForImageClassification"
+        ],
+        "do_pooling": true,
+        "initializer_range": 0.02,
+        "label_names": [
+          "LABEL_0",
+          "LABEL_1",
+          "LABEL_2",
+          "LABEL_3",
+          "LABEL_4",
+          "LABEL_5",
+          "LABEL_6",
+          "LABEL_7",
+          "LABEL_8",
+          "LABEL_9",
+          "LABEL_10"
+        ],
+        "model_args": null,
+        "model_type": "timm_wrapper",
+        "num_classes": 11,
+        "num_features": 3024,
+        "pretrained_cfg": {
+          "classifier": "head.fc",
+          "crop_mode": "center",
+          "crop_pct": 1.0,
+          "custom_load": false,
+          "first_conv": "stem.conv",
+          "fixed_input_size": false,
+          "input_size": [
+            3,
+            384,
+            384
+          ],
+          "interpolation": "bicubic",
+          "license": "cc-by-nc-4.0",
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "origin_url": "https://github.com/pytorch/vision",
+          "pool_size": [
+            12,
+            12
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "tag": "swag_ft_in1k"
+        },
+        "problem_type": "multi_label_classification",
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1",
+          "2": "LABEL_2",
+          "3": "LABEL_3",
+          "4": "LABEL_4",
+          "5": "LABEL_5",
+          "6": "LABEL_6",
+          "7": "LABEL_7",
+          "8": "LABEL_8",
+          "9": "LABEL_9",
+          "10": "LABEL_10"
+        }
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

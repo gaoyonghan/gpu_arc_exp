@@ -1,7 +1,7 @@
 {
   "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors"
+    "type": "torch",
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "hf_classifier",

@@ -86,7 +86,10 @@
       }
     },
     {
-      "type": "topk"
+      "type": "topk",
+      "kwargs": {
+        "k": 1
+      }
     }
   ]
 }

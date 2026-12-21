@@ -1,0 +1,97 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "aim.v1.torch.models.AIMForImageClassification",
+      "parameters": {
+        "config": {
+          "img_size": 224,
+          "patch_size": 14,
+          "embed_dim": 4096,
+          "num_blocks": 32,
+          "num_heads": 32,
+          "probe_layers": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "linear_bias": true
+        }
+      },
+      "sources": {
+        "aim/v1/__init__.py": "effc8db649b6e909b044340ab4c36169a55327520c731e924566089e29f97c08",
+        "aim/v1/constants.py": "1da5377fc87604ced91267cf9ab109ee8eec788a7b472a32109349073dccb6a3",
+        "aim/v1/logger.py": "75815b6bad69c63921e7c63aa8f2e53be7960c1361aa1cb89a5f38b12dc73e9b",
+        "aim/v1/mixins.py": "4d436b9fe93b094e13db08ad4771282ec6243e82055681e8c8fd4bf48e942029",
+        "aim/v1/torch/__init__.py": "a6da99dc18f859878fbfc7dd84fda7974674865e33e039828aa80efd599fc8fe",
+        "aim/v1/torch/data.py": "e3fb96a31828ff151bb62e2e1e98727e873e0045a4cbc61cce5d4b395ba0a70b",
+        "aim/v1/torch/layers.py": "377ff76e17caadf0b06f82e3e8b188a3c1ad9de05aa613a627d489b78400fdcf",
+        "aim/v1/torch/models.py": "35ea45b34039b34f03046aa948c44b52fedfa16709049e8785728c09db8979e4",
+        "aim/v1/utils.py": "af23c29f63c430fdfdb62904af2e8720605a0747da33c81f6158215d3d0995bb"
+      }
+    },
+    "source_package": "arc_classification_networks.aimforimageclassification_edce7c05dcb1"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "shortest_edge": 256
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

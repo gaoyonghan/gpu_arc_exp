@@ -1,0 +1,56 @@
+{
+  "network": {
+    "type": "region_language_model",
+    "kwargs": {
+      "dtype": "bfloat16",
+      "attention": "sdpa"
+    }
+  },
+  "checkpoint": {
+    "type": "sharded_safetensors"
+  },
+  "preprocess": [
+    {
+      "type": "region_messages",
+      "kwargs": {
+        "max_regions": 100
+      }
+    },
+    {
+      "type": "encode_regions",
+      "kwargs": {
+        "chat_format": "qwen2.5-vl"
+      }
+    }
+  ],
+  "forward": {
+    "type": "generate",
+    "kwargs": {
+      "max_new_tokens": 4096,
+      "do_sample": false
+    }
+  },
+  "postprocess": [
+    {
+      "type": "generated_text",
+      "kwargs": {
+        "prompt_field": "inputs"
+      }
+    },
+    {
+      "type": "region_indices"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.25
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

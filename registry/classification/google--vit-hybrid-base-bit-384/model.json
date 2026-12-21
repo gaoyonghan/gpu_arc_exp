@@ -1117,8 +1117,7 @@
         "num_hidden_layers": 12,
         "patch_size": 1,
         "qkv_bias": true
-      },
-      "initialize": false
+      }
     }
   },
   "preprocess": {

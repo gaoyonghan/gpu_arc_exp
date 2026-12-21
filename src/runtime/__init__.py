@@ -1,7 +1,8 @@
+from src.runtime.onnx_backend import OnnxBackend
 from src.runtime.torch_backend import TorchBackend
 
 
-BACKENDS = {"torch": TorchBackend}
+BACKENDS = {"torch": TorchBackend, "onnx": OnnxBackend}
 
 
 def create_backend(config):

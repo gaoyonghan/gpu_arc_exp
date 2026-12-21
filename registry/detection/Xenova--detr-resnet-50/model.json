@@ -1,0 +1,118 @@
+{
+  "network": {
+    "type": "onnx_graph"
+  },
+  "checkpoint": {
+    "file": "weights/Xenova/detr-resnet-50/onnx/model.onnx",
+    "labels_file": "weights/Xenova/detr-resnet-50/config.json"
+  },
+  "preprocess": [
+    {
+      "type": "resize_shortest_edge",
+      "kwargs": {
+        "size": 800,
+        "max_size": 1333,
+        "resample": 2
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "constant_mask",
+      "kwargs": {
+        "height": 64,
+        "width": 64
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "pixel_values",
+        "mask_field": "pixel_mask",
+        "as_tensor": false
+      }
+    }
+  ],
+  "forward": {
+    "type": "run_graph"
+  },
+  "postprocess": [
+    {
+      "type": "query_outputs",
+      "kwargs": {
+        "scores": "logits",
+        "boxes": "pred_boxes"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "softmax"
+      }
+    },
+    {
+      "type": "drop_background"
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "asset"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

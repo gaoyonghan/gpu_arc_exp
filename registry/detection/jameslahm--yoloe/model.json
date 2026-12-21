@@ -1,0 +1,124 @@
+{
+  "network": {
+    "type": "serialized_module"
+  },
+  "checkpoint": {
+    "file": "weights/jameslahm/yoloe/yoloe-11s-seg-pf.pt",
+    "reader": {
+      "type": "verified_module",
+      "kwargs": {
+        "sha256": "22ed131030aaf1985d34f2ed58576c2fb7f30d5dbe0c435574a1c073c475920f",
+        "module_key": "model"
+      }
+    },
+    "initialize": [
+      {
+        "type": "install_vocabulary",
+        "kwargs": {
+          "labels_file": "resources/runtime/assets/workspace/official_sources/object_detection/yoloe/tools/ram_tag_list.txt",
+          "encoder": {
+            "file": "weights/jameslahm/yoloe/mobileclip_blt.pt",
+            "kwargs": {
+              "architecture": "mobileclip_b",
+              "sha256": "670844f7a886dd6eff7a9285adfc53f3d3c889c03bfc8354010cb5c6bf27441a",
+              "batch_size": 128
+            }
+          },
+          "projection": {
+            "file": "weights/jameslahm/yoloe/yoloe-11s-seg.pt",
+            "kwargs": {
+              "sha256": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3",
+              "module_key": "model"
+            }
+          },
+          "proposal_threshold": 0.001,
+          "max_det": 1000
+        }
+      }
+    ]
+  },
+  "preprocess": [
+    {
+      "type": "letterbox",
+      "kwargs": {
+        "width": 640,
+        "height": 640,
+        "rounding": "ceil",
+        "realized_scale": true
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BCN",
+        "index": 0,
+        "class_count": "model"
+      }
+    },
+    {
+      "type": "positive_pairs",
+      "kwargs": {
+        "default": 0.1
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 1000
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

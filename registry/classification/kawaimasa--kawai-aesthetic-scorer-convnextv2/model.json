@@ -1,16 +1,8 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "8330ebd06c5d60b98ea711466f195c52df5ec9b4d585e88a029f86e82bede67a"
-  },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "architectures": [
-          "ConvNextV2ForImageClassification"
-        ],
         "depths": [
           3,
           3,
@@ -18,7 +10,6 @@
           3
         ],
         "drop_path_rate": 0.0,
-        "dtype": "float32",
         "hidden_act": "gelu",
         "hidden_sizes": [
           192,
@@ -35,13 +26,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "A_tier": 2,
-          "B_tier": 3,
-          "C_tier": 4,
-          "SS_tier": 0,
-          "S_tier": 1
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "convnextv2",
         "num_channels": 3,
@@ -60,35 +44,31 @@
           "stage2",
           "stage3",
           "stage4"
-        ],
-        "transformers_version": "4.57.3"
+        ]
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
-    ]
-  },
-  "postprocess": [
-    {
-      "type": "select_output",
-      "kwargs": {
-        "field": "logits"
-      }
-    },
-    {
-      "type": "softmax"
-    },
-    {
-      "type": "topk"
     }
-  ],
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
   "preprocess": {
     "pixels": [
       {
-        "type": "letterbox",
+        "type": "fit_long_edge",
         "kwargs": {
-          "size": 768
+          "size": 768,
+          "resample": 1
+        }
+      },
+      {
+        "type": "pad_square",
+        "kwargs": {
+          "color": [
+            0,
+            0,
+            0
+          ]
         }
       },
       {
@@ -120,5 +100,16 @@
   },
   "forward": {
     "input_field": "pixel_values"
-  }
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
 }

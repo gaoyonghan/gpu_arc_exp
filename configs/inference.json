@@ -1,17 +1,16 @@
 {
-  "model_id": "microsoft/resnet-18",
-  "model_path": "/models/microsoft_resnet-18/weights",
+  "model_id": "Ahmed9275/Vit-Cifar100",
+  "model_path": "/project/classification/gaoyonghan/models/Ahmed9275--Vit-Cifar100/weights",
   "input": {
-    "image_dir": "/datasets/ImageNet2012/val",
+    "image_dir": "/project/classification_full126_20261206/cache/cifar100-c8fc3a60a7cc/images",
     "recursive": true
   },
   "runtime": {
     "backend": "torch",
-    "device": "mlu:0",
-    "batch_size": 32,
-    "top_k": 5
+    "device": "cuda:0",
+    "batch_size": 32
   },
   "output": {
-    "predictions": "outputs/microsoft_resnet-18/predictions.jsonl"
+    "predictions": "outputs/predictions.jsonl"
   }
 }

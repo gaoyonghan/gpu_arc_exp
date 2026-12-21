@@ -1,0 +1,93 @@
+{
+  "network": {
+    "type": "onnx_graph"
+  },
+  "checkpoint": {
+    "file": "weights/yolox-onnx-float/yolox_onnx/yolox.onnx",
+    "labels_file": "weights/yolox-onnx-float/labels.txt"
+  },
+  "preprocess": [
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "layout"
+    },
+    {
+      "type": "resize_chw",
+      "kwargs": {
+        "height": 640,
+        "width": 640,
+        "keep_ratio": true
+      }
+    },
+    {
+      "type": "pad_canvas",
+      "kwargs": {
+        "height": 640,
+        "width": 640,
+        "center": true
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "image",
+        "as_tensor": false
+      }
+    }
+  ],
+  "forward": {
+    "type": "run_graph"
+  },
+  "postprocess": [
+    {
+      "type": "column_outputs",
+      "kwargs": {
+        "boxes": "boxes",
+        "scores": "scores",
+        "labels": "class_idx"
+      }
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "numpy_nms",
+      "kwargs": {
+        "iou": 0.7
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip",
+      "kwargs": {
+        "edges_only": true
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "asset"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

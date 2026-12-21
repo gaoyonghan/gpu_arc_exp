@@ -1,0 +1,145 @@
+{
+  "network": {
+    "type": "yolox_detector",
+    "kwargs": {
+      "experiment": "nemotron_graphic_elements_v1.graphic_element_v1"
+    }
+  },
+  "checkpoint": {
+    "file": "weights/nvidia/nemotron-graphic-elements-v1/nemotron_graphic_elements_v1/weights.pth",
+    "reader": {
+      "type": "torch",
+      "kwargs": {
+        "key": "model",
+        "numpy_scalar_metadata": true
+      }
+    }
+  },
+  "preprocess": [
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "layout"
+    },
+    {
+      "type": "resize_chw",
+      "kwargs": {
+        "width": 1024,
+        "height": 1024,
+        "keep_ratio": true
+      }
+    },
+    {
+      "type": "pad_canvas",
+      "kwargs": {
+        "width": 1024,
+        "height": 1024,
+        "value": 114
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "x"
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "dense_outputs",
+      "kwargs": {
+        "layout": "BNC",
+        "objectness": true,
+        "class_count": "model"
+      }
+    },
+    {
+      "type": "combine_objectness"
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.01,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.25,
+        "agnostic": true
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "valid_boxes"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1
+      }
+    },
+    {
+      "type": "grouped_order",
+      "kwargs": {
+        "rules": {
+          "ylabel": [
+            [
+              1,
+              false
+            ],
+            [
+              0,
+              true
+            ]
+          ],
+          "y_title": [
+            [
+              0,
+              true
+            ],
+            [
+              1,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "module"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

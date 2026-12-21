@@ -1,5 +1,6 @@
 import argparse
 import json
+from importlib import import_module
 from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -33,8 +34,8 @@ def write_gt(rows, output):
 
 
 def parquet_targets(shards, columns, image_column, image_dir):
-    import pyarrow.parquet as pq
-    from PIL import Image
+    pq = import_module("pyarrow.parquet")
+    Image = import_module("PIL.Image")
 
     fields = columns + ([image_column] if image_dir else [])
     for shard in shards:

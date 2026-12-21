@@ -1,13 +1,8 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors"
-  },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "google/vit-base-patch16-224-in21k",
         "architectures": [
           "ViTForImageClassification"
         ],
@@ -23,10 +18,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "Deepfake": 1,
-          "Realism": 0
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -34,42 +25,51 @@
         "num_hidden_layers": 12,
         "patch_size": 16,
         "problem_type": "single_label_classification",
-        "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.49.0.dev0",
-        "_attn_implementation": "eager"
+        "qkv_bias": true
       }
     }
   },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
   "preprocess": {
-    "pixels": {
-      "type": "hf_image_processor",
-      "processor_class": "ViTImageProcessor",
-      "config": {
-        "_processor_class": null,
-        "image_processor_type": "ViTImageProcessor",
-        "do_resize": true,
-        "do_rescale": true,
-        "do_normalize": true,
-        "size": {
-          "height": 224,
-          "width": 224
-        },
-        "resample": 2,
-        "rescale_factor": 0.00392156862745098,
-        "image_mean": [
-          0.5,
-          0.5,
-          0.5
-        ],
-        "image_std": [
-          0.5,
-          0.5,
-          0.5
-        ],
-        "do_convert_rgb": null
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
-    }
+    ]
   },
   "forward": {
     "input_field": "pixel_values"

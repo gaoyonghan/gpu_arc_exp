@@ -1,0 +1,134 @@
+{
+  "network": {
+    "type": "onnx_graph"
+  },
+  "checkpoint": {
+    "file": "weights/blaze_face_short_range.onnx",
+    "anchors_file": "weights/anchors.csv"
+  },
+  "preprocess": [
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "srgb_to_linear"
+    },
+    {
+      "type": "sample_square",
+      "kwargs": {
+        "side": 128
+      }
+    },
+    {
+      "type": "gamma_encode",
+      "kwargs": {
+        "gain": 1.055,
+        "exponent": 0.4166666666666667,
+        "offset": 0.055,
+        "cutoff": 0.0031308,
+        "slope": 12.92
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "std": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "HWC"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "input",
+        "as_tensor": false
+      }
+    }
+  ],
+  "forward": {
+    "type": "run_graph"
+  },
+  "postprocess": [
+    {
+      "type": "anchor_outputs",
+      "kwargs": {
+        "offsets": "regressors",
+        "scores": "classificators"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "sigmoid"
+      }
+    },
+    {
+      "type": "best_class"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.1,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "add_anchor_centers"
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "valid_boxes"
+    },
+    {
+      "type": "numpy_nms",
+      "kwargs": {
+        "iou": 0.3
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 100
+      }
+    },
+    {
+      "type": "undo_padding"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "inline",
+        "names": [
+          "face"
+        ]
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "camie-tagger-v2.safetensors"
+  },
+  "network": {
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "modeling.ImageTagger",
+      "parameters": {
+        "total_tags": 70527,
+        "dataset": null,
+        "model_name": "vit_base_patch16_384",
+        "num_heads": 16,
+        "dropout": 0,
+        "pretrained": false,
+        "tag_context_size": 256,
+        "use_gradient_checkpointing": false,
+        "img_size": 512
+      },
+      "sources": {
+        "modeling.py": "d25ab7b6a85457e431268e80576a89f1d9e25a0cab1eaeaf119d65ddf9d43b94"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "fit_long_edge",
+        "kwargs": {
+          "size": 512,
+          "resample": 1
+        }
+      },
+      {
+        "type": "pad_square",
+        "kwargs": {
+          "color": [
+            124,
+            116,
+            104
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "refined_predictions"
+      }
+    },
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "multilabel_predictions",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

@@ -50,7 +50,7 @@ class DualBranchFeatureFusionLineage(ClassificationStages):
             postprocess=build_postprocessor(spec['postprocess']),
         )
 
-    def predict_batch(self, images, top_k):
+    def predict_batch(self, images):
         inputs = self.preprocess(images)
         output = self.predict(self.model, inputs)
-        return self.postprocess(output, top_k)
+        return self.postprocess(output)

@@ -7,10 +7,6 @@
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "microsoft/swin-tiny-patch4-window7-224",
-        "architectures": [
-          "SwinForImageClassification"
-        ],
         "attention_probs_dropout_prob": 0.0,
         "depths": [
           2,
@@ -32,12 +28,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "glioma_tumor": 0,
-          "meningioma_tumor": 1,
-          "no_tumor": 2,
-          "pituitary_tumor": 3
-        },
         "layer_norm_eps": 1e-05,
         "mlp_ratio": 4.0,
         "model_type": "swin",
@@ -53,8 +43,6 @@
         "path_norm": true,
         "problem_type": "single_label_classification",
         "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.23.1",
         "use_absolute_embeddings": false,
         "window_size": 7
       }

@@ -5,16 +5,16 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "mobileclip_zero_shot": (
-        "src.lineages.classification.mobileclip_zero_shot.pipeline",
-        "MobileCLIPZeroShotLineage",
-    ),
     "direct_score_classification": (
         "src.lineages.classification.direct_score_classification.pipeline",
         "DirectScoreClassificationLineage",
     ),
     "shared_encoder_multi_head": ("src.lineages.classification.shared_encoder_multi_head.pipeline", "SharedEncoderMultiHeadLineage"),
     "dual_branch_feature_fusion": ("src.lineages.classification.dual_branch_feature_fusion.pipeline", "DualBranchFeatureFusionLineage"),
+    "query_set_detection": ("src.lineages.detection.query_set_detection.pipeline", "QuerySetDetection"),
+    "dense_prediction": ("src.lineages.detection.dense_prediction.pipeline", "DensePrediction"),
+    "sequence_grounding": ("src.lineages.detection.sequence_grounding.pipeline", "SequenceGrounding"),
+    "three_d_detection": ("src.lineages.detection.three_d_detection.pipeline", "ThreeDDetection"),
 }
 
 
