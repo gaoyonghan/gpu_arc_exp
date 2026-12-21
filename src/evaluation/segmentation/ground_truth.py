@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.pipeline import segmentation
+from src.lineages.segmentation.components.postprocessors import write_mask_manifest
 
 try:
     from pycocotools import mask as mask_api
@@ -13,9 +13,7 @@ except ImportError:
 def write_gt(rows, output):
     """Save normalized labels and an index pairing them with prediction IDs."""
     output = Path(output)
-    return segmentation.write_mask_manifest(
-        rows, output, "target", f"{output.stem}_masks"
-    )
+    return write_mask_manifest(rows, output, "target", f"{output.stem}_masks")
 
 
 def instance_target(annotations, shape, classes):

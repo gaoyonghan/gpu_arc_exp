@@ -111,7 +111,7 @@ python evaluate.py --config configs/evaluation.json
 ├── environment/                       环境依赖清单
 └── src/
     ├── data/image_folder.py           图片读取与样本 ID 生成
-    ├── pipeline/segmentation.py       分批推理与掩码保存
+    ├── pipeline/segmentation.py       输入分批与推理流程调度
     ├── lineages/segmentation/         三个谱系、共用流程及 components/
     ├── runtime/                       推理后端与设备管理
     └── evaluation/segmentation/       标注转换与指标计算
@@ -124,6 +124,8 @@ python evaluate.py --config configs/evaluation.json
 | 配置字段 | 作用 | 共用组件 |
 | --- | --- | --- |
 | `checkpoint`、`network` | 加载权重、构建网络。`checkpoint.file` 相对于 `model_path` 解析 | [loaders.py](src/lineages/segmentation/components/loaders.py) |
-| `preprocess` | 转换颜色、缩放、归一化、处理提示 | [preprocessors.py](src/lineages/segmentation/components/preprocessors.py) |
+| `preprocess` | 读取样本、转换颜色、缩放、归一化、处理提示及组批 | [preprocessors.py](src/lineages/segmentation/components/preprocessors.py) |
 | `forward` | 选择后端和推理策略，支持 `direct`、`sliding_window`、`stateful` | [predictors.py](src/lineages/segmentation/components/predictors.py) |
-| `postprocess` | 解码输出、还原尺寸、生成掩码 | [postprocessors.py](src/lineages/segmentation/components/postprocessors.py) |
+| `postprocess` | 解码输出、还原尺寸、读写掩码和 JSONL 索引 | [postprocessors.py](src/lineages/segmentation/components/postprocessors.py) |
+
+ONNX 模型的 `forward.backend` 使用 `onnx`，`select_output.kwargs.field` 填写图输出名。指定 `cuda:0` 或 `maca:0` 时，默认要求所有节点在指定后端运行。仅对需要 CPU 算子的模型（如 MODNet），在 `network.kwargs` 中设置 `"allow_cpu_nodes": true`。指定的加速器不可用时仍会报错。

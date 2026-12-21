@@ -1,8 +1,9 @@
 from importlib import import_module
 
-from src.pipeline import segmentation
-
-from .manifest import ManifestDataset
+from src.lineages.segmentation.components.preprocessors import (
+    ManifestDataset,
+    project_path,
+)
 
 
 def prepare_ground_truth(config, output):
@@ -14,9 +15,7 @@ def prepare_ground_truth(config, output):
             dataset, output, source.get("max_images")
         )
     options = {
-        key: segmentation.project_path(value)
-        if key in {"labels_dir", "archive_path"}
-        else value
+        key: project_path(value) if key in {"labels_dir", "archive_path"} else value
         for key, value in source.items()
     }
     return benchmark.write_ground_truth(output=output, **options)

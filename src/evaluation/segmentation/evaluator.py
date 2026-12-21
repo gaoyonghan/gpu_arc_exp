@@ -1,51 +1,17 @@
 """Dataset-level intersection and union on the common mask format."""
 
-import json
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
-from src.pipeline.segmentation import lock_mask_directories
+from src.lineages.segmentation.components.postprocessors import (
+    lock_mask_directories,
+    read_mask,
+    read_mask_manifest,
+)
 
 from .benchmarks import prepare_ground_truth
-
-
-def read_mask(path):
-    path = Path(path)
-    if path.suffix.lower() == ".npy":
-        data = np.load(path, allow_pickle=False)
-    elif path.suffix.lower() == ".png":
-        with Image.open(path) as image:
-            data = np.asarray(image)
-        if data.ndim != 2:
-            raise ValueError(f"Expected a single-channel PNG: {path}")
-    else:
-        raise ValueError(f"Unsupported mask format: {path}")
-    if (
-        data.ndim not in (2, 3)
-        or not data.size
-        or data.dtype.kind not in "biuf"
-        or not np.isfinite(data).all()
-    ):
-        raise ValueError(f"Invalid mask: {path}")
-    return data
-
-
-def _read_index(path, field):
-    path = Path(path)
-    index = {}
-    with path.open(encoding="utf-8") as stream:
-        for line in stream:
-            record = json.loads(line)
-            identifier = record["sample_id"]
-            if not identifier or identifier in index:
-                raise ValueError(
-                    f"Empty or duplicate sample ID in {path}: {identifier!r}"
-                )
-            index[identifier] = record[field]
-    return index
 
 
 def _histogram(data):
@@ -148,8 +114,8 @@ def evaluate(config):
 
 def _evaluate(config):
     benchmark = config["benchmark"]
-    targets = _read_index(config["ground_truth"], "target")
-    predictions = _read_index(config["predictions"], "predictions")
+    targets = read_mask_manifest(config["ground_truth"], "target")
+    predictions = read_mask_manifest(config["predictions"], "predictions")
     paired = sorted(targets.keys() & predictions.keys())
     missing = len(targets) - len(paired)
     unexpected = len(predictions) - len(paired)

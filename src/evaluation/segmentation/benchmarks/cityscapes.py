@@ -5,7 +5,7 @@ import numpy as np
 from cityscapesscripts.helpers.labels import labels
 from PIL import Image
 
-from src.pipeline import segmentation
+from src.data.image_folder import sample_id
 
 from .. import ground_truth
 from . import manifest
@@ -30,7 +30,7 @@ def _labels(labels_dir):
         with Image.open(path) as image:
             mask = decode_target(np.asarray(image))
         yield (
-            segmentation.sample_id(path.with_name(image_name), labels_dir),
+            sample_id(path.with_name(image_name), labels_dir),
             {"mask": mask, "categories": CLASS_NAMES},
         )
 

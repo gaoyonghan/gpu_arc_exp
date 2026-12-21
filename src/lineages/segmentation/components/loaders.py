@@ -56,7 +56,6 @@ def _register_package(path, alias):
 
 
 def hf_network(path, checkpoint, config, model_class, config_class=None, **options):
-
     if config_class:
         config = getattr(transformers, config_class).from_dict(config)
     else:
@@ -302,7 +301,7 @@ def load_model(spec, model_path, runtime):
     if spec.get("environment") == "dinat":
         configure_dinat()
     if kind == "onnx_graph":
-        return runtime.open_session(path)
+        return runtime.load_session(str(path), **opts)
     if kind in ("keras", "tensorflow_saved_model"):
         if tf is None:
             raise ImportError("The TensorFlow backend requires tensorflow")

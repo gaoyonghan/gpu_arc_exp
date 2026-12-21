@@ -53,15 +53,13 @@
   },
   "forward": {
     "strategy": "direct",
-    "backend": "onnxruntime"
+    "backend": "onnx"
   },
   "postprocess": [
     {
       "type": "select_output",
       "kwargs": {
-        "indices": [
-          0
-        ]
+        "field": "output_image"
       }
     },
     {

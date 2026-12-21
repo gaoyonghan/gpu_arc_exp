@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from src.pipeline import segmentation
+from src.data.image_folder import sample_id
 
 from ..ground_truth import write_gt
 from . import manifest
@@ -17,7 +17,7 @@ def _labels(labels_dir, threshold):
                 np.uint8
             )
         yield (
-            segmentation.sample_id(path, labels_dir),
+            sample_id(path, labels_dir),
             {
                 "mask": mask,
                 "categories": {0: "background", 1: "foreground"},

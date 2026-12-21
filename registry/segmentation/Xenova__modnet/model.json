@@ -5,7 +5,9 @@
   },
   "network": {
     "type": "onnx_graph",
-    "kwargs": {}
+    "kwargs": {
+      "allow_cpu_nodes": true
+    }
   },
   "preprocess": {
     "pixels": [
@@ -45,15 +47,13 @@
   },
   "forward": {
     "strategy": "direct",
-    "backend": "onnxruntime"
+    "backend": "onnx"
   },
   "postprocess": [
     {
       "type": "select_output",
       "kwargs": {
-        "indices": [
-          0
-        ]
+        "field": "output"
       }
     },
     {

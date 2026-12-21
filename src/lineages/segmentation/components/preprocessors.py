@@ -1,6 +1,15 @@
 """Composable image, prompt, volume and video transforms. Sizes are (height, width)."""
 
+import hashlib
+import json
 import random
+import tarfile
+from collections import Counter, defaultdict
+from contextlib import contextmanager
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 import cv2
 import numpy as np
@@ -8,10 +17,18 @@ import torch
 import transformers
 from PIL import Image, ImageOps
 from torch.nn.functional import interpolate
+from torchvision.transforms import InterpolationMode
+from torchvision.transforms import functional as transforms
 
+from src.data.image_folder import (
+    IMAGE_SUFFIXES,
+    list_images,
+    load_rgb_images,
+    sample_id,
+)
 from src.runtime.tensorflow_backend import tf
 
-from ..contracts import operations
+from ..contracts import Sample, bind, operations
 
 try:
     from monai.data import MetaTensor
@@ -30,6 +47,28 @@ try:
     import nibabel
 except ImportError:
     nibabel = None
+
+try:
+    import rasterio
+except ImportError:
+    rasterio = None
+
+try:
+    import tifffile
+except ImportError:
+    tifffile = None
+
+try:
+    import SimpleITK as sitk
+except ImportError:
+    sitk = None
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+
+
+def project_path(path):
+    return PROJECT_ROOT / Path(path).expanduser()
 
 
 def as_array(value):
@@ -171,7 +210,12 @@ def resize(
     implementation="pil",
     align_corners=False,
     context=None,
+    use_input_shape=False,
 ):
+    if use_input_shape:
+        shape = context.geometry["input_shape"]
+        if all(isinstance(x, int) and x > 0 for x in shape):
+            size = shape
     if size == "original":
         size = context.size[-2:]
     if size is None:
@@ -433,21 +477,10 @@ OPERATIONS = {
     )
 }
 
-WITH_CONTEXT = (
-    resize,
-    letterbox,
-    crop,
-    prepare_text,
-    prepare_boxes,
-    prepare_mask,
-    prepare_video,
-    transform_volume,
-    hf_processor,
-)
 
-
-def build_preprocessor(spec, root, model, device=None):
+def build_preprocessor(spec, root, device=None):
     branches = {}
+    use_input_shape = False
     # Prompt branches feed the image processor, regardless of JSON key order.
     for key in sorted(spec, key=lambda k: k == "pixels"):
         steps = spec[key]
@@ -460,13 +493,13 @@ def build_preprocessor(spec, root, model, device=None):
                 kw["device"] = device
             elif fn == prepare_boxes:
                 kw["rng"] = random.Random(kw.pop("seed", None))
-            elif fn == resize and kw.pop("use_input_shape", False):
-                shape = model.get_inputs()[0].shape[-2:]
-                if all(isinstance(x, int) and x > 0 for x in shape):
-                    kw["size"] = shape
-            branch.append((fn, kw))
+            elif fn == resize and kw.get("use_input_shape"):
+                use_input_shape = True
+            branch.append(bind(fn, kw))
 
-    def preprocess(context):
+    def preprocess(context, model):
+        if use_input_shape:
+            context.geometry["input_shape"] = model.get_inputs()[0].shape[-2:]
         sample = context.sample
         for name, branch in branches.items():
             value = sample.image
@@ -474,12 +507,8 @@ def build_preprocessor(spec, root, model, device=None):
                 name == "pixels"
                 and sample.metadata.get("image_encoding") == "float32_rgb_chw_0_1"
             ):
-                for fn, kw in branch:
-                    value = (
-                        fn(value, context=context, **kw)
-                        if fn in WITH_CONTEXT
-                        else fn(value, **kw)
-                    )
+                for transform in branch:
+                    value = transform(value, context)
                     if context.empty:
                         return
             if isinstance(value, dict) and context.processor is not None:
@@ -489,3 +518,406 @@ def build_preprocessor(spec, root, model, device=None):
                 context.inputs[name] = value
 
     return preprocess
+
+
+def prepare_batch(batch, model, spec, runtime):
+    """Pack direct model inputs with the graph's names, dtype and batch axis."""
+    backend = spec["backend"]
+    if backend == "onnx":
+        (source,) = model.get_inputs()
+        dtype = {"tensor(float)": np.float32, "tensor(float16)": np.float16}[
+            source.type
+        ]
+        pixels = np.stack([c.inputs["pixels"] for c in batch])
+        return {source.name: pixels.astype(dtype, copy=False)}
+    if backend == "tensorflow":
+        if tf is None:
+            raise ImportError("The TensorFlow backend requires tensorflow")
+        pixels = tf.stack([c.inputs["pixels"] for c in batch])
+        if spec.get("adapter") == "signature":
+            ((name, info),) = model.structured_input_signature[1].items()
+            return {name: tf.cast(pixels, info.dtype)}
+        return {"pixels": pixels}
+
+    inputs = {}
+    for key in spec.get("inputs", batch[0].inputs):
+        values = [c.inputs[key] for c in batch]
+        if key == "pixels":
+            tensor = torch.stack(
+                [
+                    x
+                    if torch.is_tensor(x)
+                    else torch.from_numpy(np.ascontiguousarray(x))
+                    for x in values
+                ]
+            )
+        else:
+            tensor = torch.cat(values)
+        if (
+            tensor.is_floating_point()
+            and spec.get("fp16_cuda")
+            and runtime.device.type == "cuda"
+        ):
+            tensor = tensor.half()
+        inputs[key] = runtime.move_batch(tensor)
+    return inputs
+
+
+@contextmanager
+def video_frames(pixels):
+    """Expose the temporary JPEG sequence required by directory-based video models."""
+    with TemporaryDirectory(prefix="segmentation-video-") as directory:
+        for index, image in enumerate(pixels):
+            Image.fromarray(image).convert("RGB").save(
+                Path(directory) / f"{index:05d}.jpg", quality=95, subsampling=0
+            )
+        yield directory
+
+
+# Input decoding is shared by all three lineages and by benchmark converters.
+
+
+def _manifest_samples(path):
+    def read(name, mode):
+        file = path.parent / name
+        if file.suffix.lower() == ".npy":
+            return np.load(file, allow_pickle=False)
+        with Image.open(file) as image:
+            return image.convert(mode) if mode else np.asarray(image.copy())
+
+    with path.open(encoding="utf-8") as rows:
+        for line in rows:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            metadata = row.get("metadata", {})
+            for field in (
+                "text_prompt",
+                "boxes_xyxy",
+                "axis_order",
+                "affine",
+                "spacing_zyx",
+            ):
+                if field in row:
+                    metadata[field] = row[field]
+            if "prompt_mask" in row:
+                metadata["prompt_masks"] = read(row["prompt_mask"], None)
+            yield Sample(row["sample_id"], read(row["image"], "RGB"), metadata)
+
+
+def load_samples(config):
+    """Stream decoded samples without reading beyond the requested batch."""
+    if "image_dir" in config:
+        root = project_path(config["image_dir"])
+        for path in list_images(root, config.get("recursive", False)):
+            (image,) = load_rgb_images([path])
+            yield Sample(sample_id(path, root), image)
+    elif "image_archive" in config:
+        with ZipFile(project_path(config["image_archive"])) as archive:
+            for name in sorted(archive.namelist()):
+                if (
+                    name.endswith("/")
+                    or Path(name).suffix.lower() not in IMAGE_SUFFIXES
+                ):
+                    continue
+                with archive.open(name) as stream, Image.open(stream) as image:
+                    rgb = image.convert("RGB")
+                yield Sample(sample_id(name, "."), rgb)
+    elif "manifest" in config:
+        yield from _manifest_samples(project_path(config["manifest"]))
+    elif "dataset" in config:
+        dataset = ManifestDataset.from_config(config)
+        for index in range(len(dataset)):
+            yield dataset.load(index)
+    else:
+        raise ValueError(
+            "Expected image_dir, image_archive, manifest or dataset in input"
+        )
+
+
+class ManifestDataset:
+    def __init__(self, name, root, splits, protocol=None):
+        self.name = name
+        self.root = project_path(root) / name
+        self.protocol = protocol or {}
+        splits = {splits} if isinstance(splits, str) else set(splits)
+        manifest = self.root / "evaluation_samples.jsonl"
+        with manifest.open(encoding="utf-8") as stream:
+            self.rows = [
+                row
+                for line in stream
+                if line.strip() and (row := json.loads(line))["split"] in splits
+            ]
+        names = [self._identifier(row) for row in self.rows]
+        duplicate_counts = Counter(names)
+        occurrences = Counter()
+        self.identifiers = []
+        for identifier in names:
+            occurrences[identifier] += 1
+            if duplicate_counts[identifier] > 1:
+                identifier = f"{identifier}_{occurrences[identifier]}"
+            self.identifiers.append(identifier)
+        self._json = {}
+        self._coco = {}
+
+    @classmethod
+    def from_config(cls, config):
+        return cls(
+            config["dataset"],
+            config["dataset_root"],
+            config["split"],
+            config.get("protocol"),
+        )
+
+    def _identifier(self, row):
+        # Preserve the image-tree convention for Cityscapes and archived COCO splits.
+        if self.name in {"Cityscapes", "COCO", "PCB-Defect", "Manga109", "Pothole"}:
+            image = Path(next(a["path"] for a in row["assets"] if a["role"] == "image"))
+            if self.name in {"Cityscapes", "Manga109"}:
+                image = Path(*image.parts[-2:])
+            else:
+                image = Path(image.name)
+            return sample_id(image, ".")
+        name = row["sample_id"].split(":", 1)[-1].replace(":", "/")
+        if self.name == "ToonOut":
+            return sample_id(name, ".")
+        return sample_id(f"{name}.json", ".")
+
+    def __len__(self):
+        return len(self.rows)
+
+    def assets(self, index):
+        groups = defaultdict(list)
+        for asset in self.rows[index]["assets"]:
+            groups[asset["role"]].append(asset)
+        return groups
+
+    def image(self, asset, mode=None):
+        path = self.root / asset["path"]
+        source = path
+        if member := asset.get("archive_member"):
+            if path.suffix == ".zip":
+                with ZipFile(path) as archive:
+                    source = BytesIO(archive.read(member))
+            else:
+                with (
+                    tarfile.open(path) as archive,
+                    archive.extractfile(member) as entry,
+                ):
+                    source = BytesIO(entry.read())
+        with Image.open(source) as image:
+            return image.convert(mode) if mode else image.copy()
+
+    def json(self, name):
+        if name not in self._json:
+            self._json[name] = json.loads(
+                (self.root / name).read_text(encoding="utf-8-sig")
+            )
+        return self._json[name]
+
+    def coco(self, name):
+        if name not in self._coco:
+            document = self.json(name)
+            annotations = defaultdict(list)
+            for annotation in document["annotations"]:
+                annotations[annotation["image_id"]].append(annotation)
+            self._coco[name] = (
+                {im["id"]: im for im in document["images"]},
+                annotations,
+            )
+        return self._coco[name]
+
+    def volume(self, asset):
+        if sitk is None:
+            raise ImportError("Reading medical volumes requires SimpleITK")
+
+        image = sitk.ReadImage(str(self.root / asset["path"]))
+        return sitk.GetArrayFromImage(image), {
+            "spacing_zyx": list(image.GetSpacing()[::-1]),
+            "origin": list(image.GetOrigin()),
+            "direction": list(image.GetDirection()),
+            "axis_order": "zyx",
+            "native_dimension": image.GetDimension(),
+        }
+
+    def camus_frames(self, assets):
+        frames, metadata = self.volume(assets["image_sequence"][0])
+        ed, _ = self.volume(assets["ed_image"][0])
+        if np.array_equal(frames[0], ed.squeeze()):
+            order = list(range(len(frames)))
+        elif np.array_equal(frames[-1], ed.squeeze()):
+            order = list(range(len(frames) - 1, -1, -1))
+        else:
+            raise ValueError("CAMUS diastole image must match a sequence endpoint")
+        return frames[order], dict(
+            metadata,
+            axis_order="time_y_x",
+            original_indices=order,
+            spacing_yx_mm=metadata["spacing_zyx"][-2:],
+        )
+
+    def raster(self, asset, image_input=False):
+        path = self.root / asset["path"]
+        if rasterio is None:
+            if tifffile is None:
+                raise ImportError("Reading TIFF files requires rasterio or tifffile")
+
+            array = tifffile.imread(path)
+            if image_input and array.shape[-1] == 9:
+                array = array.transpose(2, 0, 1)
+            return array
+        with rasterio.open(path) as source:
+            return source.read(masked=True).filled(0) if image_input else source.read(1)
+
+    def phrase(self, assets, metadata):
+        return self.json(assets["annotation"][0]["path"])[
+            metadata["annotation_record_index"]
+        ]
+
+    def load(self, index):
+        row = self.rows[index]
+        assets = self.assets(index)
+        metadata = dict(
+            row.get("metadata", {}),
+            dataset_id=self.name,
+            split=row["split"],
+            dataset_root=str(self.root),
+        )
+        for role, files in assets.items():
+            metadata[f"{role}_path"] = str(self.root / files[0]["path"])
+        if self.name == "CAMUS":
+            image, geometry = self.camus_frames(assets)
+            metadata.update(geometry)
+            if self.protocol.get("prompt") == "ed_mask":
+                ed, _ = self.volume(assets["ed_mask"][0])
+                metadata.update(
+                    prompt_masks=ed.squeeze(),
+                    prompt_frame_index=0,
+                    prompt_source="ground_truth_oracle",
+                )
+        elif self.name in {"OCTA", "MSD-Task09-Spleen"}:
+            image, geometry = self.volume(assets["image"][0])
+            metadata.update(geometry)
+        elif self.name == "UKI-Flood":
+            image = self.raster(assets["image"][0], image_input=True)
+            metadata.update(native_band_count=9, axis_order="cyx")
+        elif self.name == "AnimeSeg":
+            tensor, _ = load_validation_tensors(self, index)
+            image = tensor.numpy()
+            metadata.update(axis_order="cyx", image_encoding="float32_rgb_chw_0_1")
+        elif assets["image_and_mask_float32"]:
+            with np.load(
+                self.root / assets["image_and_mask_float32"][0]["path"]
+            ) as data:
+                image = data["image"]
+            metadata["image_encoding"] = "float32_rgb_hwc_0_1"
+        else:
+            image = self.image(assets["image"][0], "RGB")
+
+        if prompt := self.protocol.get("text_prompt"):
+            metadata.update(text_prompt=prompt, prompt_source="protocol_fixed_text")
+        if self.name == "PhraseCut":
+            record = self.phrase(assets, metadata)
+            metadata.update(
+                text_prompt=record["phrase"], prompt_source="dataset_human_phrase"
+            )
+        if self.protocol.get("prompt") == "gt_box":
+            with self.image(assets["mask"][0], "L") as mask:
+                ys, xs = np.where(np.asarray(mask) > 0)
+            exclusive = int(self.protocol.get("box_max_exclusive", False))
+            metadata.update(
+                boxes_xyxy=[
+                    [
+                        int(xs.min()),
+                        int(ys.min()),
+                        int(xs.max()) + exclusive,
+                        int(ys.max()) + exclusive,
+                    ]
+                ]
+                if xs.size
+                else [],
+                box_max_exclusive=bool(exclusive),
+                prompt_source="ground_truth_oracle",
+            )
+        return Sample(self.identifiers[index], image, metadata)
+
+
+def validation_tensors(rgb, target, sample_id, size, seed=1, synthetic=False):
+    derived = int.from_bytes(
+        hashlib.sha256(f"{seed}:{sample_id}".encode()).digest()[:4], "big"
+    )
+    rng = random.Random(derived)
+    numpy_rng = np.random.RandomState(derived)
+    generator = torch.Generator(device="cpu").manual_seed(derived)
+    if synthetic:
+        image = torch.from_numpy(np.asarray(rgb, dtype=np.float32).copy()).permute(
+            2, 0, 1
+        )
+        label = torch.from_numpy(
+            np.asarray(target, dtype=np.float32).squeeze().copy()
+        ).unsqueeze(0)
+    else:
+        rgb = np.asarray(rgb, dtype=np.float32)[10:-10, 10:-10] / 255
+        mask = np.asarray(target, dtype=np.float32)[10:-10, 10:-10] / 255 > 0.3
+        image = torch.from_numpy(rgb).permute(2, 0, 1)
+        label = torch.from_numpy(mask.astype(np.float32)).unsqueeze(0)
+        combined = torch.cat((image, label))
+        height, width = combined.shape[-2:]
+        canvas = size + size // 4
+        if (height, width) != (canvas, canvas):
+            scale = min(canvas / height, canvas / width)
+            new_h, new_w = int(height * scale), int(width * scale)
+            pad_h, pad_w = canvas - new_h, canvas - new_w
+            combined = transforms.resize(combined, [new_h, new_w])
+            combined = transforms.pad(
+                combined,
+                [pad_w // 2, pad_h // 2, pad_w - pad_w // 2, pad_h - pad_h // 2],
+            )
+        rotated = transforms.rotate(
+            combined,
+            rng.uniform(-90, 90),
+            interpolation=InterpolationMode.BILINEAR,
+            fill=[0] * 4,
+        )
+        top = numpy_rng.randint(0, canvas - size)
+        left = numpy_rng.randint(0, canvas - size)
+        cropped = rotated[:, top : top + size, left : left + size]
+        image, label = cropped[:-1], cropped[-1:]
+
+    low_definition = False
+    if rng.randint(0, 1) == 0:
+        brightness = rng.choice([rng.uniform(0.4, 0.5), rng.uniform(1, 1.2)])
+        contrast = rng.choice([rng.uniform(0.4, 0.5), rng.uniform(1, 1.5)])
+        image = transforms.adjust_brightness(image, brightness)
+        image = transforms.adjust_contrast(image, contrast)
+        low_definition = brightness <= 0.5 and contrast <= 0.5
+    if rng.randint(0, 1) == 0 and not low_definition:
+        noise = torch.normal(0.0, 0.05, image.shape, generator=generator)
+        image = (image + noise).clamp(0, 1)
+    return image.contiguous(), (label[0].numpy() >= 0.5).astype(np.uint8)
+
+
+def load_validation_tensors(dataset, index):
+    """Decode a frozen validation sample and apply its deterministic given-seed augmentation."""
+    row = dataset.rows[index]
+    assets = dataset.assets(index)
+    sample_id = row["sample_id"]
+    size = dataset.protocol.get("input_size", 640)
+    seed = dataset.protocol.get("seed", 1)
+    if assets["image_and_mask_float32"]:
+        with np.load(
+            dataset.root / assets["image_and_mask_float32"][0]["path"]
+        ) as data:
+            return validation_tensors(
+                data["image"], data["mask"], sample_id, size, seed, synthetic=True
+            )
+
+    image_path = dataset.root / assets["image"][0]["path"]
+    mask_path = dataset.root / assets["mask"][0]["path"]
+    pixels = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+    target = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
+    if pixels is None or target is None:
+        raise RuntimeError(f"Could not decode AnimeSeg pair: {image_path}, {mask_path}")
+    return validation_tensors(
+        cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB), target, sample_id, size, seed
+    )

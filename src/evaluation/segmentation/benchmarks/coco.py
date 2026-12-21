@@ -5,7 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 from zipfile import ZipFile
 
-from src.pipeline.segmentation import sample_id
+from src.data.image_folder import sample_id
 
 from ..ground_truth import instance_target, write_gt
 from .manifest import main, write_manifest_ground_truth

@@ -1,14 +1,8 @@
-"""Backend calls for independent samples, sliding windows and stateful predictors."""
+"""Model calls for direct, sliding-window and stateful inference."""
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-import numpy as np
 import torch
-from PIL import Image
-
-from src.runtime.tensorflow_backend import tf
 
 from .loaders import resolve
 
@@ -35,61 +29,25 @@ def forward_dpt(model, inputs):
     return SimpleNamespace(logits=model.head(features))
 
 
-def _direct(model, batch, spec, runtime):
+def run_graph(session, inputs, output_names=None):
+    names = output_names or [item.name for item in session.get_outputs()]
+    return dict(zip(names, session.run(names, inputs), strict=True))
+
+
+def forward(model, inputs, spec):
     options = spec.get("kwargs", {})
-    backend = spec["backend"]
-    if backend == "onnxruntime":
-        (source,) = model.get_inputs()
-        dtype = {"tensor(float)": np.float32, "tensor(float16)": np.float16}[
-            source.type
-        ]
-        return model.run(
-            None,
-            {
-                source.name: np.stack([c.inputs["pixels"] for c in batch]).astype(
-                    dtype, copy=False
-                )
-            },
-        )
-    if backend == "tensorflow":
-        if tf is None:
-            raise ImportError("The TensorFlow backend requires tensorflow")
-
-        pixels = tf.stack([c.inputs["pixels"] for c in batch])
-        if spec.get("adapter") == "signature":
-            ((name, info),) = model.structured_input_signature[1].items()
-            (result,) = model(**{name: tf.cast(pixels, info.dtype)}).values()
-            return result
-        return model(pixels, **options)
-
-    inputs = {}
-    for key in spec.get("inputs", batch[0].inputs):
-        values = [c.inputs[key] for c in batch]
-        if key == "pixels":
-            tensor = torch.stack(
-                [
-                    x
-                    if torch.is_tensor(x)
-                    else torch.from_numpy(np.ascontiguousarray(x))
-                    for x in values
-                ]
-            )
-        else:
-            tensor = torch.cat(values)
-        if (
-            tensor.is_floating_point()
-            and spec.get("fp16_cuda")
-            and runtime.device.type == "cuda"
-        ):
-            tensor = tensor.half()
-        inputs[key] = runtime.move_batch(tensor)
+    if spec["backend"] == "onnx":
+        return run_graph(model, inputs, **options)
+    if spec.get("adapter") == "signature":
+        (result,) = model(**inputs, **options).values()
+        return result
     if spec.get("adapter") == "dpt_rectangular":
         return forward_dpt(model, inputs)
     args = [inputs.pop("pixels")] if "pixels" in inputs else []
     return model(*args, **inputs, **options)
 
 
-def _sliding_window(model, context, spec, runtime):
+def sliding_window(model, context, spec, runtime):
     if SlidingWindowInfererAdapt is None:
         raise ImportError("Sliding window inference requires MONAI")
 
@@ -125,35 +83,26 @@ def _sliding_window(model, context, spec, runtime):
         )
 
 
-def _video(model, pixels, prompts, init_state):
+def video(model, directory, prompts, num_frames, init_state):
     frames = {}
-    with TemporaryDirectory(prefix="segmentation-video-") as directory:
-        for index, image in enumerate(pixels):
-            Image.fromarray(image).convert("RGB").save(
-                Path(directory) / f"{index:05d}.jpg", quality=95, subsampling=0
+    state = model.init_state(video_path=directory, **init_state)
+    try:
+        for label, mask in prompts.items():
+            model.add_new_mask(
+                inference_state=state, frame_idx=0, obj_id=label, mask=mask
             )
-        state = model.init_state(video_path=directory, **init_state)
-        try:
-            for label, mask in prompts.items():
-                model.add_new_mask(
-                    inference_state=state, frame_idx=0, obj_id=label, mask=mask
-                )
-            for index, ids, logits in model.propagate_in_video(state):
-                if (
-                    index in frames
-                    or set(ids) != set(prompts)
-                    or len(ids) != len(prompts)
-                ):
-                    raise ValueError("Invalid frame or object IDs")
-                frames[index] = (list(ids), logits.float().cpu())
-        finally:
-            model.reset_state(state)
-    if set(frames) != set(range(len(pixels))):
+        for index, ids, logits in model.propagate_in_video(state):
+            if index in frames or set(ids) != set(prompts) or len(ids) != len(prompts):
+                raise ValueError("Invalid frame or object IDs")
+            frames[index] = (list(ids), logits.float().cpu())
+    finally:
+        model.reset_state(state)
+    if set(frames) != set(range(num_frames)):
         raise ValueError("Incomplete video prediction")
     return frames
 
 
-def _image_prompts(processor, pixels, text, boxes, positive_box_label):
+def image_prompts(processor, pixels, text, boxes, positive_box_label):
     state = processor.set_image(pixels)
     if boxes is None:
         processor.set_text_prompt(text, state)
@@ -164,48 +113,3 @@ def _image_prompts(processor, pixels, text, boxes, positive_box_label):
         processor.add_geometric_prompt(box=box, label=positive_box_label, state=state)
         outputs.append((state["scores"], state["masks"]))
     return outputs
-
-
-def predict(model, contexts, spec, runtime):
-    # A precision choice in one recipe must not leak into subsequent models.
-    precision = spec.get("matmul_precision")
-    if not precision:
-        yield from _predict(model, contexts, spec, runtime)
-        return
-
-    previous = torch.get_float32_matmul_precision()
-    try:
-        torch.set_float32_matmul_precision(precision)
-        yield from _predict(model, contexts, spec, runtime)
-    finally:
-        torch.set_float32_matmul_precision(previous)
-
-
-def _predict(model, contexts, spec, runtime):
-    strategy = spec["strategy"]
-    if strategy == "direct" and spec.get("batch") and len(contexts) > 1:
-        shapes = [{k: v.shape for k, v in c.inputs.items()} for c in contexts]
-        if all(s == shapes[0] for s in shapes) and not any(c.empty for c in contexts):
-            outputs = _direct(model, contexts, spec, runtime)
-            for i, ctx in enumerate(contexts):
-                if hasattr(outputs, "logits"):
-                    yield ctx, SimpleNamespace(logits=outputs.logits[i : i + 1])
-                else:
-                    yield ctx, outputs[i : i + 1]
-            return
-    for ctx in contexts:
-        if ctx.empty:
-            raw = None
-        elif strategy == "direct":
-            raw = _direct(model, [ctx], spec, runtime)
-        elif strategy == "sliding_window":
-            raw = _sliding_window(model, ctx, spec, runtime)
-        elif strategy == "stateful":
-            call = {"image_prompts": _image_prompts, "video": _video}[spec["adapter"]]
-            with torch.autocast(
-                "cuda", dtype=torch.bfloat16, enabled=runtime.device.type == "cuda"
-            ):
-                raw = call(model, **ctx.inputs, **spec["kwargs"])
-        else:
-            raise ValueError(f"Unknown inference strategy {strategy}")
-        yield ctx, raw

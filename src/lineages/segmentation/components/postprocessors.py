@@ -1,6 +1,12 @@
 """Decode model outputs independently of the network loader."""
 
+import json
 import math
+import os
+from contextlib import ExitStack, contextmanager
+from fcntl import LOCK_EX, LOCK_SH, flock
+from pathlib import Path
+from shutil import rmtree
 
 import numpy as np
 import torch
@@ -13,7 +19,7 @@ from transformers.models.mask2former.image_processing_mask2former import (
     remove_low_and_no_objects,
 )
 
-from ..contracts import operations
+from ..contracts import bind, operations
 from .preprocessors import (
     as_array,
     convert_dtype,
@@ -368,29 +374,16 @@ OPERATIONS = {
         compute_scores,
     )
 }
-WITH_CONTEXT = (
-    resize,
-    crop,
-    to_mask,
-    select_candidates,
-    decode_masks,
-    merge_masks,
-    restore_volume,
-)
 
 
 def build_postprocessor(steps):
-    chain = list(operations(steps, OPERATIONS))
+    chain = [bind(fn, kw) for fn, kw in operations(steps, OPERATIONS)]
 
     def postprocess(value, context):
         if context.empty:
             return np.zeros(context.size, np.uint8)
-        for fn, kw in chain:
-            value = (
-                fn(value, context=context, **kw)
-                if fn in WITH_CONTEXT
-                else fn(value, **kw)
-            )
+        for transform in chain:
+            value = transform(value, context)
         result = as_array(value)
         if (
             result.ndim == len(context.size) + 1
@@ -401,3 +394,151 @@ def build_postprocessor(steps):
         return result
 
     return postprocess
+
+
+def read_mask(path):
+    path = Path(path)
+    if path.suffix.lower() == ".npy":
+        data = np.load(path, allow_pickle=False)
+    elif path.suffix.lower() == ".png":
+        with Image.open(path) as image:
+            data = np.asarray(image)
+        if data.ndim != 2:
+            raise ValueError(f"Expected a single-channel PNG: {path}")
+    else:
+        raise ValueError(f"Unsupported mask format: {path}")
+    if (
+        data.ndim not in (2, 3)
+        or not data.size
+        or data.dtype.kind not in "biuf"
+        or not np.isfinite(data).all()
+    ):
+        raise ValueError(f"Invalid mask: {path}")
+    return data
+
+
+def read_mask_manifest(path, field):
+    path = Path(path)
+    index = {}
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            record = json.loads(line)
+            identifier = record["sample_id"]
+            if not identifier or identifier in index:
+                raise ValueError(
+                    f"Empty or duplicate sample ID in {path}: {identifier!r}"
+                )
+            index[identifier] = record[field]
+    return index
+
+
+def save_mask(array, path):
+    """Use a lossless grayscale PNG when possible. Never truncate IDs or quantize floats."""
+    data = np.asarray(array)
+    if (
+        data.ndim < 2
+        or not data.size
+        or data.dtype.kind not in "biuf"
+        or not np.isfinite(data).all()
+    ):
+        raise ValueError(
+            "Mask must be a finite, nonempty numeric array with at least two axes"
+        )
+    png = (
+        data.ndim == 2
+        and data.dtype.kind in "biu"
+        and data.min() >= 0
+        and data.max() <= 65535
+    )
+    target = Path(str(path) + (".png" if png else ".npy"))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        if png:
+            dtype = np.uint8 if data.max() <= 255 else np.uint16
+            Image.fromarray(data.astype(dtype, copy=False)).save(stream, format="PNG")
+        else:
+            np.save(stream, data, allow_pickle=False)
+    return target
+
+
+@contextmanager
+def lock_mask_directories(*manifests, exclusive=False):
+    """Keep mask paths stable while indexes are being read or replaced."""
+    parents = {Path(manifest).parent.resolve() for manifest in manifests}
+    with ExitStack() as stack:
+        for parent in sorted(parents):
+            descriptor = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+            stack.callback(os.close, descriptor)
+            flock(descriptor, LOCK_EX if exclusive else LOCK_SH)
+        yield
+
+
+@contextmanager
+def _stage_masks(output, mask_root):
+    staging = output.with_name(f".{output.name}.staging")
+    index = staging / "index.jsonl"
+    staged_masks = staging / mask_root
+    published = output.parent / mask_root
+    previous = staging / "previous"
+
+    def clear_staging():
+        # The staged index disappears once it has been published.
+        if index.exists():
+            if not staged_masks.exists() and published.exists():
+                published.rename(staged_masks)
+            if previous.exists():
+                previous.rename(published)
+        rmtree(staging)
+
+    with lock_mask_directories(output, exclusive=True):
+        if staging.exists():
+            clear_staging()
+        staged_masks.mkdir(parents=True)
+        try:
+            yield staging, index
+            if published.exists():
+                published.rename(previous)
+            staged_masks.rename(published)
+            index.replace(output)
+        finally:
+            clear_staging()
+
+
+def write_mask_manifest(rows, output, field="predictions", mask_dir=None, **metadata):
+    """Write masks first and publish their JSONL index last."""
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if mask_dir is None:
+        mask_dir = "masks" if output.stem == "predictions" else f"{output.stem}_masks"
+    mask_root = Path(mask_dir)
+    with _stage_masks(output, mask_root) as (staging, index):
+        count = 0
+        seen = set()
+        with index.open("w", encoding="utf-8") as stream:
+            for identifier, payload in rows:
+                sample_path = Path(identifier)
+                if (
+                    not sample_path.parts
+                    or sample_path.is_absolute()
+                    or ".." in sample_path.parts
+                ):
+                    raise ValueError(f"Invalid sample ID: {identifier!r}")
+
+                if sample_path in seen:
+                    raise ValueError(f"Duplicate sample ID {identifier!r}")
+                seen.add(sample_path)
+                info = dict(payload)
+                for key in ("mask", "alpha", "segment_ids"):
+                    if key not in info:
+                        continue
+                    base = staging / mask_root
+                    if key != "mask":
+                        base = base / ("_" + key)
+                    target = save_mask(info[key], base / sample_path)
+                    info[key] = target.relative_to(staging).as_posix()
+                record = {"sample_id": identifier, **metadata, field: info}
+                stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+                count += 1
+        if not count:
+            raise ValueError(f"No samples to write to {output}")
+    return count
