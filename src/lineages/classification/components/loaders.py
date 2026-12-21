@@ -1,7 +1,9 @@
 """Construct registered networks, then bind local checkpoint tensors strictly."""
 from collections import OrderedDict
+from contextlib import nullcontext
 from hashlib import file_digest, sha256
 from importlib import import_module
+from importlib.resources import files
 from types import ModuleType
 import sys
 from pathlib import Path
@@ -10,13 +12,15 @@ import timm
 import numpy as np
 import torch
 from safetensors.torch import load_file
+from timm.models.swin_transformer import checkpoint_filter_fn
 from torch import nn
-from transformers import (AutoConfig, AutoModelForImageClassification, CLIPVisionConfig,
+from transformers import (AutoConfig, AutoModel, AutoModelForImageClassification, CLIPVisionConfig,
                           CLIPVisionModel, SiglipVisionConfig, SiglipVisionModel)
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
 import h5py
 from peft import LoraConfig, get_peft_model
 from torchvision.models import resnet18
+
 
 def read_checkpoint(directory, spec):
     if spec['type'] == 'grouped':
@@ -28,14 +32,27 @@ def read_checkpoint(directory, spec):
                     raise ValueError(f'Duplicate checkpoint tensor: {name}')
                 tensors[name] = tensor
         return tensors
-    path = Path(directory) / spec['file']
-    if spec['type'] == 'verified_module':
-        # These legacy checkpoints embed a Python module, not just tensors.
+    path = Path(directory)
+    if not (path.is_file() and path.name == spec['file']):
+        path = path / spec['file']
+    if spec['type'] in ('torchscript', 'verified_module'):
+        # Embedded modules must match the pinned artifact before deserialization.
         with path.open('rb') as stream:
             if file_digest(stream, 'sha256').hexdigest() != spec['sha256']:
                 raise ValueError(f'Checkpoint checksum mismatch: {path}')
             stream.seek(0)
-            checkpoint = torch.load(stream, weights_only=False, map_location='cpu')
+            if spec['type'] == 'torchscript':
+                return {'module': torch.jit.load(stream, map_location='cpu')}
+            remap = nullcontext()
+            if spec.get('legacy_ultralytics', False):
+                temporary_modules = import_module("ultralytics.nn.tasks").temporary_modules
+                remap = temporary_modules({
+                    'ultralytics.yolo.utils': 'ultralytics.utils',
+                    'ultralytics.yolo.v8': 'ultralytics.models.yolo',
+                    'ultralytics.yolo.data': 'ultralytics.data',
+                })
+            with remap:
+                checkpoint = torch.load(stream, weights_only=False, map_location='cpu')
         model = checkpoint[spec['module_key']].float()
         if spec.get('ema_key') in checkpoint:
             prefix = spec['ema_prefix']
@@ -93,6 +110,10 @@ def read_keras_vit(path, layers):
         parameter("classifier.weight", head["kernel:0"], (1, 0))
         parameter("classifier.bias", head["bias:0"])
     return state
+
+
+def hf_encoder(config, **kwargs):
+    return AutoModel.from_config(AutoConfig.for_model(**config), **kwargs)
 
 
 def hf_classifier(config):
@@ -172,7 +193,7 @@ def local_auto_network(directory, model_class, config):
     return network(network.config_class.from_dict(config))
 
 
-FACTORIES = {'prototype_head': PrototypeHead, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
+FACTORIES = {'hf_encoder': hf_encoder, 'prototype_head': PrototypeHead, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
              'siglip_lora': siglip_lora, 'timm_lora': timm_lora, 'linear': nn.Linear,
              'sequential': sequential, 'named_sequential': named_sequential, 'small_image_resnet18': small_image_resnet18}
 
@@ -201,6 +222,8 @@ def build_module(spec, remaining, directory=None):
     kind = spec['type']
     if kind == 'serialized_module':
         return remaining.pop('module')
+    if 'source_package' in spec:
+        directory = files(spec['source_package'])
     if kind == 'local_constructor':
         model = local_constructor(directory, **spec['kwargs'])
     elif kind == 'local_auto_network':

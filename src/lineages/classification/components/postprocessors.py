@@ -23,6 +23,10 @@ def rank_binary_threshold(scores, k, threshold=0.5):
 
 def multilabel_predictions(scores, k, threshold, inclusive=True):
     # Each class has its own threshold decision. A sample may have no labels.
+    if isinstance(threshold, list):
+        if len(threshold) != scores.size(-1):
+            raise ValueError('Expected one threshold per class')
+        threshold = scores.new_tensor(threshold)
     predictions = []
     for sample in scores:
         indices = torch.where(sample >= threshold if inclusive else sample > threshold)[0]

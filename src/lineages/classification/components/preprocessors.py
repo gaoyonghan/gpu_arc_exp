@@ -4,17 +4,25 @@ from importlib import import_module
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from PIL import Image
 from torchvision.transforms import functional as tv
+
+
+def resize_opencv(image, size, interpolation):
+    cv2 = import_module("cv2")
+
+    modes = {'bilinear': cv2.INTER_LINEAR, 'bicubic': cv2.INTER_CUBIC, 'area': cv2.INTER_AREA}
+    return cv2.resize(np.asarray(image), tuple(reversed(size)), interpolation=modes[interpolation])
 
 
 def resize(image, resample, size=None, shortest_edge=None, layout=None, use_v2=False):
     if layout == 'chw':
         tv2 = import_module("torchvision.transforms.v2.functional")
 
-        resize_tensor = tv2.resize if use_v2 else tv.resize
+        resize_fn = tv2.resize if use_v2 else tv.resize
         mode = tv.InterpolationMode(Image.Resampling(resample).name.lower())
-        return resize_tensor(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
+        return resize_fn(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
                              mode, antialias=True).numpy()
     if isinstance(image, np.ndarray):
         image = Image.fromarray(np.ascontiguousarray(image))
@@ -36,20 +44,34 @@ def batch_letterbox(images, size, stride, rect=True):
 BATCH_OPERATIONS = {"batch_letterbox": batch_letterbox}
 
 
-def fit_long_edge(image, size, resample):
+def fit_long_edge(image, size, resample, rounding=None):
+    if rounding is not None:
+        quantize = {'nearest': round, 'floor': int}[rounding]
+        scale = size / max(image.size)
+        wh = tuple(max(1, quantize(side * scale)) for side in image.size)
+        return image.resize(wh, Image.Resampling(resample))
     ratio = image.width / image.height
     wh = (size, max(1, int(size / ratio))) if ratio > 1 else (max(1, int(size * ratio)), size)
     return image.resize(wh, Image.Resampling(resample))
 
 
-def pad_square(image, color):
-    side = max(image.size)
+def pad_square(image, color, size=None):
+    side = size or max(image.size)
+    if side < max(image.size):
+        raise ValueError("Padding canvas is smaller than the image")
     canvas = Image.new(image.mode, (side, side), tuple(color))
     canvas.paste(image, ((side - image.width) // 2, (side - image.height) // 2))
     return canvas
 
 
-def center_crop(image, size, rounding="floor", layout=None):
+def center_crop(image, size, rounding="floor", layout=None, allow_padding=True):
+    if not allow_padding:
+        if isinstance(image, np.ndarray):
+            h, w = image.shape[-2:] if layout == 'chw' else image.shape[:2]
+        else:
+            w, h = image.size
+        if h < size[0] or w < size[1]:
+            raise ValueError(f'Crop {size} exceeds image size {[h, w]}')
     if isinstance(image, np.ndarray):
         channels_last = image.ndim == 3 and layout != 'chw'
         array = np.moveaxis(image, -1, 0) if channels_last else image
@@ -68,6 +90,24 @@ def center_crop(image, size, rounding="floor", layout=None):
     h, w = size
     x, y = (image.width - w) // 2, (image.height - h) // 2
     return image.crop((x, y, x + w, y + h))
+
+
+def center_crop_aspect(image, size):
+    """Crop to a target aspect ratio, truncating scaled dimensions before centering."""
+    h, w = size
+    scale = min(image.width / w, image.height / h)
+    return center_crop(image, (int(h * scale), int(w * scale)))
+
+
+def resize_tensor(pixels, size, mode, align_corners=None, padding_mode="reflection"):
+    """Resize CHW floats with area pooling or an identity affine sampling grid."""
+    batch = torch.from_numpy(np.ascontiguousarray(pixels))[None]
+    if mode == "area":
+        return F.interpolate(batch, size=size, mode=mode)[0].numpy()
+    theta = torch.eye(2, 3, dtype=batch.dtype)[None]
+    grid = F.affine_grid(theta, (*batch.shape[:2], *size), align_corners=align_corners)
+    return F.grid_sample(batch, grid, mode=mode, padding_mode=padding_mode,
+                         align_corners=align_corners)[0].numpy()
 
 
 def relative_center_crop(image, fraction):
@@ -106,8 +146,10 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
+    "center_crop_aspect": center_crop_aspect, "resize_tensor": resize_tensor,
+    "contiguous": np.ascontiguousarray,
     "fit_long_edge": fit_long_edge, "pad_square": pad_square,
-    "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
+    "resize_opencv": resize_opencv, "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
     "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
     "rescale_normalize_fused": fused_normalize, "to_chw": to_chw,
     "ensure_rgb": lambda im: im.convert("RGB"), "convert_gray": lambda im: im.convert("L"),

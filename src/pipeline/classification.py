@@ -25,6 +25,7 @@ def run(config, model_record, output_path, max_images=None):
     backend = create_backend(runtime_config)
     lineage = build_lineage(model_record, config["model_path"], backend)
 
+    decode = model_record["components"].get("decode", {})
     image_root = Path(config["input"]["image_dir"])
     paths = list_images(image_root, config["input"].get("recursive", False))
     if max_images is not None:
@@ -36,7 +37,7 @@ def run(config, model_record, output_path, max_images=None):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as output, backend.inference_context():
         for path_batch in _batches(paths, batch_size):
-            images = load_rgb_images(path_batch)
+            images = load_rgb_images(path_batch, **decode)
             try:
                 predictions = lineage.predict_batch(images, top_k)
                 for path, ranked in zip(path_batch, predictions, strict=True):
