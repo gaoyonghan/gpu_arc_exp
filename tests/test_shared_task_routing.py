@@ -30,10 +30,14 @@ def _load_json_without_duplicate_keys(path):
 class SharedTaskRoutingTests(unittest.TestCase):
     def test_registry_combines_classification_and_detection_records(self):
         records = _load_json_without_duplicate_keys(ROOT / "registry/model_registry.json")
-        tasks = [record["task"] for record in records.values()]
-        self.assertEqual(len(records), 369)
-        self.assertEqual(tasks.count("classification"), 285)
-        self.assertEqual(tasks.count("detection"), 84)
+        self.assertEqual({record["task"] for record in records.values()}, set(PIPELINES))
+        self.assertGreaterEqual(sum(r["task"] == "classification" for r in records.values()), 371)
+        for task in PIPELINES:
+            with self.subTest(task=task):
+                registered = [record["recipe"] for record in records.values() if record["task"] == task]
+                recipes = [path.relative_to(ROOT / "registry").as_posix()
+                           for path in (ROOT / "registry" / task).rglob("model.json")]
+                self.assertCountEqual(registered, recipes)
 
     def test_model_records_keep_task_specific_recipe_shape(self):
         classification = load_model_record("Ahmed9275/Vit-Cifar100", ROOT)
