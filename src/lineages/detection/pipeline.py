@@ -27,7 +27,7 @@ class DetectionStages:
         decode = build_postprocessor(spec['postprocess'], cls.outputs)
         return cls(load(model_path, runtime), prepare, predict, decode)
 
-    def predict_batch(self, samples, request):
-        batch = self.preprocess(samples, self.bundle, request)
+    def predict_batch(self, samples, input_config):
+        batch = self.preprocess(samples, self.bundle, input_config)
         raw = self.predict(self.bundle.model, batch.inputs)
-        return self.postprocess(raw, batch, request, self.bundle)
+        return self.postprocess(raw, batch, input_config, self.bundle)

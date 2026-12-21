@@ -160,7 +160,7 @@ def sort_by_order(data, context):
 
 def positive_pairs(data, context, default):
     scores = data['scores']
-    candidates, labels = np.nonzero(scores > context['request'].get('score_threshold', default))
+    candidates, labels = np.nonzero(scores > default)
     _select(data, candidates)
     data.update(labels=labels, scores=scores[candidates, labels])
 
@@ -173,8 +173,8 @@ def topk_pairs(data, context, k):
     data.update(labels=labels, scores=scores[queries, labels])
 
 
-def threshold(data, context, default, inclusive=False, field='scores', request_key='score_threshold'):
-    limit = default if request_key is None else context['request'].get(request_key, default)
+def threshold(data, context, default, inclusive=False, field='scores'):
+    limit = default
     if isinstance(limit, list):
         limit = np.asarray(limit)[data['labels']]
     scores = data[field]
@@ -276,8 +276,8 @@ def topk(data, context, k):
 
 def class_names(data, context, source, names=None):
     model = context['model']
-    if source == 'request':
-        names = context['request']['input_texts']
+    if source == 'input':
+        names = context['input']['texts']
     elif source == 'config':
         names = model.config.id2label
     elif source == 'module':
@@ -328,10 +328,10 @@ def build_postprocessor(steps, outputs):
     operations = [bind(OPERATIONS, step, None, None) for step in steps[1:-1]]
     export = bind({'detection_rows': detection_rows}, steps[-1], None, None)
 
-    def process(raw, batch, request, bundle):
+    def process(raw, batch, input_config, bundle):
         results = []
         for i, (data, geometry) in enumerate(zip(extract(raw, batch, bundle), batch.geometry, strict=True)):
-            context = dict(geometry=geometry, request=request, model=bundle.model, bundle=bundle,
+            context = dict(geometry=geometry, input=input_config, model=bundle.model, bundle=bundle,
                            raw=raw, image_index=i)
             for operation in operations:
                 operation(data, context)

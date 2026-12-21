@@ -67,7 +67,7 @@
     {
       "type": "positive_pairs",
       "kwargs": {
-        "default": 0.25
+        "default": 0.001
       }
     },
     {

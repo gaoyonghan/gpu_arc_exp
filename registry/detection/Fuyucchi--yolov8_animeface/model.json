@@ -60,7 +60,7 @@
     {
       "type": "threshold",
       "kwargs": {
-        "default": 0.001
+        "default": 0.1
       }
     },
     {

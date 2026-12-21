@@ -41,7 +41,7 @@ sudo docker start mx-classification-new
 sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash  
 ### 填写推理配置
 
-分类和检测分别参考 [`configs/inference.json`](configs/inference.json)、[`configs/detection_inference.example.json`](configs/detection_inference.example.json) 与 [`configs/detection_onnx_inference.example.json`](configs/detection_onnx_inference.example.json)。配置模型、权重目录、输入图片、运行设备及输出路径。注册表中的 `task` 会自动选择任务 Pipeline。检测模型需要类别提示或模型源码目录时，在推理配置中通过 `request` 提供，例如 `{"request":{"categories":["car","person"],"source_dir":"/project/model-source"}}`；普通闭集检测模型不需要该字段。不同谱系支持的 `request` 键可能不同，应按模型配方和谱系实现填写。
+分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数；注册表中的 `task` 会自动选择对应 Pipeline，`runtime.backend` 选择 `torch` 或 `onnx`。模型相关的 Top-K、置信度阈值及模型特定推理协议由该模型的 `model.json` 配置。模型所需的提示文本（例如 WildDet3D 的 `input.texts`）、元数据和图像等输入信息放在同一个 `input` 部分。
 
 PyTorch 模型使用 `runtime.backend: "torch"`。ONNX 模型使用 `runtime.backend: "onnxruntime"`，并在 `runtime.device` 中填写 `cpu` 或 `cuda:0`。ONNX 图由 ONNX Runtime 执行。检测后处理依赖随谱系而异：Xenova DETR 使用 NumPy；ONNX YOLO 的输出适配使用 PyTorch，因此该路径还需要 PyTorch。选择的 ONNX Execution Provider 必须在目标环境中可用，GPU Provider 不可用时会明确报错。
 
@@ -56,7 +56,7 @@ python run_inference.py --config configs/inference.json
 
 ### 填写评测配置
 
-分类和检测分别参考 [`configs/evaluation.json`](configs/evaluation.json) 与 [`configs/detection_evaluation.example.json`](configs/detection_evaluation.example.json)。评测配置的 `task` 选择独立评测器；推理入口不读取 Ground Truth。
+分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器；推理入口不读取 Ground Truth。
 
 ### 运行评测
 

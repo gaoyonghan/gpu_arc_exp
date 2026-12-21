@@ -67,8 +67,7 @@
       "type": "threshold",
       "kwargs": {
         "default": 0.01,
-        "inclusive": true,
-        "request_key": null
+        "inclusive": true
       }
     },
     {
@@ -100,14 +99,13 @@
           0.01,
           0.1,
           0.1
-        ],
-        "request_key": null
+        ]
       }
     },
     {
       "type": "threshold",
       "kwargs": {
-        "default": 0,
+        "default": 0.1,
         "inclusive": true
       }
     },

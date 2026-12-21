@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "cuda:0",
-    "batch_size": 32,
-    "top_k": 5
+    "batch_size": 32
   },
   "output": {
     "predictions": "outputs/predictions.jsonl"

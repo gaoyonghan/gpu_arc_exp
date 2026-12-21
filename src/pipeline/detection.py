@@ -51,7 +51,6 @@ def run(config, model_record, output_path, max_images=None):
     if not paths:
         raise ValueError(f"No supported images found in {image_root}")
     metadata = _load_metadata(config["input"].get("metadata_json"))
-    request = config.get("request", {})
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,7 +67,7 @@ def run(config, model_record, output_path, max_images=None):
                     )
                     for path, image in zip(path_batch, images, strict=True)
                 ]
-                predictions = lineage.predict_batch(samples, request)
+                predictions = lineage.predict_batch(samples, config["input"])
                 for sample, prediction in zip(samples, predictions, strict=True):
                     output.write(json.dumps({
                         "sample_id": sample.sample_id,

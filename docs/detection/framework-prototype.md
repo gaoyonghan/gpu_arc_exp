@@ -48,21 +48,18 @@ predictions.jsonl ──独立交给 evaluation.json ──> 指标文件
 
 模型配置位于 `registry/detection/<模型ID>/model.json`。每个配置声明 `loader`、`preprocessor`、`predictor`、`postprocessor`，其中像素和结果变换按 `steps` 顺序执行。新增模型优先复用现有操作，只添加注册项和 JSON 配置；确有一类模型可复用的新操作时，才增加公共组件。
 
-用户运行配置沿用分类项目的顶层约定，见：
-
-- `configs/detection-inference.example.json`
-- `configs/detection-evaluation.example.json`
+检测和分类共用 `configs/inference.json` 与 `configs/evaluation.json`。注册表中的 `task` 路由到对应任务。模型默认阈值、候选数等算法参数放在相应的 `model.json`；用户本次提供的图片、提示文本和模型输入元数据放在共享推理配置的 `input` 字段。
 
 推理入口示例：
 
 ```bash
-python run_inference.py --config configs/detection-inference.example.json
+python run_inference.py --config configs/inference.json
 ```
 
 评测独立运行：
 
 ```bash
-python evaluate.py --config configs/detection-evaluation.example.json
+python evaluate.py --config configs/evaluation.json
 ```
 
 推理配置中的 `model_path` 必须指向本机已准备好的权重目录或文件。代码仓库不包含模型权重或数据集。默认检测评测器当前支持 COCO bbox `AP`、`AP50`；其他任务的预测/标注协议还需要各自的 evaluator。
@@ -74,7 +71,7 @@ python evaluate.py --config configs/detection-evaluation.example.json
 - VLM-FO1 样例需要调用方提供 prompt 和每张图对应的区域候选 `bbox_list`；它不负责产生候选区域。加载、预处理和文本输出解析依赖模型仓库提供的 Python 模块，因此需在包含这些模块和权重的环境验证。
 - WildDet3D 样例依赖其官方构造与图像预处理接口，并按 batch size 1 处理。此样例先验证 lineage/组件接入边界，官方预处理内部尚未拆成通用像素操作。
 
-因此，四个 JSON 和组件绑定测试证明的是框架路由及组件配置能够构建，不等同于四个模型已通过真实权重推理或 AP 验收。真实运行还需要模型依赖、权重、输入数据，以及该模型对应的输入元数据。
+因此，四个模型配置和组件绑定测试证明的是框架路由及组件配置能够构建，不等同于四个模型已通过真实权重推理或 AP 验收。真实运行还需要模型依赖、权重、输入数据，以及该模型对应的输入元数据。
 
 ## 当前验证范围
 

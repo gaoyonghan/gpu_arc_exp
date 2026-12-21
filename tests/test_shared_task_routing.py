@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 from src.evaluation.detection.evaluator import evaluate as evaluate_detection
 from src.evaluation.registry import EVALUATORS
+from src.lineages.classification.components.postprocessors import build_postprocessor
 from src.registry import LINEAGES, load_model_record
 from src.runtime import BACKENDS, create_backend
 from run_inference import PIPELINES
@@ -28,6 +29,55 @@ def _load_json_without_duplicate_keys(path):
 
 
 class SharedTaskRoutingTests(unittest.TestCase):
+    def test_shared_inference_config_has_no_task_specific_postprocess_controls(self):
+        config = _load_json_without_duplicate_keys(ROOT / "configs/inference.json")
+        self.assertEqual(set(config), {"model_id", "model_path", "input", "runtime", "output"})
+        self.assertEqual(set(config["runtime"]), {"backend", "device", "batch_size"})
+
+    def test_classification_topk_is_bound_from_model_json(self):
+        import torch
+
+        processor = build_postprocessor([{"type": "topk"}])
+        predictions = processor(torch.arange(8, dtype=torch.float32).reshape(1, 8))
+        self.assertEqual([row["class_id"] for row in predictions[0]], [7, 6, 5, 4, 3])
+
+        binary = build_postprocessor([{"type": "rank_binary_threshold"}])
+        ranked = binary(torch.tensor([[0.8, 0.2]]))
+        self.assertEqual([row["class_id"] for row in ranked[0]], [0, 1])
+
+        heads = build_postprocessor([{"type": "topk_per_head"}])
+        ranked_heads = heads({"age": torch.arange(8).reshape(1, 8)})
+        self.assertEqual([row["class_id"] for row in ranked_heads[0]["age"]], [7, 6, 5, 4, 3])
+
+        for model_id, expected in {
+            "dima806/medicinal_plants_image_detection": 52,
+            "ibombonato/vit-age-classifier": 1,
+        }.items():
+            record = load_model_record(model_id, ROOT)
+            operation, = [step for step in record["components"]["postprocess"] if step["type"] == "topk"]
+            self.assertEqual(operation["kwargs"]["k"], expected)
+
+        records = _load_json_without_duplicate_keys(ROOT / "registry/model_registry.json")
+        for model_id, record in records.items():
+            if record["task"] != "classification":
+                continue
+            with self.subTest(model_id=model_id):
+                components = load_model_record(model_id, ROOT)["components"]
+                build_postprocessor(components["postprocess"])
+
+    def test_detection_config_owns_static_thresholds_and_input_prompts(self):
+        records = _load_json_without_duplicate_keys(ROOT / "registry/model_registry.json")
+        for model_id, record in records.items():
+            if record["task"] != "detection":
+                continue
+            with self.subTest(model_id=model_id):
+                steps = load_model_record(model_id, ROOT)["components"]["postprocess"]
+                self.assertFalse(any("request_key" in step.get("kwargs", {}) for step in steps))
+
+        record = load_model_record("allenai/WildDet3D", ROOT)
+        names, = [step for step in record["components"]["postprocess"] if step["type"] == "class_names"]
+        self.assertEqual(names["kwargs"]["source"], "input")
+
     def test_registry_combines_classification_and_detection_records(self):
         records = _load_json_without_duplicate_keys(ROOT / "registry/model_registry.json")
         self.assertEqual({record["task"] for record in records.values()}, set(PIPELINES))

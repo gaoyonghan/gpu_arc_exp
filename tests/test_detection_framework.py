@@ -55,7 +55,7 @@ class DetectionFrameworkTests(unittest.TestCase):
             "pred_boxes": np.array([[[0.5, 0.5, 0.2, 0.4], [0.25, 0.25, 0.1, 0.1]]]),
         }
         bundle = SimpleNamespace(model=SimpleNamespace(config=SimpleNamespace(id2label={0: "a", 1: "b"})))
-        result = postprocess(raw, prepared, {"score_threshold": 0.5}, bundle)
+        result = postprocess(raw, prepared, {}, bundle)
         self.assertEqual(len(result), 1)
         self.assertEqual(len(result[0]), 2)
         self.assertEqual(result[0][0]["bbox_xyxy"], [80.0, 30.0, 120.0, 70.0])
@@ -70,9 +70,9 @@ class DetectionFrameworkTests(unittest.TestCase):
             "padding_ltrb": [0, 0, 0, 0],
         }])
         # [B, 4 + classes, N], with two overlapping candidates.
-        raw = np.array([[[320, 322], [320, 320], [100, 100], [100, 100], [0.9, 0.8], [0.1, 0.2]]], dtype=np.float32)
+        raw = np.array([[[320, 322], [320, 320], [100, 100], [100, 100], [0.9, 0.8], [0.0, 0.0]]], dtype=np.float32)
         bundle = SimpleNamespace(model=SimpleNamespace(names=["a", "b"]))
-        result = postprocess((raw, None), prepared, {"score_threshold": 0.25}, bundle)
+        result = postprocess((raw, None), prepared, {}, bundle)
         self.assertEqual(len(result[0]), 1)
         self.assertEqual(result[0][0]["category_id"], 0)
         self.assertEqual(result[0][0]["bbox_xyxy"], [42.1875, 42.1875, 57.8125, 57.8125])
@@ -85,7 +85,7 @@ class DetectionFrameworkTests(unittest.TestCase):
         raw = SimpleNamespace(boxes=[np.array([[5, 9, 19, 23]])], boxes3d=[np.zeros((1, 12))],
                               scores=[np.array([.75])], scores_2d=[np.array([.8])],
                               scores_3d=[np.array([.6])], class_ids=[np.array([2])])
-        result = postprocess(raw, prepared, {"input_texts": ["a", "b", "c"]}, SimpleNamespace(model=None))
+        result = postprocess(raw, prepared, {"texts": ["a", "b", "c"]}, SimpleNamespace(model=None))
         self.assertEqual(result[0][0]["bbox_xyxy"], [1.0, 2.0, 8.0, 9.0])
         self.assertEqual(len(result[0][0]["bbox_3d"]), 12)
         self.assertEqual(result[0][0]["category_id"], 2)

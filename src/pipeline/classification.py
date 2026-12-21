@@ -16,9 +16,8 @@ def _batches(items, size):
 def run(config, model_record, output_path, max_images=None):
     runtime_config = config["runtime"]
     batch_size = int(runtime_config["batch_size"])
-    top_k = int(runtime_config.get("top_k", 5))
-    if batch_size < 1 or top_k < 1:
-        raise ValueError("runtime.batch_size and runtime.top_k must be positive")
+    if batch_size < 1:
+        raise ValueError("runtime.batch_size must be positive")
     if max_images is not None and max_images < 1:
         raise ValueError("max_images must be positive")
 
@@ -39,7 +38,7 @@ def run(config, model_record, output_path, max_images=None):
         for path_batch in _batches(paths, batch_size):
             images = load_rgb_images(path_batch, **decode)
             try:
-                predictions = lineage.predict_batch(images, top_k)
+                predictions = lineage.predict_batch(images)
                 for path, ranked in zip(path_batch, predictions, strict=True):
                     record = {
                         "sample_id": sample_id(path, image_root),

@@ -263,7 +263,7 @@ def _region_messages(state, template='{prompt}', max_regions=100):
         boxes, scores = meta['bbox_list'], meta['score_list']
         if len(boxes) != len(scores) or not 0 < len(boxes) <= max_regions:
             raise ValueError(f'Invalid region proposals for {sample.sample_id}')
-        prompt = state['request'].get('prompt') or meta.get('prompt')
+        prompt = state['input'].get('prompt') or meta.get('prompt')
         if not prompt:
             prompt = meta['conversations'][0]['value']
         messages.append([{'role': 'user', 'content': [
@@ -313,9 +313,9 @@ def _text_camera_batch(state):
     WildDet3DInput = import_module("wilddet3d.data_types").WildDet3DInput
 
     data, runtime = state['camera'], state['runtime']
-    texts = state['request']['input_texts']
+    texts = state['input']['texts']
     if not isinstance(texts, list) or not texts:
-        raise ValueError('request.input_texts must be a non-empty list')
+        raise ValueError('input.texts must be a non-empty list')
     batch = WildDet3DInput(
         images=runtime.move_batch(data['images']), intrinsics=runtime.move_batch(data['intrinsics'][None]),
         img_ids=torch.zeros(len(texts), device=runtime.device, dtype=torch.long),
@@ -343,9 +343,9 @@ OPERATIONS = {
 def build_preprocessor(steps, runtime):
     operations = [bind(OPERATIONS, step, None) for step in steps]
 
-    def prepare(samples, bundle, request):
+    def prepare(samples, bundle, input_config):
         geometry = [{'original_hw': (s.image.height, s.image.width)} for s in samples]
-        state = dict(samples=samples, bundle=bundle, request=request, runtime=runtime,
+        state = dict(samples=samples, bundle=bundle, input=input_config, runtime=runtime,
                      geometry=geometry, images=[s.image for s in samples])
         for operation in operations:
             operation(state)

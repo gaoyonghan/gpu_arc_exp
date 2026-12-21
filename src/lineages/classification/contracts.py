@@ -20,5 +20,5 @@ class Predictor:
 
 
 class Postprocessor:
-    def postprocess(self, model_output, top_k):
+    def postprocess(self, model_output):
         raise NotImplementedError

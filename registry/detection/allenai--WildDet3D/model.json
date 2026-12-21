@@ -167,7 +167,7 @@
     {
       "type": "threshold",
       "kwargs": {
-        "default": 0.3,
+        "default": 0.1,
         "inclusive": true
       }
     },
@@ -176,8 +176,7 @@
       "kwargs": {
         "field": "scores_3d",
         "default": 0.1,
-        "inclusive": true,
-        "request_key": "score_3d_threshold"
+        "inclusive": true
       }
     },
     {
@@ -189,7 +188,7 @@
     {
       "type": "class_names",
       "kwargs": {
-        "source": "request"
+        "source": "input"
       }
     },
     {
