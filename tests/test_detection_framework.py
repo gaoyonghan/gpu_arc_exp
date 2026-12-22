@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from src.lineages.detection.components.postprocessors import build_postprocessor
+from src.lineages.detection.components.preprocessors import _resize_chw
 from src.lineages.detection.components.loaders import build_loader
 from src.registry import LINEAGES, build_lineage, load_model_record
 
@@ -89,6 +90,35 @@ class DetectionFrameworkTests(unittest.TestCase):
         self.assertEqual(result[0][0]["bbox_xyxy"], [1.0, 2.0, 8.0, 9.0])
         self.assertEqual(len(result[0][0]["bbox_3d"]), 12)
         self.assertEqual(result[0][0]["category_id"], 2)
+
+    def test_resize_chw_numpy_fallback_matches_torch(self):
+        torch = import_module("torch")
+        F = import_module("torch.nn.functional")
+        rng = np.random.default_rng(2718)
+        for source_hw, target_hw in (((7, 11), (5, 8)), ((5, 8), (9, 3)), ((1, 4), (3, 7))):
+            with self.subTest(source_hw=source_hw, target_hw=target_hw):
+                pixels = rng.random((3, *source_hw), dtype=np.float32)
+                expected = F.interpolate(torch.from_numpy(pixels)[None], size=target_hw,
+                                         mode="bilinear", align_corners=False, antialias=False)[0].numpy()
+                state = {"pixels": [pixels.copy()], "geometry": [{}]}
+
+                def without_torch_functional(name):
+                    if name == "torch.nn.functional":
+                        raise ImportError(name)
+                    return import_module(name)
+
+                with patch("src.lineages.detection.components.preprocessors.import_module",
+                           side_effect=without_torch_functional):
+                    _resize_chw(state, *target_hw)
+                np.testing.assert_allclose(state["pixels"][0], expected, rtol=1e-6, atol=1e-6)
+                self.assertEqual(state["geometry"][0]["input_hw"], target_hw)
+
+    def test_resize_chw_antialias_requires_torch(self):
+        state = {"pixels": [np.zeros((3, 8, 8), dtype=np.float32)], "geometry": [{}]}
+        with patch("src.lineages.detection.components.preprocessors.import_module",
+                   side_effect=ImportError("torch unavailable")):
+            with self.assertRaisesRegex(RuntimeError, "antialias=True requires"):
+                _resize_chw(state, 4, 4, antialias=True)
 
     def test_detection_model_configs_are_valid_json(self):
         for model_id in self.models:

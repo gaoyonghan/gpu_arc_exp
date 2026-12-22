@@ -195,8 +195,29 @@ def _layout(state, layout="CHW", dtype="float32"):
     return state
 
 
+def _resize_bilinear_chw(pixels, height, width):
+    """Bilinear resize matching interpolate(align_corners=False, antialias=False)."""
+    _, source_h, source_w = pixels.shape
+    y = (np.arange(height, dtype=np.float64) + 0.5) * source_h / height - 0.5
+    x = (np.arange(width, dtype=np.float64) + 0.5) * source_w / width - 0.5
+    y = np.clip(y, 0, source_h - 1)
+    x = np.clip(x, 0, source_w - 1)
+    y0, x0 = np.floor(y).astype(np.intp), np.floor(x).astype(np.intp)
+    y1, x1 = np.minimum(y0 + 1, source_h - 1), np.minimum(x0 + 1, source_w - 1)
+    wy = np.asarray(y - y0, dtype=pixels.dtype)[None, :, None]
+    wx = np.asarray(x - x0, dtype=pixels.dtype)[None, None, :]
+    top = pixels[:, y0[:, None], x0[None, :]] * (1 - wx) + pixels[:, y0[:, None], x1[None, :]] * wx
+    bottom = pixels[:, y1[:, None], x0[None, :]] * (1 - wx) + pixels[:, y1[:, None], x1[None, :]] * wx
+    return top * (1 - wy) + bottom * wy
+
+
 def _resize_chw(state, height, width, keep_ratio=False, antialias=False):
-    F = import_module("torch.nn.functional")
+    try:
+        F = import_module("torch.nn.functional")
+    except (ImportError, ModuleNotFoundError) as exc:
+        if antialias:
+            raise RuntimeError("resize_chw with antialias=True requires torch.nn.functional") from exc
+        F = None
 
     for i, (pixels, geometry) in enumerate(zip(state['pixels'], state['geometry'], strict=True)):
         h, w = pixels.shape[-2:]
@@ -207,8 +228,11 @@ def _resize_chw(state, height, width, keep_ratio=False, antialias=False):
         else:
             size = height, width
             geometry['scale'] = (width / w, height / h)
-        state['pixels'][i] = F.interpolate(_tensor(pixels)[None], size=size, mode='bilinear',
-                                           align_corners=False, antialias=antialias)[0].numpy()
+        if F is None:
+            state['pixels'][i] = _resize_bilinear_chw(pixels, *size)
+        else:
+            state['pixels'][i] = F.interpolate(_tensor(pixels)[None], size=size, mode='bilinear',
+                                               align_corners=False, antialias=antialias)[0].numpy()
         geometry.update(resized_hw=size, input_hw=size)
     return state
 
