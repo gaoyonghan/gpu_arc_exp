@@ -1,15 +1,14 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "ac50acfc3ce1bb148c1b1b8aad598c7bfeb277fe09c1db591c656779b657c09a"
-  },
   "network": {
     "type": "timm",
     "kwargs": {
       "name": "vit_base_patch16_clip_384.laion2b_ft_in12k_in1k",
       "num_classes": 1000
     }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
@@ -21,6 +20,16 @@
             384,
             384
           ]
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "rounding": "nearest"
         }
       },
       {

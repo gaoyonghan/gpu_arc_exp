@@ -1,17 +1,12 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "pytorch_model.bin",
-    "sha256": "e6b62d57821b2ccf469226a1cca33e4c0215afc02a48a552699dabd0ff80a172"
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "google/vit-base-patch16-224-in21k",
-        "architectures": [
-          "ViTForImageClassification"
-        ],
         "attention_probs_dropout_prob": 0.0,
         "encoder_stride": 16,
         "hidden_act": "gelu",
@@ -24,10 +19,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "Human Female": "0",
-          "Human Male": "1"
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -35,9 +26,7 @@
         "num_hidden_layers": 12,
         "patch_size": 16,
         "problem_type": "single_label_classification",
-        "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.31.0"
+        "qkv_bias": true
       }
     }
   },

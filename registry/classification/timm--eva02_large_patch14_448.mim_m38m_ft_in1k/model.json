@@ -1,58 +1,46 @@
 {
+  "network": {
+    "type": "timm",
+    "kwargs": {
+      "name": "eva02_large_patch14_448.mim_m38m_ft_in1k",
+      "num_classes": 1000
+    }
+  },
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "b9c3383c9c36765fd2a1cca4ace182b3c7ca219b2b32d0e94953353796be4b30"
-  },
-  "network": {
-    "type": "paired_timm",
-    "kwargs": {
-      "name": "eva02_large_patch14_448",
-      "num_classes": 1000,
-      "pretrained_cfg": {
-        "tag": "mim_m38m_ft_in1k",
-        "custom_load": false,
-        "input_size": [
-          3,
-          448,
-          448
-        ],
-        "fixed_input_size": true,
-        "interpolation": "bicubic",
-        "crop_pct": 1.0,
-        "crop_mode": "center",
-        "mean": [
-          0.48145466,
-          0.4578275,
-          0.40821073
-        ],
-        "std": [
-          0.26862954,
-          0.26130258,
-          0.27577711
-        ],
-        "num_classes": 1000,
-        "pool_size": null,
-        "first_conv": "patch_embed.proj",
-        "classifier": "head",
-        "license": "mit"
-      },
-      "eager": false
-    }
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "timm_eval_transform",
+        "type": "resize",
         "kwargs": {
-          "input_size": [
-            3,
+          "resample": 3,
+          "shortest_edge": 448
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
             448,
             448
           ],
-          "interpolation": "bicubic",
-          "crop_pct": 1.0,
-          "crop_mode": "center",
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
           "mean": [
             0.48145466,
             0.4578275,
@@ -62,16 +50,14 @@
             0.26862954,
             0.26130258,
             0.27577711
-          ]
+          ],
+          "axis": 0
         }
       }
     ]
   },
   "forward": {},
   "postprocess": [
-    {
-      "type": "softmax"
-    },
     {
       "type": "topk"
     }

@@ -1,13 +1,8 @@
 {
-  "checkpoint": {
-    "type": "torch",
-    "file": "pytorch_model.bin"
-  },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "AutoTrain",
         "architectures": [
           "SwinForImageClassification"
         ],
@@ -40,20 +35,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "Bread": "0",
-          "Dairy": "1",
-          "Dessert": "2",
-          "Egg": "3",
-          "Fried Food": "4",
-          "Fruit": "5",
-          "Meat": "6",
-          "Noodles": "7",
-          "Rice": "8",
-          "Seafood": "9",
-          "Soup": "10",
-          "Vegetable": "11"
-        },
         "layer_norm_eps": 1e-05,
         "max_length": 128,
         "mlp_ratio": 4.0,
@@ -71,47 +52,56 @@
         "path_norm": true,
         "problem_type": "single_label_classification",
         "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.25.1",
         "use_absolute_embeddings": false,
-        "window_size": 7,
-        "_attn_implementation": "eager"
+        "window_size": 7
       }
     },
     "recomputed_indices": [
-      "relative_position_index"
-    ],
-    "recomputed_indices_match": "search"
+      "relative_position_index",
+      "relative_coords_table"
+    ]
+  },
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
   },
   "preprocess": {
-    "pixels": {
-      "type": "hf_image_processor",
-      "processor_class": "ViTImageProcessor",
-      "config": {
-        "_processor_class": null,
-        "image_processor_type": "ViTImageProcessor",
-        "do_resize": true,
-        "do_rescale": true,
-        "do_normalize": true,
-        "size": {
-          "height": 224,
-          "width": 224
-        },
-        "resample": 3,
-        "rescale_factor": 0.00392156862745098,
-        "image_mean": [
-          0.485,
-          0.456,
-          0.406
-        ],
-        "image_std": [
-          0.229,
-          0.224,
-          0.225
-        ],
-        "do_convert_rgb": null
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 3
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
-    }
+    ]
   },
   "forward": {
     "input_field": "pixel_values"
@@ -122,6 +112,9 @@
       "kwargs": {
         "field": "logits"
       }
+    },
+    {
+      "type": "softmax"
     },
     {
       "type": "topk"

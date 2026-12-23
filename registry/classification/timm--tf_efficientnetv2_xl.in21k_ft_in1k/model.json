@@ -1,15 +1,14 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "e55f5efe2d3abee225c4c51cc4890cd14c0fd402437141d80723d32b7dd3d4df"
-  },
   "network": {
     "type": "timm",
     "kwargs": {
       "name": "tf_efficientnetv2_xl.in21k_ft_in1k",
       "num_classes": 1000
     }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
@@ -21,6 +20,16 @@
             384,
             384
           ]
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "rounding": "nearest"
         }
       },
       {

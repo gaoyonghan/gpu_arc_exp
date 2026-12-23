@@ -1,14 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "ea20afe82d494f3673e7b92d4331094bcad47853eb7c7e0ce126438af47de52c"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "google/vit-base-patch16-224-in21k",
         "architectures": [
           "ViTForImageClassification"
         ],
@@ -108,94 +106,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "alien": "0",
-          "angel": "1",
-          "antelope": "2",
-          "ape": "3",
-          "badger": "4",
-          "bat_pony": "5",
-          "bear": "6",
-          "bird": "7",
-          "braixen": "8",
-          "cattle": "9",
-          "centaur": "10",
-          "chicken": "11",
-          "chipmunk": "12",
-          "coyote": "13",
-          "cyborg": "14",
-          "cyclops": "15",
-          "deer": "16",
-          "demon": "17",
-          "dinosaur": "18",
-          "dolphin": "19",
-          "donkey": "20",
-          "dragon": "21",
-          "eevee": "22",
-          "elf": "23",
-          "fairy": "24",
-          "feline": "25",
-          "fish": "26",
-          "flareon": "27",
-          "fox": "28",
-          "frog": "29",
-          "gazelle": "30",
-          "ghost": "31",
-          "giraffe": "32",
-          "glaceon": "33",
-          "goat": "34",
-          "gryphon": "35",
-          "hamster": "36",
-          "hedgehog": "37",
-          "horse": "38",
-          "human": "39",
-          "husky": "40",
-          "hyena": "41",
-          "imp": "42",
-          "jackal": "43",
-          "jaguar": "44",
-          "jolteon": "45",
-          "kangaroo": "46",
-          "kobold": "47",
-          "lemur": "48",
-          "lion": "49",
-          "lizard": "50",
-          "lucario": "51",
-          "meerkat": "52",
-          "mollusk": "53",
-          "monkey": "54",
-          "monster": "55",
-          "mouse": "56",
-          "otter": "57",
-          "pegasus": "58",
-          "pikachu": "59",
-          "pony": "60",
-          "rabbit": "61",
-          "raccoon": "62",
-          "rat": "63",
-          "reindeer": "64",
-          "renamon": "65",
-          "robot": "66",
-          "rodent": "67",
-          "satyr": "68",
-          "sergal": "69",
-          "shark": "70",
-          "sheep": "71",
-          "sheepdog": "72",
-          "skunk": "73",
-          "snake": "74",
-          "sylveon": "75",
-          "tiger": "76",
-          "troll": "77",
-          "turtle": "78",
-          "umbreon": "79",
-          "unicorn": "80",
-          "vaporeon": "81",
-          "weasel": "82",
-          "werewolf": "83",
-          "wolf": "84",
-          "yoshi": "85"
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -203,15 +113,50 @@
         "num_hidden_layers": 12,
         "patch_size": 16,
         "problem_type": "single_label_classification",
-        "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.28.1"
+        "qkv_bias": true
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
     ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -221,16 +166,7 @@
       }
     },
     {
-      "type": "softmax"
-    },
-    {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {
-    "type": "vit"
-  },
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

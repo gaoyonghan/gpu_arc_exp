@@ -1,12 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "bc4ff0cbe9d042bad162b4992d80dcb0c56791e81dbc105f7f8a588826cdd2cd"
+    "file": "model.safetensors"
   },
   "network": {
-    "type": "mambavision",
+    "type": "local_auto_network",
     "kwargs": {
+      "model_class": "modeling_mambavision.MambaVisionModelForImageClassification",
       "config": {
         "architectures": [
           "MambaVisionModelForImageClassification"
@@ -1066,7 +1066,7 @@
       {
         "type": "resize",
         "kwargs": {
-          "resample": 3,
+          "resample": 2,
           "shortest_edge": 224
         }
       },

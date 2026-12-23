@@ -1,14 +1,8 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "94eda60d0f0fdb5b8d497bd897c1927a3d5fb80a783c77726414926d330656be"
-  },
   "network": {
-    "type": "paired_timm",
+    "type": "timm",
     "kwargs": {
       "name": "eva02_large_patch14_clip_336",
-      "num_classes": 10000,
       "pretrained_cfg": {
         "tag": "merged2b",
         "custom_load": false,
@@ -37,22 +31,44 @@
         "classifier": "head",
         "license": "mit"
       },
-      "eager": true
+      "num_classes": 10000
     }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "timm_eval_transform",
+        "type": "resize",
         "kwargs": {
-          "input_size": [
-            3,
+          "shortest_edge": 336,
+          "resample": 3
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
             336,
             336
           ],
-          "interpolation": "bicubic",
-          "crop_pct": 1.0,
-          "crop_mode": "center",
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
           "mean": [
             0.48145466,
             0.4578275,
@@ -62,7 +78,8 @@
             0.26862954,
             0.26130258,
             0.27577711
-          ]
+          ],
+          "axis": 0
         }
       }
     ]

@@ -1,16 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "942c80713e2e31cb1cb6340fa27d6a20e83f9d6ac6a80acbffe50edfd50e0328"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "architectures": [
-          "MobileNetV2ForImageClassification"
-        ],
         "classifier_dropout": 0.2,
         "classifier_dropout_prob": 0.8,
         "depth_divisible_by": 8,
@@ -144,128 +140,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "Affenpinscher": "100",
-          "Afghan Hound": "9",
-          "African Hunting Dog": "119",
-          "Airedale": "40",
-          "American Staffordshire Terrier": "29",
-          "Appenzeller": "89",
-          "Australian Terrier": "42",
-          "Basenji": "101",
-          "Basset": "10",
-          "Beagle": "11",
-          "Bedlington Terrier": "30",
-          "Bernese Mountain Dog": "88",
-          "Black-And-Tan Coonhound": "14",
-          "Blenheim Spaniel": "5",
-          "Bloodhound": "12",
-          "Bluetick": "13",
-          "Border Collie": "81",
-          "Border Terrier": "31",
-          "Borzoi": "18",
-          "Boston Bull": "44",
-          "Bouvier Des Flandres": "82",
-          "Boxer": "91",
-          "Brabancon Griffon": "110",
-          "Briard": "75",
-          "Brittany Spaniel": "64",
-          "Bull Mastiff": "92",
-          "Cairn": "41",
-          "Cardigan": "112",
-          "Chesapeake Bay Retriever": "58",
-          "Chihuahua": "0",
-          "Chow": "108",
-          "Clumber": "65",
-          "Cocker Spaniel": "68",
-          "Collie": "80",
-          "Curly-Coated Retriever": "55",
-          "Dandie Dinmont": "43",
-          "Dhole": "118",
-          "Dingo": "117",
-          "Doberman": "85",
-          "English Foxhound": "16",
-          "English Setter": "61",
-          "English Springer": "66",
-          "Entlebucher": "90",
-          "Eskimo Dog": "97",
-          "Flat-Coated Retriever": "54",
-          "French Bulldog": "94",
-          "German Shepherd": "84",
-          "German Short-Haired Pointer": "59",
-          "Giant Schnauzer": "46",
-          "Golden Retriever": "56",
-          "Gordon Setter": "63",
-          "Great Dane": "95",
-          "Great Pyrenees": "105",
-          "Greater Swiss Mountain Dog": "87",
-          "Groenendael": "73",
-          "Ibizan Hound": "22",
-          "Irish Setter": "62",
-          "Irish Terrier": "33",
-          "Irish Water Spaniel": "70",
-          "Irish Wolfhound": "19",
-          "Italian Greyhound": "20",
-          "Japanese Spaniel": "1",
-          "Keeshond": "109",
-          "Kelpie": "76",
-          "Kerry Blue Terrier": "32",
-          "Komondor": "77",
-          "Kuvasz": "71",
-          "Labrador Retriever": "57",
-          "Lakeland Terrier": "38",
-          "Leonberg": "103",
-          "Lhasa": "53",
-          "Malamute": "98",
-          "Malinois": "74",
-          "Maltese Dog": "2",
-          "Mexican Hairless": "116",
-          "Miniature Pinscher": "86",
-          "Miniature Poodle": "114",
-          "Miniature Schnauzer": "45",
-          "Newfoundland": "104",
-          "Norfolk Terrier": "34",
-          "Norwegian Elkhound": "23",
-          "Norwich Terrier": "35",
-          "Old English Sheepdog": "78",
-          "Otterhound": "24",
-          "Papillon": "6",
-          "Pekinese": "3",
-          "Pembroke": "111",
-          "Pomeranian": "107",
-          "Pug": "102",
-          "Redbone": "17",
-          "Rhodesian Ridgeback": "8",
-          "Rottweiler": "83",
-          "Saint Bernard": "96",
-          "Saluki": "25",
-          "Samoyed": "106",
-          "Schipperke": "72",
-          "Scotch Terrier": "48",
-          "Scottish Deerhound": "26",
-          "Sealyham Terrier": "39",
-          "Shetland Sheepdog": "79",
-          "Shih-Tzu": "4",
-          "Siberian Husky": "99",
-          "Silky Terrier": "50",
-          "Soft-Coated Wheaten Terrier": "51",
-          "Staffordshire Bullterrier": "28",
-          "Standard Poodle": "115",
-          "Standard Schnauzer": "47",
-          "Sussex Spaniel": "69",
-          "Tibetan Mastiff": "93",
-          "Tibetan Terrier": "49",
-          "Toy Poodle": "113",
-          "Toy Terrier": "7",
-          "Vizsla": "60",
-          "Walker Hound": "15",
-          "Weimaraner": "27",
-          "Welsh Springer Spaniel": "67",
-          "West Highland White Terrier": "52",
-          "Whippet": "21",
-          "Wire-Haired Fox Terrier": "37",
-          "Yorkshire Terrier": "36"
-        },
         "layer_norm_eps": 1e-05,
         "min_depth": 8,
         "model_type": "mobilenet_v2",
@@ -274,15 +148,60 @@
         "problem_type": "single_label_classification",
         "semantic_loss_ignore_index": 255,
         "tf_padding": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.55.0",
         "width_mult": 1.0
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
     ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -292,16 +211,7 @@
       }
     },
     {
-      "type": "softmax"
-    },
-    {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {
-    "type": "mobilenet_v2"
-  },
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

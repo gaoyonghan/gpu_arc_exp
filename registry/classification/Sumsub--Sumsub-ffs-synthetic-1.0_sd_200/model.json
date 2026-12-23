@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "diffusions200M.pt",
-    "sha256": "24e79ec2325e489dd83ca60f52e04aa214fdee81463b47e150ff09072c627169"
+    "file": "diffusions200M.pt"
   },
   "network": {
     "type": "named_sequential",
@@ -27,10 +26,7 @@
                 }
               },
               {
-                "type": "relu",
-                "kwargs": {
-                  "inplace": true
-                }
+                "type": "relu"
               },
               {
                 "type": "linear",
@@ -99,7 +95,10 @@
       }
     },
     {
-      "type": "topk"
+      "type": "topk",
+      "kwargs": {
+        "k": 2
+      }
     }
   ]
 }

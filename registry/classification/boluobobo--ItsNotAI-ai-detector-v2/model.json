@@ -1,108 +1,143 @@
 {
   "checkpoint": {
-    "type": "safetensors",
-    "file": "itsnotai.safetensors",
-    "sha256": "c60dedd1349689cf3d79f7a37d04a595c1a630e92a78da2e48cf9c2899be7308"
-  },
-  "network": {
-    "type": "itsnotai",
-    "kwargs": {
-      "config": {
-        "add_fpn": false,
-        "architectures": [
-          "BeitForImageClassification"
-        ],
-        "attention_probs_dropout_prob": 0.0,
-        "auxiliary_channels": 256,
-        "auxiliary_concat_input": false,
-        "auxiliary_loss_weight": 0.4,
-        "auxiliary_num_convs": 1,
-        "drop_path_rate": 0.1,
-        "dtype": "float32",
-        "hidden_act": "gelu",
-        "hidden_dropout_prob": 0.0,
-        "hidden_size": 1024,
-        "id2label": {
-          "0": "LABEL_0",
-          "1": "LABEL_1",
-          "2": "LABEL_2",
-          "3": "LABEL_3"
-        },
-        "image_size": 224,
-        "initializer_range": 0.02,
-        "intermediate_size": 4096,
-        "label2id": {
-          "LABEL_0": 0,
-          "LABEL_1": 1,
-          "LABEL_2": 2,
-          "LABEL_3": 3
-        },
-        "layer_norm_eps": 1e-12,
-        "layer_scale_init_value": 0.1,
-        "model_type": "beit",
-        "num_attention_heads": 16,
-        "num_channels": 3,
-        "num_hidden_layers": 24,
-        "out_features": [
-          "stage24"
-        ],
-        "out_indices": [
-          24
-        ],
-        "patch_size": 16,
-        "pool_scales": [
-          1,
-          2,
-          3,
-          6
-        ],
-        "reshape_hidden_states": true,
-        "semantic_loss_ignore_index": 255,
-        "stage_names": [
-          "stem",
-          "stage1",
-          "stage2",
-          "stage3",
-          "stage4",
-          "stage5",
-          "stage6",
-          "stage7",
-          "stage8",
-          "stage9",
-          "stage10",
-          "stage11",
-          "stage12",
-          "stage13",
-          "stage14",
-          "stage15",
-          "stage16",
-          "stage17",
-          "stage18",
-          "stage19",
-          "stage20",
-          "stage21",
-          "stage22",
-          "stage23",
-          "stage24"
-        ],
-        "transformers_version": "4.57.6",
-        "use_absolute_position_embeddings": false,
-        "use_auxiliary_head": true,
-        "use_mask_token": false,
-        "use_mean_pooling": true,
-        "use_relative_position_bias": true,
-        "use_shared_relative_position_bias": false,
-        "vocab_size": 8192
+    "type": "grouped",
+    "parts": {
+      "network.": {
+        "type": "safetensors",
+        "file": "model.safetensors"
+      },
+      "binary.": {
+        "type": "torch",
+        "file": "binary_head.pt"
       }
     }
   },
-  "hf_image_processor": {
-    "type": "auto"
+  "network": {
+    "encoder": {
+      "type": "hf_classifier",
+      "kwargs": {
+        "config": {
+          "add_fpn": false,
+          "attention_probs_dropout_prob": 0.0,
+          "auxiliary_channels": 256,
+          "auxiliary_concat_input": false,
+          "auxiliary_loss_weight": 0.4,
+          "auxiliary_num_convs": 1,
+          "drop_path_rate": 0.1,
+          "dtype": "float32",
+          "hidden_act": "gelu",
+          "hidden_dropout_prob": 0.0,
+          "hidden_size": 1024,
+          "image_size": 224,
+          "initializer_range": 0.02,
+          "intermediate_size": 4096,
+          "layer_norm_eps": 1e-12,
+          "layer_scale_init_value": 0.1,
+          "model_type": "beit",
+          "num_attention_heads": 16,
+          "num_channels": 3,
+          "num_hidden_layers": 24,
+          "patch_size": 16,
+          "pool_scales": [
+            1,
+            2,
+            3,
+            6
+          ],
+          "reshape_hidden_states": true,
+          "semantic_loss_ignore_index": 255,
+          "use_absolute_position_embeddings": false,
+          "use_auxiliary_head": true,
+          "use_mask_token": false,
+          "use_mean_pooling": true,
+          "use_relative_position_bias": true,
+          "use_shared_relative_position_bias": false,
+          "vocab_size": 8192,
+          "num_labels": 4
+        }
+      },
+      "weights_prefix": "network.",
+      "rename_prefixes": [
+        [
+          "classifier.1.",
+          "classifier."
+        ]
+      ]
+    },
+    "feature_module": "beit",
+    "feature_field": "last_hidden_state",
+    "token_index": 0,
+    "heads": {
+      "binary": {
+        "type": "sequential",
+        "kwargs": {
+          "layers": [
+            {
+              "type": "dropout",
+              "kwargs": {
+                "p": 0.1
+              }
+            },
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 1024,
+                "out_features": 2
+              }
+            }
+          ]
+        },
+        "weights_prefix": "binary."
+      }
+    }
   },
-  "forward": {
-    "unpack_inputs": true
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
   },
+  "forward": {},
   "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "binary"
+      }
+    },
     {
       "type": "softmax"
     },

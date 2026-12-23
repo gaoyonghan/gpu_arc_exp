@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "pytorch_model.bin",
-    "sha256": "361ee48b48b1e86ff499c2f29d816180ebfc967ae5744f8bfde97e7d6b15f530"
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "timm",
@@ -20,11 +19,11 @@
       {
         "type": "resize",
         "kwargs": {
+          "resample": 2,
           "size": [
             224,
             224
-          ],
-          "resample": 2
+          ]
         }
       },
       {

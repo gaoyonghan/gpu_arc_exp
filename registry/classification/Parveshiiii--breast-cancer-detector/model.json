@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "62a935c42eed3e5c0377af57db8768475abe1c1fd65bce4fec58319bb294c0d2"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
@@ -25,11 +24,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "benign": 0,
-          "malignant": 1,
-          "normal": 2
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -40,14 +34,50 @@
         "pooler_output_size": 768,
         "problem_type": "single_label_classification",
         "qkv_bias": true,
-        "transformers_version": "5.5.0",
         "use_cache": false
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
     ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -57,14 +87,7 @@
       }
     },
     {
-      "type": "softmax"
-    },
-    {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {},
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

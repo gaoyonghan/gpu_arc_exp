@@ -1,10 +1,11 @@
-import torch
-
+from importlib import import_module
 
 class TorchBackend:
     """Runtime services delegated to the Torch build installed in the environment."""
 
     def __init__(self, device_config):
+        torch = import_module("torch")
+
         # Keep the existing single-device form while allowing an explicit device list.
         if "devices" in device_config and "device" in device_config:
             raise ValueError("Set either runtime.device or runtime.devices, not both")
@@ -18,17 +19,8 @@ class TorchBackend:
         if len(set(names)) != len(names):
             raise ValueError("runtime.devices must not contain duplicates")
 
-        if any(name.split(":", 1)[0] == "mlu" for name in names):
-            try:
-                import torch_mlu  # Registers the MLU device type.
-            except ImportError as error:
-                raise RuntimeError("MLU devices require torch_mlu") from error
-
         self.devices = [torch.device(name) for name in names]
         self.device = self.devices[0]
-        self.warmup_batches = int(device_config.get("warmup_batches", 0))
-        if self.warmup_batches < 0:
-            raise ValueError("runtime.warmup_batches must be nonnegative")
         if len(self.devices) > 1 and any(device.type != "cuda" for device in self.devices):
             raise ValueError("Multiple devices are currently supported only for CUDA devices")
         if self.device.type == "cuda":
@@ -46,7 +38,6 @@ class TorchBackend:
                     f"Configured CUDA devices {names}, but Torch reports {device_count} device(s)"
                 )
             self.device_ids = indices
-
         elif self.device.type == "mlu":
             if not torch.mlu.is_available():
                 raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
@@ -64,6 +55,8 @@ class TorchBackend:
 
     def prepare_model(self, model):
         """Place the model on the primary device and parallelize batches when requested."""
+        torch = import_module("torch")
+
         model = model.to(self.device)
         if len(self.device_ids) > 1:
             model = torch.nn.DataParallel(
@@ -77,4 +70,5 @@ class TorchBackend:
         return batch.to(self.device)
 
     def inference_context(self):
+        torch = import_module("torch")
         return torch.inference_mode()

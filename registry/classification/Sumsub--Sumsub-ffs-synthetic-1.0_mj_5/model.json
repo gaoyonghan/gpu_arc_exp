@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "midjourney5M.pt",
-    "sha256": "0ece116e4c8e42c707d46e86574524d9eb1ac4f0e775cc377729a0bb64201e81"
+    "file": "midjourney5M.pt"
   },
   "network": {
     "type": "named_sequential",

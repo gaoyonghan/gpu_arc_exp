@@ -1,14 +1,12 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "pytorch_model.bin",
-    "sha256": "559e9a2275e6f1007f539e0aa91a07dcc1a815a276c9412d05f1fc30bcbbc0af"
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "microsoft/swin-tiny-patch4-window7-224",
         "architectures": [
           "SwinForImageClassification"
         ],
@@ -31,10 +29,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "no_safe": 0,
-          "safe": 1
-        },
         "layer_norm_eps": 1e-05,
         "mlp_ratio": 4.0,
         "model_type": "swin",
@@ -63,16 +57,51 @@
           "stage3",
           "stage4"
         ],
-        "torch_dtype": "float32",
-        "transformers_version": "4.33.3",
         "use_absolute_embeddings": false,
         "window_size": 7
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
     ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -82,14 +111,7 @@
       }
     },
     {
-      "type": "softmax"
-    },
-    {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {},
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "2f3fb992618c00c6ba8988abda89b0fc860950e3f06ece1831d2ca3314ec5959"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "timm",
@@ -59,6 +58,9 @@
   },
   "forward": {},
   "postprocess": [
+    {
+      "type": "softmax"
+    },
     {
       "type": "topk"
     }

@@ -1,0 +1,54 @@
+{
+  "checkpoint": {
+    "type": "verified_module",
+    "file": "TrapperAI-v02.2024-YOLOv8-m.pt",
+    "module_key": "ema",
+    "sha256": "3197239e7f2cd28773f99d29785a71a5682b88f4cac2487df81b75615d4d3109"
+  },
+  "network": {
+    "type": "serialized_module"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "batch_letterbox",
+        "kwargs": {
+          "size": 1024,
+          "stride": 32
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": 0
+      }
+    },
+    {
+      "type": "suppress_dense_boxes",
+      "kwargs": {
+        "confidence": 0.25,
+        "iou": 0.7,
+        "num_classes": 18
+      }
+    },
+    {
+      "type": "best_detection",
+      "kwargs": {
+        "empty_class": -1
+      }
+    }
+  ]
+}

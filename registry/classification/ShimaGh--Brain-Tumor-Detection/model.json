@@ -1,17 +1,13 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "d8b97294cb1e3cf6ff22a45168ad0e8c1d7d8fa17a2d344aa5d584241d4859c6"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
         "_name_or_path": "microsoft/swin-base-patch4-window7-224",
-        "architectures": [
-          "SwinForImageClassification"
-        ],
         "attention_probs_dropout_prob": 0.0,
         "depths": [
           2,
@@ -31,10 +27,6 @@
         },
         "image_size": 224,
         "initializer_range": 0.02,
-        "label2id": {
-          "0": "0",
-          "1": "1"
-        },
         "layer_norm_eps": 1e-05,
         "mlp_ratio": 4.0,
         "model_type": "swin",
@@ -63,16 +55,56 @@
           "stage3",
           "stage4"
         ],
-        "torch_dtype": "float32",
-        "transformers_version": "4.35.2",
         "use_absolute_embeddings": false,
         "window_size": 7
       }
     },
     "recomputed_indices": [
       "relative_position_index",
-      "attention_bias_idxs"
+      "relative_coords_table"
     ]
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -82,14 +114,7 @@
       }
     },
     {
-      "type": "softmax"
-    },
-    {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {},
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

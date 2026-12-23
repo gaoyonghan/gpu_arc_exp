@@ -1,23 +1,33 @@
 {
-  "checkpoint": {
-    "type": "verified_yolov8_classifier",
-    "file": "best.pt",
-    "sha256": "d6ad1d125ada51cf94c233a5f6596c97250136ae61acf4b9dcbf8841604161e6",
-    "labels": [
-      "NORMAL",
-      "PNEUMONIA"
-    ],
-    "vendor_manifest_sha256": "5e982cd6040900fb0fba2b052cd61d6f9e473a98d170b429e1465b68b926aa5d"
-  },
   "network": {
     "type": "serialized_module"
+  },
+  "checkpoint": {
+    "type": "verified_module",
+    "file": "best.pt",
+    "sha256": "d6ad1d125ada51cf94c233a5f6596c97250136ae61acf4b9dcbf8841604161e6",
+    "module_key": "model",
+    "legacy_ultralytics": true
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "square_crop_resize",
+        "type": "center_crop_aspect",
         "kwargs": {
-          "size": 224
+          "size": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "type": "resize_opencv",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "interpolation": "bilinear"
         }
       },
       {
@@ -50,7 +60,16 @@
   "forward": {},
   "postprocess": [
     {
-      "type": "topk"
+      "type": "select_output",
+      "kwargs": {
+        "field": 1
+      }
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 2
+      }
     }
   ]
 }

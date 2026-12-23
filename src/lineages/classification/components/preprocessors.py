@@ -1,18 +1,29 @@
 """Per-image transforms. Sizes in recipes are [height, width]."""
 from functools import partial
+from importlib import import_module
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from PIL import Image
 from torchvision.transforms import functional as tv
 
-from .yolov8_legacy import square_crop_resize
+
+def resize_opencv(image, size, interpolation):
+    cv2 = import_module("cv2")
+
+    modes = {'bilinear': cv2.INTER_LINEAR, 'bicubic': cv2.INTER_CUBIC, 'area': cv2.INTER_AREA}
+    return cv2.resize(np.asarray(image), tuple(reversed(size)), interpolation=modes[interpolation])
 
 
-def resize(image, resample, size=None, shortest_edge=None, layout=None):
+def resize(image, resample, size=None, shortest_edge=None, layout=None, use_v2=False):
     if layout == 'chw':
-        return tv.resize(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
-                         tv.InterpolationMode(Image.Resampling(resample).name.lower()), antialias=True).numpy()
+        tv2 = import_module("torchvision.transforms.v2.functional")
+
+        resize_fn = tv2.resize if use_v2 else tv.resize
+        mode = tv.InterpolationMode(Image.Resampling(resample).name.lower())
+        return resize_fn(torch.from_numpy(np.ascontiguousarray(image)), size or shortest_edge,
+                             mode, antialias=True).numpy()
     if isinstance(image, np.ndarray):
         image = Image.fromarray(np.ascontiguousarray(image))
     if shortest_edge is not None:
@@ -21,7 +32,46 @@ def resize(image, resample, size=None, shortest_edge=None, layout=None):
     return image.resize((size[1], size[0]), Image.Resampling(resample))
 
 
-def center_crop(image, size, rounding="floor", layout=None):
+def batch_letterbox(images, size, stride, rect=True):
+    """Stride padding is possible only when the batch has a common shape."""
+    LetterBox = import_module("ultralytics.data.augment").LetterBox
+
+    auto = rect and len({im.size for im in images}) == 1
+    transform = LetterBox(new_shape=(size, size), auto=auto, stride=stride)
+    return [transform(image=np.asarray(im)) for im in images]
+
+
+BATCH_OPERATIONS = {"batch_letterbox": batch_letterbox}
+
+
+def fit_long_edge(image, size, resample, rounding=None):
+    if rounding is not None:
+        quantize = {'nearest': round, 'floor': int}[rounding]
+        scale = size / max(image.size)
+        wh = tuple(max(1, quantize(side * scale)) for side in image.size)
+        return image.resize(wh, Image.Resampling(resample))
+    ratio = image.width / image.height
+    wh = (size, max(1, int(size / ratio))) if ratio > 1 else (max(1, int(size * ratio)), size)
+    return image.resize(wh, Image.Resampling(resample))
+
+
+def pad_square(image, color, size=None):
+    side = size or max(image.size)
+    if side < max(image.size):
+        raise ValueError("Padding canvas is smaller than the image")
+    canvas = Image.new(image.mode, (side, side), tuple(color))
+    canvas.paste(image, ((side - image.width) // 2, (side - image.height) // 2))
+    return canvas
+
+
+def center_crop(image, size, rounding="floor", layout=None, allow_padding=True):
+    if not allow_padding:
+        if isinstance(image, np.ndarray):
+            h, w = image.shape[-2:] if layout == 'chw' else image.shape[:2]
+        else:
+            w, h = image.size
+        if h < size[0] or w < size[1]:
+            raise ValueError(f'Crop {size} exceeds image size {[h, w]}')
     if isinstance(image, np.ndarray):
         channels_last = image.ndim == 3 and layout != 'chw'
         array = np.moveaxis(image, -1, 0) if channels_last else image
@@ -42,13 +92,22 @@ def center_crop(image, size, rounding="floor", layout=None):
     return image.crop((x, y, x + w, y + h))
 
 
-def letterbox(image, size):
-    scale = size / max(image.size)
-    width, height = (max(1, int(side * scale)) for side in image.size)
-    resized = image.resize((width, height), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", (size, size))
-    canvas.paste(resized, ((size - width) // 2, (size - height) // 2))
-    return canvas
+def center_crop_aspect(image, size):
+    """Crop to a target aspect ratio, truncating scaled dimensions before centering."""
+    h, w = size
+    scale = min(image.width / w, image.height / h)
+    return center_crop(image, (int(h * scale), int(w * scale)))
+
+
+def resize_tensor(pixels, size, mode, align_corners=None, padding_mode="reflection"):
+    """Resize CHW floats with area pooling or an identity affine sampling grid."""
+    batch = torch.from_numpy(np.ascontiguousarray(pixels))[None]
+    if mode == "area":
+        return F.interpolate(batch, size=size, mode=mode)[0].numpy()
+    theta = torch.eye(2, 3, dtype=batch.dtype)[None]
+    grid = F.affine_grid(theta, (*batch.shape[:2], *size), align_corners=align_corners)
+    return F.grid_sample(batch, grid, mode=mode, padding_mode=padding_mode,
+                         align_corners=align_corners)[0].numpy()
 
 
 def relative_center_crop(image, fraction):
@@ -87,9 +146,10 @@ def to_chw(pixels):
 
 
 OPERATIONS = {
-    "square_crop_resize": square_crop_resize,
-    "resize": resize, "letterbox": letterbox, "center_crop": center_crop,
-    "relative_center_crop": relative_center_crop,
+    "center_crop_aspect": center_crop_aspect, "resize_tensor": resize_tensor,
+    "contiguous": np.ascontiguousarray,
+    "fit_long_edge": fit_long_edge, "pad_square": pad_square,
+    "resize_opencv": resize_opencv, "resize": resize, "center_crop": center_crop, "relative_center_crop": relative_center_crop,
     "conditional_crop_resize": conditional_crop_resize, "rescale": rescale, "normalize": normalize,
     "rescale_normalize_fused": fused_normalize, "to_chw": to_chw,
     "ensure_rgb": lambda im: im.convert("RGB"), "convert_gray": lambda im: im.convert("L"),
@@ -100,19 +160,16 @@ OPERATIONS = {
 
 
 def build_preprocessor(steps):
-    if isinstance(steps, dict):
-        if steps["type"] == "hf_image_processor":
-            import transformers
-            processor = getattr(transformers, steps["processor_class"]).from_dict(steps["config"])
-            return lambda images: processor(images=images, return_tensors="pt")["pixel_values"]
-        if steps["type"] == "timm_image_transform":
-            from timm.data import create_transform
-            transform = create_transform(**steps["config"], is_training=False)
-            return lambda images: torch.stack([transform(image) for image in images])
-        raise ValueError(f"Unknown batch preprocessor: {steps['type']}")
+    batch_transform = None
+    if steps and steps[0]['type'] in BATCH_OPERATIONS:
+        first, *steps = steps
+        if first.get('enabled', True):
+            batch_transform = partial(BATCH_OPERATIONS[first['type']], **first.get('kwargs', {}))
     operations = [partial(OPERATIONS[s['type']], **s.get('kwargs', {})) for s in steps if s.get('enabled', True)]
 
     def prepare(images):
+        if batch_transform is not None:
+            images = batch_transform(images)
         batch = []
         for image in images:
             pixels = image
@@ -120,68 +177,5 @@ def build_preprocessor(steps):
                 pixels = operation(pixels)
             batch.append(pixels)
         return torch.from_numpy(np.stack(batch))
-
-    return prepare
-
-
-
-def build_transform_preprocessor(transform, runtime):
-    """Apply an image transform and move the batch to the runtime device."""
-    def prepare(images):
-        return runtime.move_batch(torch.stack([transform(image) for image in images]))
-
-    return prepare
-
-
-def build_hf_image_preprocessor(directory, runtime, options):
-    """Apply the model's local Hugging Face processor and transfer its tensors."""
-    from transformers import AutoImageProcessor, MobileNetV2ImageProcessor, ViTImageProcessor
-
-    options = dict(options)
-    processor_types = {
-        "auto": AutoImageProcessor,
-        "mobilenet_v2": MobileNetV2ImageProcessor,
-        "vit": ViTImageProcessor,
-    }
-    processor_type = processor_types[options.pop("type", "auto")]
-    processor = processor_type.from_pretrained(
-        directory, local_files_only=True, **options,
-    )
-
-    def prepare(images):
-        inputs = processor(images=images, return_tensors="pt")
-        return {name: runtime.move_batch(value) for name, value in inputs.items()}
-
-    return prepare
-
-
-def build_naflex_preprocessor(runtime, options):
-    """Build timm patch batches with aspect ratio and padding masks for NaFlexViT."""
-    from timm.data import create_naflex_loader
-
-    class ImageBatch:
-        def __init__(self, images):
-            self.images = images
-            self.transform = None
-
-        def __len__(self):
-            return len(self.images)
-
-        def __getitem__(self, index):
-            return self.transform(self.images[index]), 0
-
-    def prepare(images):
-        loader = create_naflex_loader(
-            ImageBatch(images),
-            batch_size=len(images),
-            num_workers=0,
-            is_training=False,
-            use_prefetcher=True,
-            pin_memory=runtime.device.type == "cuda",
-            device=runtime.device,
-            **options,
-        )
-        (inputs, _), = loader
-        return inputs
 
     return prepare

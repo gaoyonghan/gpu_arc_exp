@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "15aa0157ed85e3772270d99f87476a385401049f3836b6633ddf751cc8a58127"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",

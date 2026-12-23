@@ -13,18 +13,12 @@ def load_model(spec, model_path, runtime, build_network):
     model = build_network(spec['network'], weights, model_path)
     if weights:
         raise ValueError(f'Unconsumed checkpoint tensors: {list(weights)[:8]}')
-    return runtime.prepare_model(model.eval())
+    # Some networks materialize device-specific attention caches in eval().
+    return runtime.prepare_model(model).eval()
 
 
-def build_batch_preprocessor(spec, runtime, model_path=None):
-    transforms = {}
-    for name, steps in spec['preprocess'].items():
-        if len(steps) == 1 and steps[0]['type'] in ('hf_processor', 'timm_eval_transform', 'apple_aim_transform'):
-            from .components.paired_classifiers import build_native_transform
-
-            transforms[name] = build_native_transform(steps[0], model_path)
-        else:
-            transforms[name] = build_preprocessor(steps)
+def build_batch_preprocessor(spec, runtime):
+    transforms = {name: build_preprocessor(steps) for name, steps in spec['preprocess'].items()}
     unpack_single = spec['forward'].get('unpack_single', True)
 
     def prepare(images):

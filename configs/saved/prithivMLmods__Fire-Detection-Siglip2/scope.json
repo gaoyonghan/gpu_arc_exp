@@ -1,9 +1,0 @@
-{
-  "expected": 759,
-  "native_classes": 3,
-  "matched_classes": 3,
-  "note": "SmokeFire test from the reference project; a substitute benchmark.",
-  "k": 3,
-  "checkpoint_revision": "f38f6d8d9f8f46cf4c030d5e72fd31589f06daae",
-  "checkpoint_sha256": "3864c1889833e422ba729ec7c73886806e8964e13d324921f6da3227e31210b3"
-}

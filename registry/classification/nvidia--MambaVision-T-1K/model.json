@@ -1,11 +1,8 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors"
-  },
   "network": {
-    "type": "mambavision",
+    "type": "local_auto_network",
     "kwargs": {
+      "model_class": "modeling_mambavision.MambaVisionModelForImageClassification",
       "config": {
         "architectures": [
           "MambaVisionModelForImageClassification"
@@ -1059,30 +1056,55 @@
       }
     }
   },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
   "preprocess": {
-    "pixels": {
-      "type": "timm_image_transform",
-      "config": {
-        "input_size": [
-          3,
-          224,
-          224
-        ],
-        "interpolation": "bicubic",
-        "mean": [
-          0.485,
-          0.456,
-          0.406
-        ],
-        "std": [
-          0.229,
-          0.224,
-          0.225
-        ],
-        "crop_pct": 1.0,
-        "crop_mode": "center"
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "shortest_edge": 224,
+          "resample": 3
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
       }
-    }
+    ]
   },
   "forward": {},
   "postprocess": [

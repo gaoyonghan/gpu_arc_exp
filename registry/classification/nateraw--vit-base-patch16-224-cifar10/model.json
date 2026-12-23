@@ -1,30 +1,77 @@
 {
   "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "023d3a73dda8033904073b7cffd703048c2427afbe200ee1966e42f568c4f0e4",
-      "preprocessor_config.json": "90d1ae427c27d2b9dcb01f6a62ba96aa67aac2de1697c59cd212055b5035c4a2",
-      "pytorch_model.bin": "5888ea39698a0fe8bb8ddeb8b41aa0d62e26585bcfc119948be1999d1fc49698"
-    },
-    "file": "pytorch_model.bin",
-    "constructor": "AutoModelForImageClassification",
-    "model_kwargs": {
-      "attn_implementation": "eager"
-    }
+    "type": "torch",
+    "file": "pytorch_model.bin"
   },
   "network": {
-    "type": "serialized_module"
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "google/vit-base-patch16-224-in21k",
+        "attention_probs_dropout_prob": 0.0,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "airplane",
+          "1": "automobile",
+          "2": "bird",
+          "3": "cat",
+          "4": "deer",
+          "5": "dog",
+          "6": "frog",
+          "7": "horse",
+          "8": "ship",
+          "9": "truck"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16
+      }
+    }
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_processor",
+        "type": "resize",
         "kwargs": {
-          "constructor": "AutoImageProcessor",
-          "options": {
-            "use_fast": false
-          }
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
         }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
@@ -37,9 +84,6 @@
       "kwargs": {
         "field": "logits"
       }
-    },
-    {
-      "type": "softmax"
     },
     {
       "type": "topk"

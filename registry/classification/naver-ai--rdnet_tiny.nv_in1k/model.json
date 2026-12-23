@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "pytorch_model.bin",
-    "sha256": "c7e142ab36ed6428c1af98415405b44ba7fb1c4af540a0e20df9fcadd653ab05"
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "timm",

@@ -1,48 +1,178 @@
 {
-  "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "29b9e11501b7e30a2a3dc5daa1eb31eccc263c1550e71ced138bed1ac16754df",
-      "preprocessor_config.json": "1361e1722f3efdfd838109c0bf7dc6487293e6924b15de5b9efa7aa18e50b6f9",
-      "pytorch_model.bin": "bd6cc564dafb45e2d362114617e37ba5e02b9daf22fa536a46d2e01d7365445f"
-    },
-    "file": "pytorch_model.bin",
-    "constructor": "AgeGenderViTModel",
-    "model_kwargs": {
-      "attn_implementation": "eager"
-    }
-  },
   "network": {
-    "type": "serialized_module"
+    "encoder": {
+      "type": "hf_encoder",
+      "kwargs": {
+        "config": {
+          "model_type": "vit",
+          "image_size": 224,
+          "patch_size": 16,
+          "hidden_size": 768,
+          "num_hidden_layers": 12,
+          "num_attention_heads": 12,
+          "intermediate_size": 3072,
+          "layer_norm_eps": 1e-12
+        },
+        "add_pooling_layer": true,
+        "attn_implementation": "eager"
+      },
+      "weights_prefix": "vit."
+    },
+    "heads": {
+      "age": {
+        "type": "sequential",
+        "kwargs": {
+          "layers": [
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 768,
+                "out_features": 256
+              }
+            },
+            {
+              "type": "relu"
+            },
+            {
+              "type": "dropout",
+              "kwargs": {
+                "p": 0.1
+              }
+            },
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 256,
+                "out_features": 64
+              }
+            },
+            {
+              "type": "relu"
+            },
+            {
+              "type": "dropout",
+              "kwargs": {
+                "p": 0.1
+              }
+            },
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 64,
+                "out_features": 1
+              }
+            }
+          ]
+        },
+        "weights_prefix": "age_head."
+      },
+      "gender": {
+        "type": "sequential",
+        "kwargs": {
+          "layers": [
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 768,
+                "out_features": 256
+              }
+            },
+            {
+              "type": "relu"
+            },
+            {
+              "type": "dropout",
+              "kwargs": {
+                "p": 0.1
+              }
+            },
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 256,
+                "out_features": 64
+              }
+            },
+            {
+              "type": "relu"
+            },
+            {
+              "type": "dropout",
+              "kwargs": {
+                "p": 0.1
+              }
+            },
+            {
+              "type": "linear",
+              "kwargs": {
+                "in_features": 64,
+                "out_features": 1
+              }
+            }
+          ]
+        },
+        "weights_prefix": "gender_head."
+      }
+    },
+    "feature_field": "last_hidden_state",
+    "token_index": 0
+  },
+  "checkpoint": {
+    "file": "pytorch_model.bin",
+    "type": "torch",
+    "sha256": "bd6cc564dafb45e2d362114617e37ba5e02b9daf22fa536a46d2e01d7365445f"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_processor",
+        "type": "resize",
         "kwargs": {
-          "constructor": "AutoImageProcessor",
-          "options": {
-            "use_fast": false
-          }
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
         }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "contiguous"
       }
     ]
   },
-  "forward": {
-    "input_field": "pixel_values"
-  },
+  "forward": {},
   "postprocess": [
     {
       "type": "select_output",
       "kwargs": {
-        "field": "logits"
+        "field": "gender"
       }
     },
     {
-      "type": "select_class_score",
-      "kwargs": {
-        "index": 1
-      }
+      "type": "binary_sigmoid"
     },
     {
       "type": "expand_binary"

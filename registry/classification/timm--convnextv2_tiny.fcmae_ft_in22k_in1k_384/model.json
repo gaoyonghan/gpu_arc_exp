@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "8c29149bf72871c265d1402b2cac183412538a1e66eef68d10d57e2f509d8f33"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "timm",

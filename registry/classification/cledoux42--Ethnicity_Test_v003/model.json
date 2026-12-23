@@ -1,30 +1,78 @@
 {
-  "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "733baa428915918a48c606aca580674e7f6f3221d1d9292ddfad1894b6ce392a",
-      "preprocessor_config.json": "482487ee5a54f49ff5884e7cffc5af08bfde23083c80d60106122b0d4502c1e6",
-      "pytorch_model.bin": "c27d3ecd5e7b385e2752f8a069842ac18212a7bde0f20622e526d18d610dd791"
-    },
-    "file": "pytorch_model.bin",
-    "constructor": "AutoModelForImageClassification",
-    "model_kwargs": {
-      "attn_implementation": "eager"
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "african",
+          "1": "asian",
+          "2": "caucasian",
+          "3": "hispanic",
+          "4": "indian"
+        },
+        "image_size": 384,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "max_length": 128,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "padding": "max_length",
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true
+      }
     }
   },
-  "network": {
-    "type": "serialized_module"
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_processor",
+        "type": "resize",
         "kwargs": {
-          "constructor": "AutoImageProcessor",
-          "options": {
-            "use_fast": false
-          }
+          "size": [
+            384,
+            384
+          ],
+          "resample": 2
         }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
@@ -37,9 +85,6 @@
       "kwargs": {
         "field": "logits"
       }
-    },
-    {
-      "type": "softmax"
     },
     {
       "type": "topk"

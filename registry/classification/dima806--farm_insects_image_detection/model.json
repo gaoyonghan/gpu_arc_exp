@@ -1,14 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "b6adf6563a7b1d649bb68bb57b02cc8213804663d2f182b1607d306b54b82dd1"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "dima806/farm_insects_image_detection",
         "architectures": [
           "ViTForImageClassification"
         ],
@@ -37,23 +35,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "Africanized Honey Bees (Killer Bees)": 13,
-          "Aphids": 10,
-          "Armyworms": 6,
-          "Brown Marmorated Stink Bugs": 7,
-          "Cabbage Loopers": 5,
-          "Citrus Canker": 9,
-          "Colorado Potato Beetles": 2,
-          "Corn Borers": 11,
-          "Corn Earworms": 4,
-          "Fall Armyworms": 0,
-          "Fruit Flies": 12,
-          "Spider Mites": 14,
-          "Thrips": 3,
-          "Tomato Hornworms": 8,
-          "Western Corn Rootworms": 1
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -61,30 +42,10 @@
         "num_hidden_layers": 12,
         "patch_size": 16,
         "problem_type": "single_label_classification",
-        "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.38.2"
+        "qkv_bias": true
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
-    ]
-  },
-  "postprocess": [
-    {
-      "type": "select_output",
-      "kwargs": {
-        "field": "logits"
-      }
-    },
-    {
-      "type": "softmax"
-    },
-    {
-      "type": "topk"
     }
-  ],
+  },
   "preprocess": {
     "pixels": [
       {
@@ -96,9 +57,6 @@
             224
           ]
         }
-      },
-      {
-        "type": "to_chw"
       },
       {
         "type": "rescale",
@@ -118,13 +76,26 @@
             0.5,
             0.5,
             0.5
-          ],
-          "axis": 0
+          ]
         }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
   "forward": {
     "input_field": "pixel_values"
-  }
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
 }

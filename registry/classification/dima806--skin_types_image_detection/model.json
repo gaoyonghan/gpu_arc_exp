@@ -1,30 +1,74 @@
 {
-  "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "065421614a82f260660558d109f52cb2edae3ba3d5f36759e095af2027bf9524",
-      "preprocessor_config.json": "ff4f6287fdbe3e1e291b826aa8b7d8e7d7789a1b8a3cc62c817391b5d9e6aa4a",
-      "model.safetensors": "572185743c6be523efcc72b71f12c089cb81baf54525a1831b333544ba47224a"
-    },
-    "file": "model.safetensors",
-    "constructor": "AutoModelForImageClassification",
-    "model_kwargs": {
-      "attn_implementation": "eager"
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "dry",
+          "1": "normal",
+          "2": "oily"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true
+      }
     }
   },
-  "network": {
-    "type": "serialized_module"
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_processor",
+        "type": "resize",
         "kwargs": {
-          "constructor": "AutoImageProcessor",
-          "options": {
-            "use_fast": false
-          }
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
         }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
@@ -37,9 +81,6 @@
       "kwargs": {
         "field": "logits"
       }
-    },
-    {
-      "type": "softmax"
     },
     {
       "type": "topk"

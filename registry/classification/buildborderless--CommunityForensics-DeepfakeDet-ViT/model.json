@@ -1,30 +1,75 @@
 {
-  "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "4b425d089842fecf8f25fc52aa44d09f49607ef89a0e2ff685ced6ec1c70e9b1",
-      "preprocessor_config.json": "d5e70eaba99880a52978157cf4e6ee71502fed9479dd7b659854107e131ee8f6",
-      "model.safetensors": "275ba982236ddd6afddf7131f8133e89f537574b964cf8fa5825b4956d741692"
-    },
-    "file": "model.safetensors",
-    "constructor": "AutoModelForImageClassification",
-    "model_kwargs": {
-      "attn_implementation": "eager"
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 384,
+        "image_size": 384,
+        "initializer_range": 0.02,
+        "input_size": 384,
+        "intermediate_size": 1536,
+        "layer_norm_eps": 1e-06,
+        "model_type": "vit",
+        "num_attention_heads": 6,
+        "num_channels": 3,
+        "num_labels": 1,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "qkv_bias": true
+      }
     }
   },
-  "network": {
-    "type": "serialized_module"
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
       {
-        "type": "hf_processor",
+        "type": "resize",
         "kwargs": {
-          "constructor": "AutoImageProcessor",
-          "options": {
-            "use_fast": false
-          }
+          "shortest_edge": 440,
+          "resample": 3
         }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ]
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
@@ -39,13 +84,7 @@
       }
     },
     {
-      "type": "select_class_score",
-      "kwargs": {
-        "index": 0
-      }
-    },
-    {
-      "type": "sigmoid"
+      "type": "binary_sigmoid"
     },
     {
       "type": "expand_binary"

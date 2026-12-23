@@ -1,14 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "11d60d0db24713901fd72b86723a6724438d46aee34014afb5c575dac3ee7269"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "google/siglip2-base-patch16-224",
         "architectures": [
           "SiglipForImageClassification"
         ],
@@ -25,18 +23,6 @@
           "9": "Trash"
         },
         "initializer_factor": 1.0,
-        "label2id": {
-          "Battery": 0,
-          "Biological": 1,
-          "Cardboard": 2,
-          "Clothes": 3,
-          "Glass": 4,
-          "Metal": 5,
-          "Paper": 6,
-          "Plastic": 7,
-          "Shoes": 8,
-          "Trash": 9
-        },
         "model_type": "siglip",
         "problem_type": "single_label_classification",
         "text_config": {
@@ -44,18 +30,53 @@
           "torch_dtype": "float32",
           "vocab_size": 256000
         },
-        "torch_dtype": "float32",
-        "transformers_version": "4.50.0.dev0",
         "vision_config": {
           "model_type": "siglip_vision_model",
           "torch_dtype": "float32"
         }
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
     ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
   },
   "postprocess": [
     {
@@ -70,9 +91,5 @@
     {
       "type": "topk"
     }
-  ],
-  "hf_image_processor": {},
-  "forward": {
-    "unpack_inputs": true
-  }
+  ]
 }

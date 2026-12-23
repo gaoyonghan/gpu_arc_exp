@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "419849ddbdbb568407fd965b845c39982db70c965b6a7f25b06ca1c9a0a00b64"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "local_auto_network",
@@ -2052,58 +2051,49 @@
   "preprocess": {
     "pixels": [
       {
-        "type": "resize",
-        "kwargs": {
-          "resample": 3,
-          "shortest_edge": 256
-        }
+        "type": "to_chw"
       },
       {
-        "type": "center_crop",
+        "type": "resize",
         "kwargs": {
           "size": [
             224,
             224
           ],
-          "rounding": "nearest"
+          "resample": 2,
+          "layout": "chw",
+          "use_v2": true
         }
       },
       {
-        "type": "rescale",
+        "type": "rescale_normalize_fused",
         "kwargs": {
-          "factor": 0.00392156862745098
-        }
-      },
-      {
-        "type": "normalize",
-        "kwargs": {
-          "std": [
-            0.5,
-            0.5,
-            0.5
-          ],
+          "factor": 0.00392156862745098,
           "mean": [
             0.5,
             0.5,
             0.5
           ],
-          "axis": -1
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
         }
-      },
-      {
-        "type": "to_chw"
       }
     ]
   },
-  "forward": {
-    "input_field": "pixel_values"
-  },
+  "forward": {},
   "postprocess": [
     {
       "type": "select_output",
       "kwargs": {
         "field": "logits"
       }
+    },
+    {
+      "type": "softmax"
     },
     {
       "type": "topk"

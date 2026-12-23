@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "diffusions5M.pt",
-    "sha256": "d2ad16a05ba72f6a5fadae6a7788f2e0c370f02e24e7fc629f3fa526059c435b"
+    "file": "diffusions5M.pt"
   },
   "network": {
     "type": "named_sequential",
@@ -11,7 +10,7 @@
         "model": {
           "type": "timm",
           "kwargs": {
-            "name": "timm/tf_mobilenetv3_large_100.in1k",
+            "name": "tf_mobilenetv3_large_100.in1k",
             "num_classes": 0
           }
         },
@@ -83,6 +82,18 @@
   },
   "forward": {},
   "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "reorder_class_columns",
+      "kwargs": {
+        "indices": [
+          1,
+          0
+        ]
+      }
+    },
     {
       "type": "topk"
     }

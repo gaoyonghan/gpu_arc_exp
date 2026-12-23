@@ -1,25 +1,42 @@
 {
   "checkpoint": {
-    "type": "apple_aim_classifier",
-    "file": "pytorch_model.bin",
-    "assets": {
-      "config.json": "f0b23ee15620cbde828aa155e684aebf5eca1d5693c93c17d46c614fb9c763f3",
-      "pytorch_model.bin": "7674544749a2f42d6035461e545a450444cb4603edfcdfa08c90e92e0932d0dd"
-    },
-    "code_sha256": {
-      "aim/v1/__init__.py": "2548c901dd131be1883f285de3681b4a9f6314be9afdfdf6df6f207db8a4807e",
-      "aim/v1/constants.py": "7b4725d39e5532e53c9ac835d5676330b7f7869b08049c211d7d8983a77dda86",
-      "aim/v1/logger.py": "35acab07cf06612280d55ef7c188dcf5cfa251c7b35f9366a267c11c4a3064e4",
-      "aim/v1/mixins.py": "bdf145b7ed9617aebce6b21812cc024270edf6743b61345fa8bc349493e17f8c",
-      "aim/v1/torch/__init__.py": "a6ec86f73d206593da1296d33be2f7bbc5de158f8c33a4cb7a9b12187a8bdba8",
-      "aim/v1/torch/data.py": "d2638e49174573aee44bb2077e314e8ee1a5f1876b2a91d8da47fca8f4046854",
-      "aim/v1/torch/layers.py": "b99806adfac4e7ea08b138f36ee0b111d455cbbf7b2bb38ee2042f9fdc2151ac",
-      "aim/v1/torch/models.py": "a49c94f4e0cfc2e35a48a5eb3994bbc3aaefc890e8375e12b56389eeb2136874",
-      "aim/v1/utils.py": "d1edcf1b08b1621e7d9644308bce4d3a6ba0fb1d66e9639bb26d29214967781a"
-    }
+    "type": "torch",
+    "file": "pytorch_model.bin"
   },
   "network": {
-    "type": "serialized_module"
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "aim.v1.torch.models.AIMForImageClassification",
+      "parameters": {
+        "config": {
+          "img_size": 224,
+          "patch_size": 14,
+          "embed_dim": 3072,
+          "num_blocks": 24,
+          "num_heads": 24,
+          "probe_layers": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "linear_bias": true
+        }
+      },
+      "sources": {
+        "aim/v1/__init__.py": "effc8db649b6e909b044340ab4c36169a55327520c731e924566089e29f97c08",
+        "aim/v1/constants.py": "1da5377fc87604ced91267cf9ab109ee8eec788a7b472a32109349073dccb6a3",
+        "aim/v1/logger.py": "75815b6bad69c63921e7c63aa8f2e53be7960c1361aa1cb89a5f38b12dc73e9b",
+        "aim/v1/mixins.py": "4d436b9fe93b094e13db08ad4771282ec6243e82055681e8c8fd4bf48e942029",
+        "aim/v1/torch/__init__.py": "a6da99dc18f859878fbfc7dd84fda7974674865e33e039828aa80efd599fc8fe",
+        "aim/v1/torch/data.py": "e3fb96a31828ff151bb62e2e1e98727e873e0045a4cbc61cce5d4b395ba0a70b",
+        "aim/v1/torch/layers.py": "377ff76e17caadf0b06f82e3e8b188a3c1ad9de05aa613a627d489b78400fdcf",
+        "aim/v1/torch/models.py": "a0adf2d99df23ded970ab8773ed9a3d822be74c33f5e3d71cf6c7e8b55d9c327",
+        "aim/v1/utils.py": "af23c29f63c430fdfdb62904af2e8720605a0747da33c81f6158215d3d0995bb"
+      }
+    }
   },
   "preprocess": {
     "pixels": [

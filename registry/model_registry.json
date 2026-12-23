@@ -1,4 +1,134 @@
 {
+  "asyafalni/arabichar-v3": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/asyafalni--arabichar-v3/model.json"
+  },
+  "animetimm/convnextv2_huge.dbv4-full": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/animetimm--convnextv2_huge.dbv4-full/model.json"
+  },
+  "carbon225/vit-base-patch16-224-hentai": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/carbon225--vit-base-patch16-224-hentai/model.json"
+  },
+  "codewithdark/vit-chest-xray": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/codewithdark--vit-chest-xray/model.json"
+  },
+  "dima806/ai_vs_real_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--ai_vs_real_image_detection/model.json"
+  },
+  "dima806/face_obstruction_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--face_obstruction_image_detection/model.json"
+  },
+  "dima806/hair_type_image_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--hair_type_image_detection/model.json"
+  },
+  "dima806/traffic_sign_detection": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/dima806--traffic_sign_detection/model.json"
+  },
+  "DrishtiSharma/finetuned-ViT-human-action-recognition-v1": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/DrishtiSharma--finetuned-ViT-human-action-recognition-v1/model.json"
+  },
+  "facebook/convnext-base-384-22k-1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/facebook--convnext-base-384-22k-1k/model.json"
+  },
+  "fancyfeast/joytag": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/fancyfeast--joytag/model.json"
+  },
+  "histai/SPIDER-breast-model": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/histai--SPIDER-breast-model/model.json"
+  },
+  "histai/SPIDER-skin-model": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/histai--SPIDER-skin-model/model.json"
+  },
+  "histai/SPIDER-thorax-model": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/histai--SPIDER-thorax-model/model.json"
+  },
+  "imatag/stable-signature-bzh-detector-resnet18": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/imatag--stable-signature-bzh-detector-resnet18/model.json"
+  },
+  "itsomk/chexpert-densenet121": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/itsomk--chexpert-densenet121/model.json"
+  },
+  "jacoballessio/ai-image-detect-distilled": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/jacoballessio--ai-image-detect-distilled/model.json"
+  },
+  "jazzmacedo/fruits-and-vegetables-detector-36": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/jazzmacedo--fruits-and-vegetables-detector-36/model.json"
+  },
+  "microsoft/swin-base-patch4-window7-224-in22k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swin-base-patch4-window7-224-in22k/model.json"
+  },
+  "OSCF/TrapperAI-v02.2024": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/OSCF--TrapperAI-v02.2024/model.json"
+  },
+  "p1atdev/wd-swinv2-tagger-v3-hf": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/p1atdev--wd-swinv2-tagger-v3-hf/model.json"
+  },
+  "prithivMLmods/Age-Classification-SigLIP2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/prithivMLmods--Age-Classification-SigLIP2/model.json"
+  },
+  "sanali209/nsfwfilter": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/sanali209--nsfwfilter/model.json"
+  },
+  "timm/mobilenetv4_hybrid_medium.ix_e550_r384_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--mobilenetv4_hybrid_medium.ix_e550_r384_in1k/model.json"
+  },
+  "ufal/vit-historical-page": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/ufal--vit-historical-page/model.json"
+  },
+  "wargoninnovation/wargon-clothing-classifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/wargoninnovation--wargon-clothing-classifier/model.json"
+  },
   "apple/AIM-3B": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -71,7 +201,7 @@
   },
   "abhilash88/age-gender-prediction": {
     "task": "classification",
-    "lineage": "direct_score_classification",
+    "lineage": "shared_encoder_multi_head",
     "recipe": "classification/abhilash88--age-gender-prediction/model.json"
   },
   "andupets/real-estate-image-classification": {
@@ -546,18 +676,13 @@
   },
   "boluobobo/ItsNotAI-ai-detector-v2": {
     "task": "classification",
-    "lineage": "direct_score_classification",
+    "lineage": "shared_encoder_multi_head",
     "recipe": "classification/boluobobo--ItsNotAI-ai-detector-v2/model.json"
   },
   "gtfintechlab/ipomine-yolov8-classifier": {
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/gtfintechlab--ipomine-yolov8-classifier/model.json"
-  },
-  "ianpan/mammoscreen": {
-    "task": "classification",
-    "lineage": "mammoscreen",
-    "recipe": "classification/ianpan--mammoscreen/model.json"
   },
   "nvidia/MambaVision-L2-512-21K": {
     "task": "classification",
@@ -641,7 +766,7 @@
   },
   "apple/mobileclip_s0_timm": {
     "task": "classification",
-    "lineage": "mobileclip_zero_shot",
+    "lineage": "shared_encoder_multi_head",
     "recipe": "classification/apple--mobileclip_s0_timm/model.json"
   },
   "ashduino101/furry-species-classification": {
@@ -729,30 +854,30 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/kawaimasa--kawai-aesthetic-scorer-convnextv2/model.json"
   },
-  "microsoft/resnet-101": {
+  "microsoft/resnet101": {
     "task": "classification",
     "lineage": "direct_score_classification",
-    "recipe": "classification/microsoft--resnet-101/model.json"
+    "recipe": "classification/microsoft--resnet101/model.json"
   },
-  "microsoft/resnet-152": {
+  "microsoft/resnet152": {
     "task": "classification",
     "lineage": "direct_score_classification",
-    "recipe": "classification/microsoft--resnet-152/model.json"
+    "recipe": "classification/microsoft--resnet152/model.json"
   },
   "microsoft/resnet-18": {
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/microsoft--resnet-18/model.json"
   },
-  "microsoft/resnet-34": {
+  "microsoft/resnet34": {
     "task": "classification",
     "lineage": "direct_score_classification",
-    "recipe": "classification/microsoft--resnet-34/model.json"
+    "recipe": "classification/microsoft--resnet34/model.json"
   },
-  "microsoft/resnet-50": {
+  "microsoft/resnet50": {
     "task": "classification",
     "lineage": "direct_score_classification",
-    "recipe": "classification/microsoft--resnet-50/model.json"
+    "recipe": "classification/microsoft--resnet50/model.json"
   },
   "nickmuchi/vit-finetuned-chest-xray-pneumonia": {
     "task": "classification",
@@ -1748,5 +1873,10 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/yangy50--garbage-classification/model.json"
+  },
+  "microsoft/swinv2-base-patch4-window12-192-22k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/microsoft--swinv2-base-patch4-window12-192-22k/model.json"
   }
 }

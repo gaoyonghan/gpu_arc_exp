@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "79f93a1d9cc3f7ae71efa58d323e6e0d363b4f891037b3c152ea7489c7300acc"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "timm",
@@ -11,25 +10,57 @@
       "num_classes": 1000
     }
   },
-  "naflex_preprocess": {
-    "patch_size": 16,
-    "max_seq_len": 576,
-    "interpolation": "bicubic",
-    "mean": [
-      0.5,
-      0.5,
-      0.5
-    ],
-    "std": [
-      0.5,
-      0.5,
-      0.5
-    ],
-    "crop_mode": "center",
-    "crop_pct": 1
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "shortest_edge": 384
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
   },
   "forward": {},
   "postprocess": [
+    {
+      "type": "softmax"
+    },
     {
       "type": "topk"
     }

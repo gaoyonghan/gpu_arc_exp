@@ -1,7 +1,0 @@
-{
-  "expected": 50000,
-  "native_classes": 1000,
-  "k": 5,
-  "checkpoint_revision": "c2b95b054ef3c7637f8d3155f1642d343600d423",
-  "checkpoint_sha256": "2b637111126f3557cd93e1b33af80dd1a7ae713e74cc30aa41abefe6f6b2312b"
-}

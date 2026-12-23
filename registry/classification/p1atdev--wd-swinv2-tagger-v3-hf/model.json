@@ -1,0 +1,141 @@
+{
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "attention_probs_dropout_prob": 0.0,
+        "depths": [
+          2,
+          2,
+          18,
+          2
+        ],
+        "drop_path_rate": 0.1,
+        "embed_dim": 128,
+        "encoder_stride": 32,
+        "hidden_act": "gelu_pytorch_tanh",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 1024,
+        "image_size": 448,
+        "initializer_range": 0.02,
+        "layer_norm_eps": 1e-05,
+        "mlp_ratio": 4.0,
+        "model_type": "swinv2",
+        "num_channels": 3,
+        "num_heads": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "num_layers": 4,
+        "out_features": [
+          "stage4"
+        ],
+        "out_indices": [
+          4
+        ],
+        "patch_size": 4,
+        "pretrained_window_sizes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "problem_type": "multi_label_classification",
+        "qkv_bias": true,
+        "stage_names": [
+          "stem",
+          "stage1",
+          "stage2",
+          "stage3",
+          "stage4"
+        ],
+        "use_absolute_embeddings": false,
+        "window_size": 14,
+        "num_labels": 10861
+      }
+    }
+  },
+  "checkpoint": {
+    "file": "model.safetensors",
+    "type": "safetensors",
+    "sha256": "7bfedc756a76de174ea76a9d6a72b054d2c7e8780a81d803f5c9f545382b4989"
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "fit_long_edge",
+        "kwargs": {
+          "size": 448,
+          "resample": 3,
+          "rounding": "floor"
+        }
+      },
+      {
+        "type": "pad_square",
+        "kwargs": {
+          "color": [
+            255,
+            255,
+            255
+          ],
+          "size": 448
+        }
+      },
+      {
+        "type": "reverse_channels",
+        "kwargs": {
+          "axis": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "contiguous"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "multilabel_predictions",
+      "kwargs": {
+        "threshold": 0.35
+      }
+    }
+  ]
+}

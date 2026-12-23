@@ -1,19 +1,112 @@
 {
-  "checkpoint": {
-    "type": "hf_native_classifier",
-    "assets": {
-      "config.json": "4bb42eab9e6182eb977b66d39e7a7d53e9caed9d31e7ca1710d8ceb17131df43",
-      "preprocessor_config.json": "b09d2030f83f2a59d12c717d41a9135a3f0c1ba0a2a5df694dbc40f77735daed",
-      "model.safetensors": "df5437fbb744e81924d7573bb3a1300cdc2789d4a671f4dacb9d53885a095438"
-    },
-    "file": "model.safetensors",
-    "constructor": "AutoModelForImageClassification",
-    "model_kwargs": {
-      "attn_implementation": "eager"
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "architectures": [
+          "ViTForImageClassification"
+        ],
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "Alice band",
+          "1": "Bag",
+          "10": "Bra",
+          "11": "Bracelet",
+          "12": "Cap_peaked",
+          "13": "Cardigan",
+          "14": "Coat",
+          "15": "Costumes",
+          "16": "Dress",
+          "17": "Dungarees",
+          "18": "Earring",
+          "19": "Felt hat",
+          "2": "Ballerinas",
+          "20": "Flat shoe",
+          "21": "Garment Set",
+          "22": "Giftbox",
+          "23": "Gloves",
+          "24": "Hair clip",
+          "25": "Hair string",
+          "26": "Hair_alice band",
+          "27": "Hat_beanie",
+          "28": "Hat_brim",
+          "29": "Hoodie",
+          "3": "Beanie",
+          "30": "Jacket",
+          "31": "Jumpsuit_Playsuit",
+          "32": "Kids Underwear top",
+          "33": "Leggings_Tights",
+          "34": "Necklace",
+          "35": "Night gown",
+          "36": "Other accessories",
+          "37": "Other shoe",
+          "38": "Outdoor overall",
+          "39": "Outdoor trousers",
+          "4": "Belt",
+          "40": "Polo shirt",
+          "41": "Pyjama bottom",
+          "42": "Pyjama jumpsuit_playsuit",
+          "43": "Pyjama set",
+          "44": "Ring",
+          "45": "Robe",
+          "46": "Sandals",
+          "47": "Scarf",
+          "48": "Shirt",
+          "49": "Shorts",
+          "5": "Bikini top",
+          "50": "Skirt",
+          "51": "Sleep Bag",
+          "52": "Sleeping sack",
+          "53": "Slippers",
+          "54": "Sneakers",
+          "55": "Socks",
+          "56": "Straw hat",
+          "57": "Sunglasses",
+          "58": "Sweater",
+          "59": "Swimsuit",
+          "6": "Blazer",
+          "60": "Swimwear bottom",
+          "61": "Swimwear set",
+          "62": "Swimwear top",
+          "63": "T-shirt",
+          "64": "Tailored Waistcoat",
+          "65": "Tie",
+          "66": "Top",
+          "67": "Trousers",
+          "68": "Umbrella",
+          "69": "Underwear Tights",
+          "7": "Blouse",
+          "70": "Underwear body",
+          "71": "Underwear bottom",
+          "72": "Unknown",
+          "73": "Vest top",
+          "74": "Wallet",
+          "75": "Watch",
+          "76": "Waterbottle",
+          "8": "Bodysuit",
+          "9": "Boots"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true
+      }
     }
   },
-  "network": {
-    "type": "serialized_module"
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [
@@ -26,9 +119,6 @@
           ],
           "resample": 2
         }
-      },
-      {
-        "type": "to_chw"
       },
       {
         "type": "rescale",
@@ -48,9 +138,11 @@
             0.5,
             0.5,
             0.5
-          ],
-          "axis": 0
+          ]
         }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
@@ -63,9 +155,6 @@
       "kwargs": {
         "field": "logits"
       }
-    },
-    {
-      "type": "softmax"
     },
     {
       "type": "topk"

@@ -1,15 +1,14 @@
 {
   "model_id": "microsoft/resnet-18",
-  "model_path": "/workspace/weights/classification/microsoft_resnet-18/weights",
+  "model_path": "/weights/classification/microsoft_resnet-18/weights",
   "input": {
-    "image_dir": "/datasets/ImageNet2012/val",
+    "image_dir": "/datasets/classification_datasets/imagenet1k-fd92907af476/images",
     "recursive": true
   },
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 32,
-    "top_k": 5
+    "batch_size": 32
   },
   "output": {
     "predictions": "outputs/microsoft_resnet-18/predictions.jsonl"

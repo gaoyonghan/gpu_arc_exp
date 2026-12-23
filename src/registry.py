@@ -5,11 +5,6 @@ from src.config import load_json
 
 
 LINEAGES = {
-    "mammoscreen": ("src.lineages.classification.components.mammoscreen", "MammoScreenLineage"),
-    "mobileclip_zero_shot": (
-        "src.lineages.classification.mobileclip_zero_shot.pipeline",
-        "MobileCLIPZeroShotLineage",
-    ),
     "direct_score_classification": (
         "src.lineages.classification.direct_score_classification.pipeline",
         "DirectScoreClassificationLineage",

@@ -1,14 +1,12 @@
 {
   "checkpoint": {
     "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "899087cb0f715a98e3a1a240b24ead0110b6f91de8e80693ae4ac70916fb4e76"
+    "file": "model.safetensors"
   },
   "network": {
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "_name_or_path": "dima806/smoker_image_classification",
         "architectures": [
           "ViTForImageClassification"
         ],
@@ -24,10 +22,6 @@
         "image_size": 224,
         "initializer_range": 0.02,
         "intermediate_size": 3072,
-        "label2id": {
-          "notsmoking": 0,
-          "smoking": 1
-        },
         "layer_norm_eps": 1e-12,
         "model_type": "vit",
         "num_attention_heads": 12,
@@ -35,30 +29,10 @@
         "num_hidden_layers": 12,
         "patch_size": 16,
         "problem_type": "single_label_classification",
-        "qkv_bias": true,
-        "torch_dtype": "float32",
-        "transformers_version": "4.38.2"
+        "qkv_bias": true
       }
-    },
-    "recomputed_indices": [
-      "relative_position_index",
-      "attention_bias_idxs"
-    ]
-  },
-  "postprocess": [
-    {
-      "type": "select_output",
-      "kwargs": {
-        "field": "logits"
-      }
-    },
-    {
-      "type": "softmax"
-    },
-    {
-      "type": "topk"
     }
-  ],
+  },
   "preprocess": {
     "pixels": [
       {
@@ -70,9 +44,6 @@
             224
           ]
         }
-      },
-      {
-        "type": "to_chw"
       },
       {
         "type": "rescale",
@@ -92,13 +63,26 @@
             0.5,
             0.5,
             0.5
-          ],
-          "axis": 0
+          ]
         }
+      },
+      {
+        "type": "to_chw"
       }
     ]
   },
   "forward": {
     "input_field": "pixel_values"
-  }
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
 }

@@ -1,15 +1,14 @@
 {
-  "checkpoint": {
-    "type": "safetensors",
-    "file": "model.safetensors",
-    "sha256": "2b637111126f3557cd93e1b33af80dd1a7ae713e74cc30aa41abefe6f6b2312b"
-  },
   "network": {
     "type": "timm",
     "kwargs": {
       "name": "vit_base_patch32_clip_448.laion2b_ft_in12k_in1k",
       "num_classes": 1000
     }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
   },
   "preprocess": {
     "pixels": [

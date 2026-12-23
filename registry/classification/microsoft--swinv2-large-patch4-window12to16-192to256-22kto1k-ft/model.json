@@ -1,8 +1,7 @@
 {
   "checkpoint": {
     "type": "torch",
-    "file": "pytorch_model.bin",
-    "sha256": "4ac81640ad3f0bd7e77dbbb52695167e61f28addeb5098d84a8ed9081975a8ea"
+    "file": "pytorch_model.bin"
   },
   "network": {
     "type": "hf_classifier",

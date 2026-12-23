@@ -7,21 +7,6 @@
     "type": "hf_classifier",
     "kwargs": {
       "config": {
-        "return_dict": true,
-        "output_hidden_states": false,
-        "torchscript": false,
-        "dtype": "float32",
-        "pruned_heads": {},
-        "tie_word_embeddings": true,
-        "chunk_size_feed_forward": 0,
-        "is_encoder_decoder": false,
-        "is_decoder": false,
-        "cross_attention_hidden_size": null,
-        "add_cross_attention": false,
-        "tie_encoder_decoder": false,
-        "architectures": [
-          "ViTForImageClassification"
-        ],
         "finetuning_task": null,
         "id2label": {
           "0": "angry",
@@ -32,54 +17,9 @@
           "5": "sad",
           "6": "surprise"
         },
-        "label2id": {
-          "angry": "0",
-          "disgust": "1",
-          "fear": "2",
-          "happy": "3",
-          "neutral": "4",
-          "sad": "5",
-          "surprise": "6"
-        },
-        "task_specific_params": null,
         "problem_type": "single_label_classification",
-        "tokenizer_class": null,
-        "prefix": null,
-        "bos_token_id": null,
-        "pad_token_id": null,
-        "eos_token_id": null,
-        "sep_token_id": null,
-        "decoder_start_token_id": null,
         "max_length": 20,
-        "min_length": 0,
-        "do_sample": false,
-        "early_stopping": false,
-        "num_beams": 1,
-        "temperature": 1.0,
-        "top_k": 50,
-        "top_p": 1.0,
-        "typical_p": 1.0,
-        "repetition_penalty": 1.0,
-        "length_penalty": 1.0,
-        "no_repeat_ngram_size": 0,
-        "encoder_no_repeat_ngram_size": 0,
-        "bad_words_ids": null,
-        "num_return_sequences": 1,
-        "output_scores": false,
-        "return_dict_in_generate": false,
-        "forced_bos_token_id": null,
-        "forced_eos_token_id": null,
-        "remove_invalid_values": false,
-        "exponential_decay_length_penalty": null,
-        "suppress_tokens": null,
-        "begin_suppress_tokens": null,
-        "num_beam_groups": 1,
-        "diversity_penalty": 0.0,
-        "_name_or_path": "/data1/model inference for GPU adaptation/Image_Classification/liubingxin/models/wasmdashai_vit-face-expression-v1/weights",
-        "transformers_version": "4.57.1",
         "model_type": "vit",
-        "tf_legacy_loss": false,
-        "use_bfloat16": false,
         "hidden_size": 768,
         "num_hidden_layers": 12,
         "num_attention_heads": 12,
@@ -95,40 +35,47 @@
         "qkv_bias": true,
         "encoder_stride": 16,
         "pooler_output_size": 768,
-        "pooler_act": "tanh",
-        "output_attentions": false
+        "pooler_act": "tanh"
       }
     }
   },
   "preprocess": {
-    "pixels": {
-      "type": "hf_image_processor",
-      "processor_class": "ViTImageProcessor",
-      "config": {
-        "_processor_class": null,
-        "image_processor_type": "ViTImageProcessor",
-        "do_resize": true,
-        "do_rescale": true,
-        "do_normalize": true,
-        "size": {
-          "height": 224,
-          "width": 224
-        },
-        "resample": 2,
-        "rescale_factor": 0.00392156862745098,
-        "image_mean": [
-          0.5,
-          0.5,
-          0.5
-        ],
-        "image_std": [
-          0.5,
-          0.5,
-          0.5
-        ],
-        "do_convert_rgb": null
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
       }
-    }
+    ]
   },
   "forward": {
     "input_field": "pixel_values"
@@ -142,20 +89,6 @@
     },
     {
       "type": "topk"
-    },
-    {
-      "type": "map_class_ids",
-      "kwargs": {
-        "native_to_target": [
-          0,
-          1,
-          2,
-          3,
-          6,
-          4,
-          5
-        ]
-      }
     }
   ]
 }
