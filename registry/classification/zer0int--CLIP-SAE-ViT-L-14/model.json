@@ -1,0 +1,122 @@
+{
+  "network": {
+    "encoder": {
+      "type": "hf_encoder",
+      "kwargs": {
+        "config": {
+          "initializer_factor": 1.0,
+          "logit_scale_init_value": 4.6052,
+          "model_type": "clip",
+          "projection_dim": 768,
+          "text_config": {
+            "dropout": 0.0,
+            "hidden_size": 768,
+            "intermediate_size": 3072,
+            "model_type": "clip_text_model",
+            "num_attention_heads": 12,
+            "projection_dim": 768
+          },
+          "vision_config": {
+            "dropout": 0.0,
+            "hidden_size": 1024,
+            "intermediate_size": 4096,
+            "model_type": "clip_vision_model",
+            "num_attention_heads": 16,
+            "num_hidden_layers": 24,
+            "patch_size": 14,
+            "projection_dim": 768
+          }
+        }
+      },
+      "recomputed_indices": [
+        "position_ids",
+        "token_type_ids"
+      ]
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "get_image_features"
+      },
+      {
+        "input": "text",
+        "method": "get_text_features"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "shortest_edge": 224,
+          "resample": 3
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "text": {
+      "type": "hf_tokenizer",
+      "kwargs": {
+        "max_length": 77,
+        "padding": true,
+        "truncation": true,
+        "tokenizer_class": "CLIPTokenizerFast"
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}

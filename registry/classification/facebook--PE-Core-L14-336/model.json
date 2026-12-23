@@ -1,0 +1,97 @@
+{
+  "network": {
+    "encoder": {
+      "type": "local_constructor",
+      "kwargs": {
+        "target": "pe.CLIP",
+        "factory": "from_config",
+        "parameters": {
+          "name": "PE-Core-L14-336",
+          "pretrained": false
+        },
+        "sources": {
+          "pe.py": "36b62204c4cf12a709946facce2df8980e0880bf06deb6e49a2aa288158c3d53",
+          "config.py": "37c10ea7b68889241c8d9ebce27c62577c7379a33c444f9b0129bc90946aaff5",
+          "rope.py": "85a16113138f26389ea35fccd313f2aca12945c7ed2eb24e5d52dbe680dad121"
+        }
+      },
+      "source_package": "core.vision_encoder"
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "encode_image"
+      },
+      {
+        "input": "text",
+        "method": "encode_text"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "torch",
+    "file": "PE-Core-L14-336.pt"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            336,
+            336
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "text": {
+      "type": "open_clip_tokenizer",
+      "kwargs": {
+        "context_length": 32
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}
