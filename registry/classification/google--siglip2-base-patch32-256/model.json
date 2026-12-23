@@ -1,0 +1,108 @@
+{
+  "network": {
+    "encoder": {
+      "type": "hf_encoder",
+      "kwargs": {
+        "config": {
+          "initializer_factor": 1.0,
+          "model_type": "siglip",
+          "text_config": {
+            "model_type": "siglip_text_model",
+            "vocab_size": 256000
+          },
+          "vision_config": {
+            "image_size": 256,
+            "model_type": "siglip_vision_model",
+            "patch_size": 32
+          }
+        }
+      },
+      "recomputed_indices": [
+        "position_ids",
+        "token_type_ids"
+      ]
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "get_image_features"
+      },
+      {
+        "input": "text",
+        "method": "get_text_features"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale",
+        "bias": "logit_bias"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "resize_tensor",
+        "kwargs": {
+          "size": [
+            292,
+            292
+          ],
+          "mode": "bilinear",
+          "align_corners": false,
+          "antialias": false,
+          "truncate_uint8": true
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            256,
+            256
+          ],
+          "layout": "chw"
+        }
+      },
+      {
+        "type": "affine_pixels",
+        "kwargs": {
+          "divisor": 127.5,
+          "offset": -1
+        }
+      }
+    ],
+    "text": {
+      "type": "hf_tokenizer",
+      "kwargs": {
+        "max_length": 64,
+        "padding": "max_length",
+        "truncation": true,
+        "tokenizer_class": "GemmaTokenizerFast",
+        "fields": [
+          "input_ids"
+        ]
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}

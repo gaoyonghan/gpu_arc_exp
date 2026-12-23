@@ -1,6 +1,9 @@
 """Per-image transforms. Sizes in recipes are [height, width]."""
 from functools import partial
 from importlib import import_module
+from pathlib import Path
+
+from src.config import load_json
 
 import numpy as np
 import torch
@@ -99,11 +102,18 @@ def center_crop_aspect(image, size):
     return center_crop(image, (int(h * scale), int(w * scale)))
 
 
-def resize_tensor(pixels, size, mode, align_corners=None, padding_mode="reflection"):
+def resize_tensor(pixels, size, mode, align_corners=None, padding_mode="reflection",
+                  antialias=None, truncate_uint8=False):
     """Resize CHW floats with area pooling or an identity affine sampling grid."""
     batch = torch.from_numpy(np.ascontiguousarray(pixels))[None]
     if mode == "area":
         return F.interpolate(batch, size=size, mode=mode)[0].numpy()
+    if antialias is not None or truncate_uint8:
+        result = F.interpolate(batch.float(), size=size, mode=mode, align_corners=align_corners,
+                               antialias=bool(antialias))
+        if truncate_uint8:
+            result = result.clamp(0, 255).to(torch.uint8)
+        return result[0].numpy()
     theta = torch.eye(2, 3, dtype=batch.dtype)[None]
     grid = F.affine_grid(theta, (*batch.shape[:2], *size), align_corners=align_corners)
     return F.grid_sample(batch, grid, mode=mode, padding_mode=padding_mode,
@@ -179,3 +189,124 @@ def build_preprocessor(steps):
         return torch.from_numpy(np.stack(batch))
 
     return prepare
+
+
+def candidate_prompts(inputs):
+    """Keep label order stable: predictions refer to positions in this vocabulary."""
+    labels = inputs.get('candidate_labels')
+    if isinstance(labels, str):
+        labels = load_json(labels)
+    templates = inputs.get('templates', ['{}'])
+    if not isinstance(labels, list) or not labels:
+        raise ValueError('input.candidate_labels must be a non-empty list or its JSON path')
+    # An empty prompt can be a valid reference. Keep its slot and tokenize it verbatim.
+    groups = labels if isinstance(labels[0], list) else [[x] for x in labels]
+    if not all(isinstance(g, list) and len(g) == len(groups[0]) and g and
+               all(isinstance(x, str) for x in g) for g in groups):
+        raise ValueError('Each class must have the same positive number of text descriptions')
+    if not isinstance(templates, list) or not templates or not all(
+            isinstance(t, str) and t.count('{}') == 1 for t in templates):
+        raise ValueError('Every input.templates entry must have one {} placeholder')
+    prompts = [t.format(label) for group in groups for label in group for t in templates]
+    return prompts, len(groups[0]) * len(templates)
+
+
+def hf_tokenizer(directory, *, tokenizer_class='AutoTokenizer', subfolder='', fields=None,
+                 tokenizer_kwargs=None, instruction_prefix=None, suffix="", **kwargs):
+    library = import_module('transformers')
+    cls = getattr(library, tokenizer_class)
+    if cls is not library.AutoTokenizer and not issubclass(cls, library.PreTrainedTokenizerBase):
+        raise ValueError(f'Invalid tokenizer class: {tokenizer_class}')
+    tokenizer = cls.from_pretrained(Path(directory) / subfolder, local_files_only=True,
+                                    **(tokenizer_kwargs or {}))
+
+    def tokenize(texts):
+        content = [text + suffix for text in texts] if suffix else texts
+        prompts = [instruction_prefix + text for text in content] if instruction_prefix else content
+        encoded = tokenizer(prompts, return_tensors='pt', **kwargs)
+        batch = {name: encoded[name] for name in (fields or encoded.keys())}
+        if instruction_prefix:
+            # Attend to the instruction but only pool the trailing content tokens.
+            lengths = tokenizer(content, return_tensors='pt', **{**kwargs, 'add_special_tokens': False})
+            lengths = lengths['attention_mask'].sum(-1, keepdim=True)
+            mask = encoded['attention_mask'].bool()
+            from_end = mask.flip(1).long().cumsum(1).flip(1)
+            batch['pooling_mask'] = mask & (from_end <= lengths)
+        return batch
+
+    return tokenize
+
+
+def sentencepiece_tokenizer(directory, *, file, max_length, pad_id, lowercase=False):
+    processor = import_module('sentencepiece').SentencePieceProcessor(model_file=str(Path(directory) / file))
+
+    def tokenize(texts):
+        ids = torch.full((len(texts), max_length), pad_id, dtype=torch.long)
+        for index, text in enumerate(texts):
+            tokens = processor.encode(text.lower() if lowercase else text)[:max_length]
+            ids[index, :len(tokens)] = torch.as_tensor(tokens)
+        return {'texts': ids, 'padding_mask': ids.eq(pad_id).int()}
+
+    return tokenize
+
+
+def build_tokenizer(spec, directory):
+    options = spec.get('kwargs', {})
+    if spec['type'] == 'multimodal_processor':
+        return multimodal_processor(directory, **options)
+    if spec['type'] == 'sentencepiece':
+        return sentencepiece_tokenizer(directory, **options)
+    if spec['type'] == 'hf_tokenizer':
+        return hf_tokenizer(directory, **options)
+    library = import_module('open_clip.tokenizer')
+    if spec['type'] == 'open_clip_tokenizer':
+        return library.SimpleTokenizer(**options)
+    if spec['type'] == 'open_clip_hf_tokenizer':
+        return library.HFTokenizer(str(directory), local_files_only=True, **options)
+    raise ValueError(f"Unknown tokenizer: {spec['type']}")
+
+
+def multimodal_processor(directory, *, prompt=None, padding_side='right', **kwargs):
+    processor = import_module('transformers').AutoProcessor.from_pretrained(directory, local_files_only=True)
+    processor.tokenizer.padding_side = padding_side
+
+    def prepare(items):
+        inputs = {'text': items} if prompt is None else {'text': [prompt] * len(items), 'images': [[image] for image in items]}
+        return dict(processor(**inputs, **kwargs, return_tensors='pt'))
+
+    return prepare
+
+
+def project_regions(images, regions, spatial_shapes):
+    """Project one XYWH request per image to its local feature grid for ROI Align."""
+    boxes = []
+    for image, box, (rows, cols) in zip(images, regions, spatial_shapes.tolist(), strict=True):
+        if box is None or len(box) != 4 or box[2] <= 0 or box[3] <= 0:
+            raise ValueError('Expected one positive-area xywh region per sample')
+        x, y, width, height = box
+        boxes.append([[0, x / image.width * cols, y / image.height * rows,
+                       (x + width) / image.width * cols, (y + height) / image.height * rows]])
+    return torch.tensor(boxes, dtype=torch.float32)
+
+
+def build_image_transform(spec, directory, inputs):
+    if isinstance(spec, list):
+        return build_preprocessor(spec)
+    if spec['type'] == 'multimodal_processor':
+        prompt = inputs.get('image_prompt')
+        if not isinstance(prompt, str) or not prompt:
+            raise ValueError('input.image_prompt must be a non-empty string')
+        return multimodal_processor(directory, prompt=prompt, **spec.get('kwargs', {}))
+    if spec['type'] == 'volume_transforms':
+        tio = import_module('torchio')
+        allowed = {'ToOrientation', 'Resample', 'Clamp', 'RescaleIntensity', 'CropOrPad'}
+        steps = spec['steps']
+        if any(op['type'] not in allowed for op in steps):
+            raise ValueError('Unsupported volume transform')
+        transform = tio.Compose([getattr(tio, op['type'])(**op.get('kwargs', {})) for op in steps])
+        return lambda paths: torch.stack([transform(tio.ScalarImage(path)).data for path in paths])
+    if spec['type'] != 'hf_image_processor':
+        raise ValueError(f"Unknown image processor: {spec['type']}")
+    processor = import_module('transformers').AutoImageProcessor.from_pretrained(
+        directory, local_files_only=True, **spec.get('kwargs', {}))
+    return lambda images: dict(processor(images=images, return_tensors='pt'))

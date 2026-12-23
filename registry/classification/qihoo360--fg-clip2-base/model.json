@@ -1,0 +1,99 @@
+{
+  "network": {
+    "encoder": {
+      "type": "local_auto_network",
+      "kwargs": {
+        "model_class": "fgclip2.FG_CLIP2_Model",
+        "config": {
+          "dtype": "float32",
+          "initializer_factor": 1.0,
+          "model_type": "fgclip2",
+          "text_config": {
+            "attention_dropout": 0.0,
+            "dtype": "float32",
+            "hidden_act": "gelu_pytorch_tanh",
+            "hidden_size": 768,
+            "intermediate_size": 3072,
+            "keep_len": 20,
+            "layer_norm_eps": 1e-06,
+            "longtext_len": 196,
+            "max_position_embeddings": 64,
+            "model_type": "fgclip2_text_model",
+            "num_attention_heads": 12,
+            "num_hidden_layers": 12,
+            "projection_size": 768,
+            "vocab_size": 256000
+          },
+          "vision_config": {
+            "attention_dropout": 0.0,
+            "dtype": "float32",
+            "hidden_act": "gelu_pytorch_tanh",
+            "hidden_size": 768,
+            "intermediate_size": 3072,
+            "layer_norm_eps": 1e-06,
+            "model_type": "fgclip2_vision_model",
+            "num_attention_heads": 12,
+            "num_channels": 3,
+            "num_hidden_layers": 12,
+            "num_patches": 256,
+            "patch_size": 16
+          }
+        }
+      },
+      "source_package": "fgclip2"
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "get_image_box_roi_features"
+      },
+      {
+        "input": "text",
+        "method": "get_text_features",
+        "kwargs": {
+          "walk_type": "box"
+        }
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": 100.0
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "preprocess": {
+    "image": {
+      "type": "hf_image_processor",
+      "kwargs": {
+        "max_num_patches": 1024,
+        "use_fast": false
+      }
+    },
+    "text": {
+      "type": "hf_tokenizer",
+      "kwargs": {
+        "max_length": 64,
+        "padding": "max_length",
+        "truncation": true
+      }
+    },
+    "region_field": "box_info"
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}

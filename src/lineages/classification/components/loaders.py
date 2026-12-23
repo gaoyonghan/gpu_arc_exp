@@ -3,8 +3,10 @@ from collections import OrderedDict
 from contextlib import nullcontext
 from hashlib import file_digest, sha256
 from importlib import import_module
+from importlib.util import find_spec
 from importlib.resources import files
 from types import ModuleType
+import json
 import sys
 from pathlib import Path
 import re
@@ -15,10 +17,9 @@ from safetensors.torch import load_file
 from timm.models.swin_transformer import checkpoint_filter_fn
 from torch import nn
 from transformers import (AutoConfig, AutoModel, AutoModelForImageClassification, CLIPVisionConfig,
-                          CLIPVisionModel, SiglipVisionConfig, SiglipVisionModel)
+                          CLIPVisionModel)
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
 import h5py
-from peft import LoraConfig, get_peft_model
 from torchvision.models import resnet18
 
 
@@ -35,6 +36,16 @@ def read_checkpoint(directory, spec):
     path = Path(directory)
     if not (path.is_file() and path.name == spec['file']):
         path = path / spec['file']
+    if spec['type'] == 'sharded':
+        index = json.loads(path.read_text(encoding='utf-8'))['weight_map']
+        state = {}
+        for shard in dict.fromkeys(index.values()):
+            kind = {'.safetensors': 'safetensors', '.bin': 'torch'}[Path(shard).suffix]
+            tensors = read_checkpoint(path.parent, {'type': kind, 'file': shard})
+            if tensors.keys() != {name for name, file in index.items() if file == shard}:
+                raise ValueError(f'Checkpoint index disagrees with {shard}')
+            state.update(tensors)
+        return state
     if spec['type'] in ('torchscript', 'verified_module'):
         # Embedded modules must match the pinned artifact before deserialization.
         with path.open('rb') as stream:
@@ -116,6 +127,35 @@ def hf_encoder(config, **kwargs):
     return AutoModel.from_config(AutoConfig.for_model(**config), **kwargs)
 
 
+def hf_vision_to_sequence(config, dtype, **kwargs):
+    """Construct an image-conditioned language model for hidden-state extraction."""
+    factory = import_module('transformers').AutoModelForVision2Seq
+    with import_module('transformers.modeling_utils').no_init_weights():
+        return factory.from_config(AutoConfig.for_model(**config), torch_dtype=getattr(torch, dtype), **kwargs)
+
+
+def load_embedding_graphs(checkpoint, directory, runtime):
+    """Load exported towers with the requested execution provider, without Torch weights."""
+    if not hasattr(runtime, 'load_session'):
+        raise ValueError("Graph encoders require runtime.backend='onnx'")
+    return {name: runtime.load_session(str(Path(directory) / file))
+            for name, file in checkpoint['files'].items()}
+
+
+def open_clip_network(directory, config):
+    """Build both towers from the recipe; only the outer loader binds weights."""
+    library = import_module('open_clip')
+    cfg = dict(config)
+    text = cfg['text_cfg'] = dict(config['text_cfg'])
+    if text.get('hf_model_name'):
+        text.update(hf_model_name=str(directory), hf_model_pretrained=False)
+    if cfg['vision_cfg'].get('timm_model_pretrained'):
+        raise ValueError('The vision tower must use local checkpoint weights')
+    custom = cfg.pop('custom_text', False) or text.get('hf_model_name')
+    constructor = library.CustomTextCLIP if custom else library.CLIP
+    return constructor(**cfg)
+
+
 def hf_classifier(config):
     return AutoModelForImageClassification.from_config(AutoConfig.for_model(**config))
 
@@ -129,8 +169,10 @@ def clip_vision(config):
 
 
 def siglip_lora(config, lora, dtype):
-    model = SiglipVisionModel(SiglipVisionConfig(**config)).to(getattr(torch, dtype))
-    return get_peft_model(model, LoraConfig(**lora))
+    peft = import_module('peft')
+    transformers = import_module('transformers')
+    model = transformers.SiglipVisionModel(transformers.SiglipVisionConfig(**config))
+    return peft.get_peft_model(model.to(getattr(torch, dtype)), peft.LoraConfig(**lora))
 
 
 class LoRALinear(nn.Module):
@@ -187,18 +229,27 @@ def small_image_resnet18(num_classes):
     return model
 
 
-def local_auto_network(directory, model_class, config):
+def local_auto_network(directory, model_class, config, subfolder="", dtype=None, **kwargs):
     """Construct the local network with parameters from the framework recipe."""
-    network = get_class_from_dynamic_module(model_class, directory, local_files_only=True)
-    return network(network.config_class.from_dict(config))
+    path = str(Path(directory) / subfolder)
+    network = get_class_from_dynamic_module(model_class, path, local_files_only=True)
+    cfg = network.config_class.from_dict(config)
+    cfg._name_or_path = path  # local architecture constructors may resolve their own tokenizer
+    if dtype is None and not kwargs:
+        return network(cfg)
+    if dtype is not None:
+        kwargs['torch_dtype'] = getattr(torch, dtype)
+    with import_module('transformers.modeling_utils').no_init_weights():
+        return network._from_config(cfg, **kwargs)
 
 
-FACTORIES = {'hf_encoder': hf_encoder, 'prototype_head': PrototypeHead, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
+FACTORIES = {'hf_vision_to_sequence': hf_vision_to_sequence,
+             'hf_encoder': hf_encoder, 'prototype_head': PrototypeHead, 'hf_classifier': hf_classifier, 'timm': timm_network, 'clip_vision': clip_vision,
              'siglip_lora': siglip_lora, 'timm_lora': timm_lora, 'linear': nn.Linear,
              'sequential': sequential, 'named_sequential': named_sequential, 'small_image_resnet18': small_image_resnet18}
 
 
-def local_constructor(directory, target, parameters, sources):
+def local_constructor(directory, target, parameters, sources, factory=None):
     """Import a pinned local network in its own package, without changing sys.path."""
     root = Path(directory).resolve()
     for name, digest in sources.items():
@@ -215,16 +266,35 @@ def local_constructor(directory, target, parameters, sources):
         namespace.__path__ = [str(root)]
         sys.modules[package] = namespace
     constructor = getattr(import_module(f'{package}.{module}'), symbol)
+    if factory is not None:
+        if factory != 'from_config':
+            raise ValueError(f'Unsupported network factory: {factory}')
+        constructor = constructor.from_config
     return constructor(**parameters)
 
 
 def build_module(spec, remaining, directory=None):
     kind = spec['type']
+    if kind == 'module_dict':
+        return nn.ModuleDict({name: build_module(part, remaining, directory)
+                              for name, part in spec['modules'].items()})
     if kind == 'serialized_module':
         return remaining.pop('module')
     if 'source_package' in spec:
         directory = files(spec['source_package'])
-    if kind == 'local_constructor':
+    if kind == 'package_network':
+        options = spec['kwargs']
+        target = options['factory']
+        module, method = target.rsplit('.', 1)
+        origin = find_spec(module).origin
+        with Path(origin).open('rb') as stream:
+            if file_digest(stream, 'sha256').hexdigest() != options['source_sha256']:
+                raise ValueError(f'Network constructor checksum mismatch: {module}')
+        local = {k: str(Path(directory) / v) for k, v in options.get('local_resources', {}).items()}
+        model = getattr(import_module(module), method)(**options.get('parameters', {}), **local)
+    elif kind == 'open_clip':
+        model = open_clip_network(directory, **spec['kwargs'])
+    elif kind == 'local_constructor':
         model = local_constructor(directory, **spec['kwargs'])
     elif kind == 'local_auto_network':
         model = local_auto_network(directory, **spec['kwargs'])
@@ -234,6 +304,16 @@ def build_module(spec, remaining, directory=None):
     state = {k[len(prefix):]: remaining.pop(k) for k in list(remaining) if k.startswith(prefix)}
     if spec.get('checkpoint_filter') == 'timm_swin':
         state = checkpoint_filter_fn(state, model)
+    # Older checkpoint revisions can serialize a buffer that newer libraries mark
+    # nonpersistent. Mark only the explicitly requested leaf buffers persistent
+    # and let strict loading bind their saved values, including shapes.
+    for key in state:
+        parent, _, name = key.rpartition('.')
+        if name not in spec.get('checkpoint_buffers', ()):
+            continue
+        sub = model.get_submodule(parent)
+        if name in sub._non_persistent_buffers_set:
+            sub.register_buffer(name, sub.get_buffer(name), persistent=True)
     expected = model.state_dict()
     for old, new in spec.get('rename_prefixes', []):
         for key in list(state):
