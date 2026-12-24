@@ -12,6 +12,34 @@ def _array(value):
     return value.astype(np.float32) if value.dtype == np.float16 else value
 
 
+def tensor_query_outputs(raw, batch, bundle, scores, boxes):
+    """Leave query scores and boxes on their device until the configured selection step."""
+    for logits, candidates in zip(raw[scores], raw[boxes], strict=True):
+        yield dict(scores=logits.float(), boxes=candidates)
+
+
+def project_channels(data, context, matrix):
+    scores = data['scores']
+    weights = context['batch_context'][matrix].to(scores.device)
+    data['scores'] = scores @ weights.T
+
+
+def tensor_topk_pairs(data, context, k, sorted=True):
+    """Select query/class pairs on-device and copy only selected rows to the export pipeline."""
+    scores = data['scores']
+    values, flat = scores.flatten().topk(min(k, scores.numel()), sorted=sorted)
+    queries = flat // scores.shape[-1]
+    data.update(scores=values.cpu().numpy(), boxes=data['boxes'][queries].float().cpu().numpy(),
+                labels=(flat % scores.shape[-1]).cpu().numpy(), indices=queries.cpu().numpy())
+
+
+def unpad_square_boxes(data, context, epsilon):
+    h, w = context['geometry']['original_hw']
+    fractions = np.array([w, h, w, h], dtype=np.float32) / max(h, w)
+    # Scenic corrects center and extent before corner conversion; export coordinates in double precision.
+    data['boxes'] = np.clip(data['boxes'] / (fractions + epsilon), 0, 1).astype(np.float64)
+
+
 def column_outputs(raw, batch, bundle, boxes, scores, labels):
     for box, score, label in zip(raw[boxes], raw[scores], raw[labels], strict=True):
         yield dict(boxes=_array(box), scores=_array(score), labels=_array(label), indices=np.arange(len(box)))
@@ -125,7 +153,7 @@ def activate(data, context, mode):
         exp = np.exp(scores - scores.max(axis=-1, keepdims=True))
         data['scores'] = exp / exp.sum(axis=-1, keepdims=True)
     elif mode == 'sigmoid':
-        data['scores'] = _sigmoid(scores)
+        data['scores'] = scores.sigmoid() if hasattr(scores, 'sigmoid') else _sigmoid(scores)
     else:
         raise ValueError(f'Unknown activation: {mode}')
 
@@ -317,7 +345,7 @@ def detection_rows(data, context):
 
 
 OPERATIONS = {fn.__name__: fn for fn in (
-    region_indices, activate, drop_background, combine_objectness, best_class, topk_pairs,
+    project_channels, tensor_topk_pairs, unpad_square_boxes, region_indices, activate, drop_background, combine_objectness, best_class, topk_pairs,
     positive_pairs, reading_order, sort_by_order, valid_boxes, grouped_order, nonempty_masks, add_anchor_centers,
     threshold, cxcywh_to_xyxy, scale_normalized, undo_padding, clip, nms, numpy_nms, topk_candidates, topk, class_names, exclude_labels,
 )}
@@ -332,7 +360,7 @@ def build_postprocessor(steps, outputs):
         results = []
         for i, (data, geometry) in enumerate(zip(extract(raw, batch, bundle), batch.geometry, strict=True)):
             context = dict(geometry=geometry, input=input_config, model=bundle.model, bundle=bundle,
-                           raw=raw, image_index=i)
+                           raw=raw, image_index=i, batch_context=batch.context)
             for operation in operations:
                 operation(data, context)
             results.append(export(data, context))

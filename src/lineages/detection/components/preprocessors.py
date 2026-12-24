@@ -1,7 +1,8 @@
 """Configuration-selected image and prompt preparation operations."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import import_module
 from ..contracts import bind
+import re
 
 import numpy as np
 
@@ -11,6 +12,7 @@ class PreparedBatch:
     inputs: object
     geometry: list
     auxiliary: list
+    context: dict = field(default_factory=dict)
 
 
 def _tensor(value):
@@ -140,9 +142,11 @@ def _to_array(state, dtype="float32"):
     return state
 
 
-def _rescale(state, factor, dtype='float32'):
-    state["pixels"] = [np.asarray(pixels, dtype=dtype) * factor
-                       for pixels in state["pixels"]]
+def _rescale(state, factor=1., dtype='float32', divisor=None):
+    if divisor is not None and (not divisor or factor != 1):
+        raise ValueError('Use a nonzero divisor or a multiplier, not both')
+    arrays = [np.asarray(pixels, dtype=dtype) for pixels in state['pixels']]
+    state['pixels'] = [p * factor if divisor is None else p / divisor for p in arrays]
     return state
 
 
@@ -211,7 +215,7 @@ def _resize_bilinear_chw(pixels, height, width):
     return top * (1 - wy) + bottom * wy
 
 
-def _resize_chw(state, height, width, keep_ratio=False, antialias=False):
+def _resize_chw(state, height, width, keep_ratio=False, antialias=False, inverse_ratio=False):
     try:
         F = import_module("torch.nn.functional")
     except (ImportError, ModuleNotFoundError) as exc:
@@ -223,7 +227,12 @@ def _resize_chw(state, height, width, keep_ratio=False, antialias=False):
         h, w = pixels.shape[-2:]
         if keep_ratio:
             scale = min(height / h, width / w)
-            size = max(1, int(h * scale)), max(1, int(w * scale))
+            if inverse_ratio:
+                # Scenic floors dimensions after division by the inverse scale.
+                ratio = max(h / height, w / width)
+                size = min(height, max(1, int(h / ratio))), min(width, max(1, int(w / ratio)))
+            else:
+                size = max(1, int(h * scale)), max(1, int(w * scale))
             geometry['scale'] = (scale, scale)
         else:
             size = height, width
@@ -352,6 +361,92 @@ def _text_camera_batch(state):
     return state
 
 
+def _names(state):
+    names = state['input'].get('texts')
+    if not isinstance(names, list) or not names or not all(isinstance(s, str) and s.strip() for s in names):
+        raise ValueError('input.texts must contain nonempty category names in evaluation order')
+    return names
+
+
+def _words(name):
+    return name.lower().replace('_', ' ').replace('(', ' ').replace(')', ' ').split()
+
+
+def caption_tokens(state):
+    torch = import_module('torch')
+    tokenizer = state['bundle'].assets['tokenizer']
+    caption, spans = '', []
+    for name in _names(state):
+        intervals = []
+        for word in _words(name):
+            if caption:
+                caption += ' '
+            start = len(caption)
+            caption += word
+            intervals.append((start, len(caption)))
+        caption += ' .'
+        spans.append(intervals)
+    tokens = tokenizer([caption] * len(state['samples']), return_tensors='pt', return_offsets_mapping=True,
+                       return_token_type_ids=True)
+    offsets = tokens.pop('offset_mapping')[0].tolist()
+    model = state['bundle'].model
+    if isinstance(model, torch.nn.DataParallel):
+        model = model.module
+    width = model.config.max_text_len
+    if len(offsets) > width:
+        raise ValueError(f'Caption length {len(offsets)} exceeds {width} tokens')
+    weights = torch.zeros(len(spans), width)
+    for c, intervals in enumerate(spans):
+        for i, (lo, hi) in enumerate(offsets):
+            if hi > lo and any(lo < end and hi > start for start, end in intervals):
+                weights[c, i] = 1
+    counts = weights.sum(dim=1, keepdim=True)
+    if (counts == 0).any():
+        raise ValueError('A category has no tokens in the caption')
+    state['inputs'].update(tokens)
+    state['context']['category_projection'] = weights / counts
+
+
+def task_class_tokens(state, max_length):
+    torch = import_module('torch')
+    tokenizer = state['bundle'].assets['tokenizer']
+    names = [' '.join(_words(n)) for n in _names(state)]
+    count = len(state['samples'])
+    for prefix, texts in [('tasks', ['Detect ' + ', '.join(names) + '.'] * count), ('classes', names * count)]:
+        encoded = tokenizer(texts, return_tensors='pt', return_token_type_ids=False, max_length=max_length,
+                            padding='max_length', truncation=True)
+        state['inputs'].update({f'{prefix}_{key}': value for key, value in encoded.items()})
+    state['inputs']['classes_structure'] = torch.full((count,), len(names), dtype=torch.long)
+
+
+def _canonical(prompt):
+    return re.sub('-+', '-', ' '.join(re.sub('[^a-z0-9- ]', ' ', prompt.lower()).split())).strip()
+
+
+def template_embeddings(state, backbone, templates, chunk_size, max_length):
+    torch = import_module('torch')
+    bundle = state['bundle']
+    names = _names(state)
+    if not templates or chunk_size < 1 or max_length < 1:
+        raise ValueError('Template encoding requires templates, a positive chunk size and token length')
+    key = (backbone, tuple(names), tuple(templates), chunk_size, max_length)
+    if bundle.assets.get('template_key') != key:
+        model = bundle.model.module if isinstance(bundle.model, torch.nn.DataParallel) else bundle.model
+        encoder, tokenizer = getattr(model, backbone), bundle.assets['tokenizer']
+        queries = []
+        for template in templates:
+            prompts = [_canonical(template.format(n)) for n in names]
+            chunks = []
+            for start in range(0, len(prompts), chunk_size):
+                tokens = tokenizer(prompts[start:start + chunk_size], padding='max_length', max_length=max_length,
+                                   truncation=True, return_tensors='pt').to(state['runtime'].device)
+                values = encoder.get_text_features(**tokens)
+                chunks.append(values if torch.is_tensor(values) else values.pooler_output)
+            queries.append(torch.cat(chunks))
+        bundle.assets.update(template_key=key, template_queries=queries)
+    state['inputs']['template_queries'] = bundle.assets['template_queries']
+
+
 OPERATIONS = {
     'ensure_rgb': _ensure_rgb, 'resize_shortest_edge': _resize_shortest_edge,
     'resize_fixed': _resize_fixed, 'letterbox': _letterbox, 'to_array': _to_array,
@@ -360,7 +455,8 @@ OPERATIONS = {
     'srgb_to_linear': _srgb_to_linear, 'sample_square': _sample_square, 'gamma_encode': _gamma_encode,
     'batch_pad': _batch_pad, 'stack': _stack, 'region_messages': _region_messages,
     'encode_regions': _encode_regions, 'camera_image': _camera_image,
-    'text_camera_batch': _text_camera_batch,
+    'text_camera_batch': _text_camera_batch, 'caption_tokens': caption_tokens,
+    'task_class_tokens': task_class_tokens, 'template_embeddings': template_embeddings,
 }
 
 
@@ -370,9 +466,9 @@ def build_preprocessor(steps, runtime):
     def prepare(samples, bundle, input_config):
         geometry = [{'original_hw': (s.image.height, s.image.width)} for s in samples]
         state = dict(samples=samples, bundle=bundle, input=input_config, runtime=runtime,
-                     geometry=geometry, images=[s.image for s in samples])
+                     geometry=geometry, context={}, images=[s.image for s in samples])
         for operation in operations:
             operation(state)
-        return PreparedBatch(_move(state['inputs'], runtime), geometry, [s.metadata for s in samples])
+        return PreparedBatch(_move(state['inputs'], runtime), geometry, [s.metadata for s in samples], state['context'])
 
     return prepare
