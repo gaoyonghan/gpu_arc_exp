@@ -1,0 +1,111 @@
+{
+  "network": {
+    "encoder": {
+      "type": "open_clip",
+      "kwargs": {
+        "config": {
+          "embed_dim": 768,
+          "vision_cfg": {
+            "image_size": 224,
+            "layers": 24,
+            "width": 1024,
+            "patch_size": 16,
+            "no_ln_pre": true,
+            "pool_type": "avg",
+            "final_ln_after_pool": true
+          },
+          "text_cfg": {
+            "context_length": 128,
+            "vocab_size": 32000,
+            "hf_tokenizer_name": "bert-base-uncased",
+            "tokenizer_kwargs": {
+              "strip_sep_token": true
+            },
+            "width": 1024,
+            "heads": 16,
+            "layers": 24,
+            "pool_type": "last",
+            "no_causal_mask": true
+          }
+        }
+      }
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "encode_image"
+      },
+      {
+        "input": "text",
+        "method": "encode_text"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "torch",
+    "file": "open_clip_pytorch_model.bin"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "text": {
+      "type": "open_clip_hf_tokenizer",
+      "kwargs": {
+        "context_length": 128,
+        "strip_sep_token": true
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}

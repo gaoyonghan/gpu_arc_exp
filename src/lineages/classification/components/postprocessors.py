@@ -61,6 +61,9 @@ def topk_per_head(outputs, k=5):
 OPERATIONS = {
     "suppress_dense_boxes": suppress_dense_boxes, "best_detection": best_detection,
     "class_slice": lambda scores, start, count: scores.narrow(-1, start, count),
+    "select_axis": lambda scores, dim, index: scores.select(dim, index),
+    "group_classes": lambda scores, group_size: scores.unflatten(-1, (-1, group_size)),
+    "expected_score": lambda scores, values: (scores @ scores.new_tensor(values)).tolist(),
     "select_output": lambda out, field: out[field], "topk": topk,
     "softmax": lambda scores: scores.softmax(dim=-1),
     "sigmoid": lambda scores: scores.sigmoid(),

@@ -1,0 +1,111 @@
+{
+  "network": {
+    "encoder": {
+      "type": "open_clip",
+      "kwargs": {
+        "config": {
+          "embed_dim": 768,
+          "vision_cfg": {
+            "timm_model_name": "convnext_large",
+            "timm_model_pretrained": false,
+            "timm_pool": "",
+            "timm_proj": "mlp",
+            "timm_drop": 0.0,
+            "timm_drop_path": 0.1,
+            "image_size": 320
+          },
+          "text_cfg": {
+            "context_length": 77,
+            "vocab_size": 49408,
+            "width": 768,
+            "heads": 12,
+            "layers": 16
+          }
+        }
+      }
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "encode_image"
+      },
+      {
+        "input": "text",
+        "method": "encode_text"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "open_clip_model.safetensors"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "shortest_edge": 320,
+          "resample": 3
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            320,
+            320
+          ],
+          "rounding": "nearest"
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "text": {
+      "type": "open_clip_tokenizer",
+      "kwargs": {
+        "context_length": 77
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "softmax"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}

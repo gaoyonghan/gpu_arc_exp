@@ -1,4 +1,284 @@
 {
+  "philschmid/clip-zero-shot-image-classification": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/philschmid--clip-zero-shot-image-classification/model.json"
+  },
+  "flax-community/clip-rsicd-v2": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/flax-community--clip-rsicd-v2/model.json"
+  },
+  "laion/CLIP-ViT-L-14-laion2B-s32B-b82K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-L-14-laion2B-s32B-b82K/model.json"
+  },
+  "laion/CLIP-ViT-L-14-DataComp.XL-s13B-b90K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-L-14-DataComp.XL-s13B-b90K/model.json"
+  },
+  "openai/clip-vit-large-patch14-336": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/openai--clip-vit-large-patch14-336/model.json"
+  },
+  "OFA-Sys/chinese-clip-vit-base-patch16": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/OFA-Sys--chinese-clip-vit-base-patch16/model.json"
+  },
+  "imageomics/bioclip-2": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/imageomics--bioclip-2/model.json"
+  },
+  "laion/CLIP-ViT-H-14-laion2B-s32B-b79K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-H-14-laion2B-s32B-b79K/model.json"
+  },
+  "zer0int/LongCLIP-SAE-ViT-L-14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/zer0int--LongCLIP-SAE-ViT-L-14/model.json"
+  },
+  "laion/CLIP-convnext_xxlarge-laion2B-s34B-b82K-augreg-soup": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-convnext_xxlarge-laion2B-s34B-b82K-augreg-soup/model.json"
+  },
+  "laion/CLIP-ViT-B-32-laion2B-s34B-b79K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-B-32-laion2B-s34B-b79K/model.json"
+  },
+  "google/siglip2-so400m-patch16-naflex": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-so400m-patch16-naflex/model.json"
+  },
+  "OFA-Sys/chinese-clip-vit-large-patch14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/OFA-Sys--chinese-clip-vit-large-patch14/model.json"
+  },
+  "laion/CLIP-ViT-bigG-14-laion2B-39B-b160k": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-bigG-14-laion2B-39B-b160k/model.json"
+  },
+  "google/siglip2-base-patch16-naflex": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-base-patch16-naflex/model.json"
+  },
+  "google/siglip-base-patch16-512": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-base-patch16-512/model.json"
+  },
+  "google/siglip2-base-patch16-512": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-base-patch16-512/model.json"
+  },
+  "timm/ViT-SO400M-14-SigLIP-384": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/timm--ViT-SO400M-14-SigLIP-384/model.json"
+  },
+  "zer0int/CLIP-SAE-ViT-L-14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/zer0int--CLIP-SAE-ViT-L-14/model.json"
+  },
+  "UCSC-VLAA/ViT-L-16-HTxt-Recap-CLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/UCSC-VLAA--ViT-L-16-HTxt-Recap-CLIP/model.json"
+  },
+  "google/medsiglip-448": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--medsiglip-448/model.json"
+  },
+  "google/siglip-base-patch16-224": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-base-patch16-224/model.json"
+  },
+  "OFA-Sys/chinese-clip-vit-huge-patch14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/OFA-Sys--chinese-clip-vit-huge-patch14/model.json"
+  },
+  "facebook/metaclip-2-worldwide-huge-quickgelu": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/facebook--metaclip-2-worldwide-huge-quickgelu/model.json"
+  },
+  "intfloat/mmE5-mllama-11b-instruct": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/intfloat--mmE5-mllama-11b-instruct/model.json"
+  },
+  "facebook/metaclip-h14-fullcc2.5b": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/facebook--metaclip-h14-fullcc2.5b/model.json"
+  },
+  "timm/ViT-L-16-SigLIP-384": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/timm--ViT-L-16-SigLIP-384/model.json"
+  },
+  "facebook/PE-Core-G14-448": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/facebook--PE-Core-G14-448/model.json"
+  },
+  "vinid/plip": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/vinid--plip/model.json"
+  },
+  "google/siglip2-so400m-patch16-512": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-so400m-patch16-512/model.json"
+  },
+  "geolocal/StreetCLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/geolocal--StreetCLIP/model.json"
+  },
+  "woweenie/open-clip-vit-h-nsfw-finetune": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/woweenie--open-clip-vit-h-nsfw-finetune/model.json"
+  },
+  "timm/ViT-B-16-SigLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/timm--ViT-B-16-SigLIP/model.json"
+  },
+  "timm/ViT-SO400M-14-SigLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/timm--ViT-SO400M-14-SigLIP/model.json"
+  },
+  "imageomics/bioclip": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/imageomics--bioclip/model.json"
+  },
+  "google/siglip2-so400m-patch14-384": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-so400m-patch14-384/model.json"
+  },
+  "google/siglip-so400m-patch14-384": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-so400m-patch14-384/model.json"
+  },
+  "laion/CLIP-convnext_large_d_320.laion2B-s29B-b131K-ft-soup": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-convnext_large_d_320.laion2B-s29B-b131K-ft-soup/model.json"
+  },
+  "google/siglip2-base-patch32-256": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-base-patch32-256/model.json"
+  },
+  "laion/CLIP-ViT-B-16-laion2B-s34B-b88K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-B-16-laion2B-s34B-b88K/model.json"
+  },
+  "laion/CLIP-ViT-g-14-laion2B-s34B-b88K": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/laion--CLIP-ViT-g-14-laion2B-s34B-b88K/model.json"
+  },
+  "openai/clip-vit-base-patch32": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/openai--clip-vit-base-patch32/model.json"
+  },
+  "google/siglip2-large-patch16-512": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-large-patch16-512/model.json"
+  },
+  "openai/clip-vit-base-patch16": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/openai--clip-vit-base-patch16/model.json"
+  },
+  "openai/clip-vit-large-patch14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/openai--clip-vit-large-patch14/model.json"
+  },
+  "google/siglip2-base-patch16-224": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-base-patch16-224/model.json"
+  },
+  "facebook/PE-Core-L14-336": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/facebook--PE-Core-L14-336/model.json"
+  },
+  "OFA-Sys/chinese-clip-vit-large-patch14-336px": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/OFA-Sys--chinese-clip-vit-large-patch14-336px/model.json"
+  },
+  "zer0int/CLIP-GmP-ViT-L-14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/zer0int--CLIP-GmP-ViT-L-14/model.json"
+  },
+  "qihoo360/fg-clip2-base": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/qihoo360--fg-clip2-base/model.json"
+  },
+  "facebook/metaclip-b32-400m": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/facebook--metaclip-b32-400m/model.json"
+  },
+  "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/microsoft--BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/model.json"
+  },
+  "wisdomik/QuiltNet-B-32": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/wisdomik--QuiltNet-B-32/model.json"
+  },
+  "google/siglip2-giant-opt-patch16-384": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip2-giant-opt-patch16-384/model.json"
+  },
+  "apple/MobileCLIP-S2-OpenCLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/apple--MobileCLIP-S2-OpenCLIP/model.json"
+  },
+  "zer0int/LongCLIP-GmP-ViT-L-14": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/zer0int--LongCLIP-GmP-ViT-L-14/model.json"
+  },
   "asyafalni/arabichar-v3": {
     "task": "classification",
     "lineage": "direct_score_classification",

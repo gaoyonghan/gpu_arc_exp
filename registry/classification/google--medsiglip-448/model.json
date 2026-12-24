@@ -1,0 +1,125 @@
+{
+  "network": {
+    "encoder": {
+      "type": "hf_encoder",
+      "kwargs": {
+        "config": {
+          "initializer_factor": 1.0,
+          "model_type": "siglip",
+          "text_config": {
+            "attention_dropout": 0.0,
+            "hidden_act": "gelu_pytorch_tanh",
+            "hidden_size": 1152,
+            "intermediate_size": 4304,
+            "layer_norm_eps": 1e-06,
+            "max_position_embeddings": 64,
+            "model_type": "siglip_text_model",
+            "num_attention_heads": 16,
+            "num_hidden_layers": 27,
+            "projection_size": 1152,
+            "vocab_size": 32000
+          },
+          "vision_config": {
+            "attention_dropout": 0.0,
+            "hidden_act": "gelu_pytorch_tanh",
+            "hidden_size": 1152,
+            "image_size": 448,
+            "intermediate_size": 4304,
+            "layer_norm_eps": 1e-06,
+            "model_type": "siglip_vision_model",
+            "num_attention_heads": 16,
+            "num_channels": 3,
+            "num_hidden_layers": 27,
+            "patch_size": 14
+          }
+        }
+      },
+      "recomputed_indices": [
+        "position_ids",
+        "token_type_ids"
+      ]
+    },
+    "branches": [
+      {
+        "input": "image",
+        "method": "get_image_features"
+      },
+      {
+        "input": "text",
+        "method": "get_text_features"
+      }
+    ],
+    "fusion": {
+      "type": "cosine_similarity",
+      "kwargs": {
+        "scale": "logit_scale",
+        "bias": "logit_bias"
+      }
+    }
+  },
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "preprocess": {
+    "image": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            448,
+            448
+          ],
+          "resample": 3
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "text": {
+      "type": "hf_tokenizer",
+      "kwargs": {
+        "max_length": 64,
+        "padding": "max_length",
+        "truncation": true,
+        "fields": [
+          "input_ids"
+        ]
+      }
+    }
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "topk",
+      "kwargs": {
+        "k": 5
+      }
+    }
+  ]
+}
