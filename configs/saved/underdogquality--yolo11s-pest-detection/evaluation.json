@@ -4,8 +4,8 @@
   "ground_truth": "outputs/underdogquality--yolo11s-pest-detection/ground_truth.json",
   "predictions": "outputs/underdogquality--yolo11s-pest-detection/predictions.jsonl",
   "metrics": [
-    "AP",
-    "AP50"
+    "bbox_ap",
+    "bbox_ap50"
   ],
   "output": "outputs/underdogquality--yolo11s-pest-detection/metrics.json",
   "category_mapping": {

@@ -1,0 +1,123 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "dtype": "float32",
+        "id2label": {
+          "0": "Child 0-12",
+          "1": "Teenager 13-20",
+          "2": "Adult 21-44",
+          "3": "Middle Age 45-64",
+          "4": "Aged 65+"
+        },
+        "initializer_factor": 1.0,
+        "logit_scale_init_value": 2.6592,
+        "model_type": "metaclip_2",
+        "problem_type": "single_label_classification",
+        "projection_dim": 384,
+        "text_config": {
+          "attention_dropout": 0.0,
+          "dtype": "float32",
+          "eos_token_id": 2,
+          "hidden_act": "gelu",
+          "hidden_size": 384,
+          "initializer_factor": 1.0,
+          "initializer_range": 0.02,
+          "intermediate_size": 1536,
+          "layer_norm_eps": 1e-05,
+          "max_position_embeddings": 77,
+          "model_type": "metaclip_2_text_model",
+          "num_attention_heads": 6,
+          "num_hidden_layers": 12,
+          "projection_dim": 384,
+          "vocab_size": 901629
+        },
+        "vision_config": {
+          "attention_dropout": 0.0,
+          "dtype": "float32",
+          "hidden_act": "gelu",
+          "hidden_size": 384,
+          "image_size": 224,
+          "initializer_factor": 1.0,
+          "initializer_range": 0.02,
+          "intermediate_size": 1536,
+          "layer_norm_eps": 1e-05,
+          "model_type": "metaclip_2_vision_model",
+          "num_attention_heads": 6,
+          "num_channels": 3,
+          "num_hidden_layers": 12,
+          "patch_size": 16,
+          "projection_dim": 384
+        }
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "ensure_rgb"
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            224,
+            224
+          ],
+          "layout": "chw"
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "rounding": "floor",
+          "layout": "chw"
+        }
+      },
+      {
+        "type": "rescale_normalize_fused",
+        "kwargs": {
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "axis": 0,
+          "factor": 0.00392156862745098
+        }
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

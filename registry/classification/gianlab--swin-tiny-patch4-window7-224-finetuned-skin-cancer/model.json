@@ -1,0 +1,107 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "attention_probs_dropout_prob": 0.0,
+        "depths": [
+          2,
+          2,
+          6,
+          2
+        ],
+        "drop_path_rate": 0.1,
+        "embed_dim": 96,
+        "encoder_stride": 32,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "Actinic-keratoses",
+          "1": "Basal-cell-carcinoma",
+          "2": "Benign-keratosis-like-lesions",
+          "3": "Dermatofibroma",
+          "4": "Melanocytic-nevi",
+          "5": "Melanoma",
+          "6": "Vascular-lesions"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "layer_norm_eps": 1e-05,
+        "mlp_ratio": 4.0,
+        "model_type": "swin",
+        "num_channels": 3,
+        "num_heads": [
+          3,
+          6,
+          12,
+          24
+        ],
+        "num_layers": 4,
+        "patch_size": 4,
+        "path_norm": true,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "use_absolute_embeddings": false,
+        "window_size": 7
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

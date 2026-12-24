@@ -1,14 +1,14 @@
 {
   "model_id": "MidnightRunner/Ultralytics",
-  "model_path": "weights/detection/MidnightRunner--Ultralytics/weights/bbox/face_yolov8m.pt",
+  "model_path": "/weights/detection/MidnightRunner--Ultralytics",
   "input": {
-    "image_manifest": "/data1/model inference for GPU adaptation/dataset/prepared/arc_widerface/images.jsonl"
+    "image_dir": "/data1/model inference for GPU adaptation/dataset/widerface_val/WIDER_val/images",
+    "recursive": true
   },
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/MidnightRunner--Ultralytics/predictions.jsonl"

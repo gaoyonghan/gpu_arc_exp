@@ -1,35 +1,56 @@
+"""ONNX Runtime session services with explicit provider selection."""
 from contextlib import nullcontext
+from importlib import import_module
 
 
 class OnnxBackend:
     def __init__(self, config):
-        name = config.get('device', 'cpu')
-        kind, _, index = name.partition(':')
-        if kind not in {'cpu', 'cuda', 'mlu'} or (':' in name and (kind == 'cpu' or not index.isdigit())):
-            raise ValueError(f'Invalid ONNX device: {name}')
-        self.device_type = kind
-        self.device_index = int(index or 0)
+        self.device_name = config.get("device", "cpu")
+        self.device = self.device_name
+        self.providers = self._providers(self.device_name)
 
-    def open_session(self, path):
-        from src.lineages.detection.components.loaders import open_onnx_session
+    @staticmethod
+    def _providers(device):
+        try:
+            ort = import_module("onnxruntime")
+        except ImportError as error:
+            raise RuntimeError("ONNX Runtime is required for runtime.backend='onnx'") from error
+        available = set(ort.get_available_providers())
+        if device == "cpu":
+            if "CPUExecutionProvider" not in available:
+                raise RuntimeError("ONNX Runtime CPUExecutionProvider is unavailable")
+            return ["CPUExecutionProvider"]
+        kind, _, index = device.partition(':')
+        provider = {'cuda': 'CUDAExecutionProvider', 'maca': 'MACAExecutionProvider'}.get(kind)
+        if not provider or not index.isdecimal():
+            raise ValueError(f"Unsupported ONNX Runtime device: {device}")
+        if provider not in available:
+            raise RuntimeError(f"{device} was requested but {provider} is unavailable")
+        return [(provider, {"device_id": int(index)})]
 
-        if self.device_type == 'cpu':
-            return open_onnx_session(path, ['CPUExecutionProvider'], required_provider='CPUExecutionProvider')
-        if self.device_type == 'mlu':
-            from .onnx_mlu import MLUSession
-            session = MLUSession(path, self.device_index)
-            self.device = session.device
-            self.devices = [self.device]
-            return session
-        import onnxruntime as ort
+    def load_session(self, model_path, **kwargs):
+        try:
+            ort = import_module("onnxruntime")
+        except ImportError as error:
+            raise RuntimeError("ONNX Runtime is required for runtime.backend='onnx'") from error
 
-        available = ort.get_available_providers()
-        provider = next((name for name in ('MACAExecutionProvider', 'CUDAExecutionProvider')
-                         if name in available), None)
-        if provider is None:
-            raise RuntimeError(f'ONNX GPU requested but no MACA or CUDA provider is available: {available}')
-        return open_onnx_session(path, [(provider, {'device_id': self.device_index})],
-                                 required_provider=provider)
+        options = ort.SessionOptions()
+        if self.device_name != 'cpu':
+            options.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
+        session = ort.InferenceSession(model_path, sess_options=options,
+                                       providers=self.providers, **kwargs)
+        active = set(session.get_providers())
+        required = "CPUExecutionProvider" if self.device_name == "cpu" else self.providers[0][0]
+        if required not in active:
+            raise RuntimeError(f"Requested {required}, active providers are {sorted(active)}")
+        session.disable_fallback()
+        return session
+
+    def prepare_model(self, model):
+        return model
+
+    def move_batch(self, batch):
+        return batch
 
     def inference_context(self):
         return nullcontext()

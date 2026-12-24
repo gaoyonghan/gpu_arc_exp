@@ -14,11 +14,17 @@ def list_images(image_dir, recursive=False):
     )
 
 
-def load_rgb_images(paths):
+def load_rgb_images(paths, alpha_background=None):
     images = []
     for path in paths:
         with Image.open(path) as image:
-            images.append(image.convert("RGB"))
+            if alpha_background is not None and ("A" in image.getbands() or "transparency" in image.info):
+                background = Image.new("RGB", image.size, tuple(alpha_background))
+                rgba = image.convert("RGBA")
+                background.paste(rgba, mask=rgba.getchannel("A"))
+                images.append(background)
+            else:
+                images.append(image.convert("RGB"))
     return images
 
 

@@ -1,0 +1,72 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model_refined.safetensors"
+  },
+  "network": {
+    "type": "local_constructor",
+    "kwargs": {
+      "target": "modeling.ImageTagger",
+      "parameters": {
+        "total_tags": 70527,
+        "dataset": null,
+        "model_name": "efficientnet_v2_l",
+        "num_heads": 16,
+        "dropout": 0,
+        "pretrained": false,
+        "tag_context_size": 256
+      },
+      "sources": {
+        "modeling.py": "49ada0fa2c8e4f88d208652ac6a5e3ad8ce2fe28e76c4a7971e3715c72343285"
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "fit_long_edge",
+        "kwargs": {
+          "size": 512,
+          "resample": 1
+        }
+      },
+      {
+        "type": "pad_square",
+        "kwargs": {
+          "color": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": 1
+      }
+    },
+    {
+      "type": "sigmoid"
+    },
+    {
+      "type": "multilabel_predictions",
+      "kwargs": {
+        "threshold": 0.5
+      }
+    }
+  ]
+}

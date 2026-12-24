@@ -1,6 +1,6 @@
 {
   "model_id": "Ultralytics/YOLOv5",
-  "model_path": "weights/detection/Ultralytics--YOLOv5/weights/yolov5s.pt",
+  "model_path": "/weights/detection/Ultralytics--YOLOv5",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/prepared_coco_root/images/val2017",
     "recursive": false
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/Ultralytics--YOLOv5/predictions.jsonl"

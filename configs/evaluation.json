@@ -1,11 +1,11 @@
 {
-  "task": "detection",
-  "benchmark": "COCO 2017 val2017",
-  "ground_truth": "outputs/facebook--detr-resnet-101-dc5/ground_truth.json",
-  "predictions": "outputs/facebook--detr-resnet-101-dc5/predictions.jsonl",
+  "task": "classification",
+  "benchmark": "cifar100",
+  "predictions": "outputs/predictions.jsonl",
+  "ground_truth": "/project/classification_full126_20261206/cache/cifar100-c8fc3a60a7cc/ground_truth.jsonl",
   "metrics": [
-    "AP",
-    "AP50"
+    "top1_accuracy",
+    "top5_accuracy"
   ],
-  "output": "outputs/facebook--detr-resnet-101-dc5/metrics.json"
+  "output": "outputs/metrics.json"
 }

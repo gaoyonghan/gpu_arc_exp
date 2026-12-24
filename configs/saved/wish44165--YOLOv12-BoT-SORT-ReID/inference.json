@@ -1,6 +1,6 @@
 {
   "model_id": "wish44165/YOLOv12-BoT-SORT-ReID",
-  "model_path": "weights/detection/wish44165--YOLOv12-BoT-SORT-ReID/weights/MOT_yolov12n.pt",
+  "model_path": "/weights/detection/wish44165--YOLOv12-BoT-SORT-ReID",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_antiuav_val/images",
     "recursive": false
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/wish44165--YOLOv12-BoT-SORT-ReID/predictions.jsonl"

@@ -4,8 +4,8 @@
   "ground_truth": "outputs/mosesb--best-comic-panel-detection/ground_truth.json",
   "predictions": "outputs/mosesb--best-comic-panel-detection/predictions.jsonl",
   "metrics": [
-    "AP",
-    "AP50"
+    "bbox_ap",
+    "bbox_ap50"
   ],
   "output": "outputs/mosesb--best-comic-panel-detection/metrics.json",
   "category_mapping": {

@@ -1,6 +1,6 @@
 {
   "model_id": "keremberke/yolov8m-hard-hat-detection",
-  "model_path": "weights/detection/keremberke--yolov8m-hard-hat-detection/weights/best.pt",
+  "model_path": "/weights/detection/keremberke--yolov8m-hard-hat-detection",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_hardhat/images",
     "recursive": false
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/keremberke--yolov8m-hard-hat-detection/predictions.jsonl"

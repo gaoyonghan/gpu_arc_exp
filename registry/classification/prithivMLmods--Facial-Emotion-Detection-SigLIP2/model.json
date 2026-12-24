@@ -1,0 +1,86 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "id2label": {
+          "0": "Ahegao",
+          "1": "Angry",
+          "2": "Happy",
+          "3": "Neutral",
+          "4": "Sad",
+          "5": "Surprise"
+        },
+        "initializer_factor": 1.0,
+        "model_type": "siglip",
+        "problem_type": "single_label_classification",
+        "text_config": {
+          "model_type": "siglip_text_model",
+          "torch_dtype": "float32",
+          "vocab_size": 256000
+        },
+        "vision_config": {
+          "model_type": "siglip_vision_model",
+          "torch_dtype": "float32"
+        }
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

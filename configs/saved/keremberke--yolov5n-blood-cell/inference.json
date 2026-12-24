@@ -1,6 +1,6 @@
 {
   "model_id": "keremberke/yolov5n-blood-cell",
-  "model_path": "weights/detection/keremberke--yolov5n-blood-cell/weights/best.pt",
+  "model_path": "/weights/detection/keremberke--yolov5n-blood-cell",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_keremberke--yolov5n-blood-cell/images",
     "recursive": false
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/keremberke--yolov5n-blood-cell/predictions.jsonl"

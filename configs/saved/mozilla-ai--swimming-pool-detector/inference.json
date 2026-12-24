@@ -1,6 +1,6 @@
 {
   "model_id": "mozilla-ai/swimming-pool-detector",
-  "model_path": "weights/detection/mozilla-ai--swimming-pool-detector/weights/model.pt",
+  "model_path": "/weights/detection/mozilla-ai--swimming-pool-detector",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_mozilla-ai--swimming-pool-detector/images",
     "recursive": false
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/mozilla-ai--swimming-pool-detector/predictions.jsonl"

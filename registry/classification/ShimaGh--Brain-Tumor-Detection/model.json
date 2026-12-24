@@ -1,0 +1,120 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "_name_or_path": "microsoft/swin-base-patch4-window7-224",
+        "attention_probs_dropout_prob": 0.0,
+        "depths": [
+          2,
+          2,
+          18,
+          2
+        ],
+        "drop_path_rate": 0.1,
+        "embed_dim": 128,
+        "encoder_stride": 32,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 1024,
+        "id2label": {
+          "0": 0,
+          "1": 1
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "layer_norm_eps": 1e-05,
+        "mlp_ratio": 4.0,
+        "model_type": "swin",
+        "num_channels": 3,
+        "num_heads": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "num_layers": 4,
+        "out_features": [
+          "stage4"
+        ],
+        "out_indices": [
+          4
+        ],
+        "patch_size": 4,
+        "path_norm": true,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true,
+        "stage_names": [
+          "stem",
+          "stage1",
+          "stage2",
+          "stage3",
+          "stage4"
+        ],
+        "use_absolute_embeddings": false,
+        "window_size": 7
+      }
+    },
+    "recomputed_indices": [
+      "relative_position_index",
+      "relative_coords_table"
+    ]
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 2,
+          "size": [
+            224,
+            224
+          ]
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": -1
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

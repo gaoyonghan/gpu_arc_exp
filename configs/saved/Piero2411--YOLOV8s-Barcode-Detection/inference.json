@@ -1,6 +1,6 @@
 {
   "model_id": "Piero2411/YOLOV8s-Barcode-Detection",
-  "model_path": "weights/detection/Piero2411--YOLOV8s-Barcode-Detection/weights/YOLOV8s_Barcode_Detection.pt",
+  "model_path": "/weights/detection/Piero2411--YOLOV8s-Barcode-Detection",
   "input": {
     "image_dir": "/data1/model inference for GPU adaptation/dataset/prepared/arc_next_Piero2411--YOLOV8s-Barcode-Detection/images",
     "recursive": true
@@ -8,8 +8,7 @@
   "runtime": {
     "backend": "torch",
     "device": "mlu:0",
-    "batch_size": 1,
-    "score_threshold": 0.001
+    "batch_size": 1
   },
   "output": {
     "predictions": "outputs/Piero2411--YOLOV8s-Barcode-Detection/predictions.jsonl"

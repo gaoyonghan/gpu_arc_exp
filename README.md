@@ -1,83 +1,79 @@
-# MLU590 目标检测
+# 国产 GPU 统一推理框架
 
-项目已注册 105 个检测模型，每个模型都有独立的推理和评测配置。分类和检测共用镜像 `mlu590-vision:1.0`。
+## 项目概述
 
-## 1. 创建并进入容器
+本项目为不同视觉任务在国产GPU生态上提供统一的推理框架和评测框架。选择模型、指定输入数据和运行设备后，框架会根据模型所属的任务调用相应的推理流程，并将预测写入文件。需要评测时，再用该任务的评测入口将预测与真实标注进行比较。
+目前已适配的GPU：
+| 目前已适配的GPU型号 | 沐曦 C500 | 昇腾 910B | S5000 | MLU590|
 
-首次使用时，在服务器上运行 `cnmon` 查看空闲卡，将下方 `CARD` 改为实际卡号。容器内统一使用 `mlu:0`。已有同名容器可跳过创建步骤。
 
-```bash
-BASE='/data1/model inference for GPU adaptation'
-PROJECT="$BASE/mlu590_arc_exp-detection-task-shao"
-CARD=0
-IMAGE=mlu590-vision:1.0
+目前已接入分类与检测任务。统一模型注册表位于 [`registry/model_registry.json`](registry/model_registry.json)，每条记录通过 `task` 选择任务 Pipeline，并通过 `lineage` 选择对应谱系。检测模型配置位于 [`registry/detection/`](registry/detection/)。
 
-docker run -dit --name mlu-vision-detection-shao --shm-size=8g \
-  --device /dev/cambricon_ctl \
-  --device "/dev/cambricon_dev${CARD}:/dev/cambricon_dev0" \
-  --device "/dev/cambricon_ipcm${CARD}:/dev/cambricon_ipcm0" \
-  --mount "type=bind,src=$PROJECT,dst=/workspace" \
-  --mount "type=bind,src=$BASE/dataset,dst=$BASE/dataset,readonly" \
-  -e YOLO_CONFIG_DIR=/tmp/yolo -e YOLO_AUTOINSTALL=false \
-  -w /workspace "$IMAGE" bash
-```
+## Requirement before start
 
-每次进入容器时在服务器上执行以下命令。容器已停止时，先运行 `docker start mlu-vision-detection-shao`。
 
-```bash
-docker exec -it -w /workspace mlu-vision-detection-shao bash
-```
 
-## 2. 激活环境并选择模型
 
-以下命令均在容器内执行。使用 `vision-python` 运行脚本，镜像会根据模型配置选择依赖版本。
 
-```bash
-source /torch/venv3/pytorch/bin/activate
-set -o pipefail
-ls configs/saved
-```
+### Benchmark
 
-以 CourtSide 为例。切换模型时，将 `MODEL` 改为上面列出的目录名，再执行整个代码块。
+为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl，
+imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/benchmarks/imagenet1k.py。
+若使用未注册的benchmark，应先对应该任务的gt格式要求做对应的gt格式转换脚本，然后使用我们的统一评测代码。
 
-```bash
-MODEL=Davidsv--CourtSide-Computer-Vision-v1
-CONFIG_DIR="configs/saved/$MODEL"
-OUT="outputs/$MODEL"
-```
 
-权重和模型辅助文件位于 `weights/detection/$MODEL/`。图片路径由 `inference.json` 指定，数据集目录需按上面的绝对路径挂载。
 
-## 3. 全量推理
 
-默认会覆盖同名预测和日志。要保留旧结果，先执行 `OUT=$(mktemp -d "outputs/$MODEL/review.XXXXXX")`。
+## Start
+
+### 启动运行环境
+
+以下 Docker 命令是 MX 旧环境的机器相关示例；镜像名和挂载路径需替换为目标机器实际配置。
+
+sudo docker run -it --name mx-classification-new \  
+	  --device /dev/dri --device /dev/mxcd --shm-size=16g \  
+	  -v /mnt/data/shuaige/model_inference_for_adaptation:/project:ro \  
+	  -v /mnt/data/shuaige/inference_architecture_experiment/gpu_arc_2:/workspace/gpu_arc_2 \  
+	  -w /workspace/gpu_arc_2 \  
+	  mx-model-envs:20261118 bash  
+若已经创建：  
+sudo docker start mx-classification-new  
+sudo docker exec -it -w /workspace/gpu_arc_2 mx-classification-new bash  
+### 填写推理配置
+
+分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数；注册表中的 `task` 会自动选择对应 Pipeline，`runtime.backend` 选择 `torch` 或 `onnx`。模型相关的 Top-K、置信度阈值及模型特定推理协议由该模型的 `model.json` 配置。模型所需的提示文本（例如 WildDet3D 的 `input.texts`）、元数据和图像等输入信息放在同一个 `input` 部分。
+
+PyTorch 模型使用 `runtime.backend: "torch"`。ONNX 模型使用 `runtime.backend: "onnxruntime"`，并在 `runtime.device` 中填写 `cpu` 或 `cuda:0`。ONNX 图由 ONNX Runtime 执行。检测后处理依赖随谱系而异：Xenova DETR 使用 NumPy；ONNX YOLO 的输出适配使用 PyTorch，因此该路径还需要 PyTorch。选择的 ONNX Execution Provider 必须在目标环境中可用，GPU Provider 不可用时会明确报错。
+
+### 运行推理
 
 ```bash
-test -f "$CONFIG_DIR/evaluation.json" &&
-mkdir -p "$OUT" &&
-vision-python -u -B run_inference.py \
-  --config "$CONFIG_DIR/inference.json" \
-  --output "$OUT/predictions.jsonl" 2>&1 | tee "$OUT/run.log"
+python run_inference.py --config configs/inference.json
 ```
 
-## 4. 评测
+也可以在命令行覆盖图片目录：`python run_inference.py --config <配置文件> --image-dir <图片目录>`。
+推理结果写入 `output.predictions` 指定的位置。
 
-推理成功后执行。已有完整预测时，可直接运行本节命令。评测从 `evaluation.json` 读取标注路径，请保留原目录中的 `outputs/$MODEL/ground_truth.json`。
+### 填写评测配置
+
+分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器；推理入口不读取 Ground Truth。
+
+### 运行评测
 
 ```bash
-vision-python -u -B evaluate.py \
-  --config "$CONFIG_DIR/evaluation.json" \
-  --predictions "$OUT/predictions.jsonl" \
-  --output "$OUT/metrics.json" 2>&1 | tee -a "$OUT/run.log"
+python evaluate.py --config configs/evaluation.json
 ```
 
-## 5. 查看结果
 
-结果保存在 `$OUT` 中。
 
-| 文件 | 内容 |
-|---|---|
-| `predictions.jsonl` | 每张图的检测框、类别和置信度 |
-| `forward_timing.json` | 前向总耗时、计时图像数和平均耗时（毫秒/图） |
-| `metrics.json` | 评测图像数、AP 和 AP50 |
-| `run.log` | 推理和评测日志 |
+## Project Development and Maintenance
+
+| 要接入什么 | 从哪里修改 |
+| --- | --- |
+| 新模型 | 在[统一模型注册表](registry/model_registry.json)登记任务和谱系，并在对应任务配置目录添加模型配方。复用已有组件；推理步骤的组织方式确实不同时，再新增谱系。 |
+| 新评测集 | 在[对应任务的评测目录](src/evaluation/)提供标注转换脚本，生成该任务的标准标注。推理入口无需读取评测集标签。 |
+| 新任务 | 定义任务的输入、预测和标注格式，实现任务 pipeline 与评测器，并接入推理、评测入口。 |
+| 新 GPU | 先在目标设备的运行环境中验证已有后端。若设备放置或张量操作需要适配，从[运行时](src/runtime/)接入。
+
+
+

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from src.evaluation.classification.metrics import top_k_accuracy
+from src.evaluation.classification.metrics import multilabel_auroc, multilabel_f1, top_k_accuracy
 
 
 def _read_jsonl(path):
@@ -24,6 +24,15 @@ def evaluate(config):
 
     metrics = config.get("metrics", ["top1_accuracy", "top5_accuracy"])
     result = {"benchmark": config["benchmark"]}
+    if isinstance(next(iter(targets.values()), None), list):
+        if metrics == ['macro_auroc']:
+            values = multilabel_auroc(targets, predictions, config['num_classes'])
+            return {**result, 'scored_samples': len(targets), **values}
+        values = multilabel_f1(targets, predictions, supported_only=config.get('supported_only', False),
+                               exclude_class_ids=config.get('exclude_class_ids', ()))
+        if not metrics or set(metrics) - values.keys():
+            raise ValueError('Multilabel targets require micro_f1 or macro_f1')
+        return {**result, 'scored_samples': len(targets), **{k: values[k] for k in metrics}}
     if isinstance(next(iter(targets.values()), None), dict):
         # Canonical multi-head GT stores model class IDs by attribute for each image.
         attributes = dict.fromkeys(name for labels in targets.values() for name in labels)

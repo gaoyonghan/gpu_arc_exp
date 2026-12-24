@@ -1,0 +1,210 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.pt",
+    "key_path": [
+      "model_state_dict"
+    ],
+    "numpy_scalar_metadata": true
+  },
+  "network": {
+    "branches": [
+      {
+        "input": "siglip",
+        "encoder": {
+          "type": "siglip_lora",
+          "kwargs": {
+            "config": {
+              "hidden_size": 1152,
+              "image_size": 384,
+              "intermediate_size": 4304,
+              "model_type": "siglip_vision_model",
+              "num_attention_heads": 16,
+              "num_hidden_layers": 27,
+              "patch_size": 14
+            },
+            "lora": {
+              "r": 32,
+              "lora_alpha": 64,
+              "target_modules": [
+                "q_proj",
+                "v_proj"
+              ],
+              "lora_dropout": 0.1
+            },
+            "dtype": "bfloat16"
+          },
+          "weights_prefix": "siglip.",
+          "rename_prefixes": [
+            [
+              "base_model.model.vision_model.",
+              "base_model.model."
+            ]
+          ]
+        },
+        "feature_field": "pooler_output"
+      },
+      {
+        "input": "dinov2",
+        "encoder": {
+          "type": "timm_lora",
+          "kwargs": {
+            "name": "vit_large_patch14_dinov2.lvd142m",
+            "target_suffix": "attn.qkv",
+            "rank": 32,
+            "alpha": 64,
+            "num_classes": 0,
+            "img_size": 392
+          },
+          "weights_prefix": "dinov2."
+        }
+      }
+    ],
+    "fusion": {
+      "type": "concatenate"
+    },
+    "head": {
+      "type": "sequential",
+      "kwargs": {
+        "layers": [
+          {
+            "type": "layer_norm",
+            "kwargs": {
+              "normalized_shape": 2176
+            }
+          },
+          {
+            "type": "linear",
+            "kwargs": {
+              "in_features": 2176,
+              "out_features": 512
+            }
+          },
+          {
+            "type": "gelu"
+          },
+          {
+            "type": "dropout",
+            "kwargs": {
+              "p": 0.3
+            }
+          },
+          {
+            "type": "linear",
+            "kwargs": {
+              "in_features": 512,
+              "out_features": 256
+            }
+          },
+          {
+            "type": "gelu"
+          },
+          {
+            "type": "dropout",
+            "kwargs": {
+              "p": 0.3
+            }
+          },
+          {
+            "type": "linear",
+            "kwargs": {
+              "in_features": 256,
+              "out_features": 1
+            }
+          }
+        ]
+      },
+      "weights_prefix": "classifier.head."
+    }
+  },
+  "preprocess": {
+    "siglip": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            384,
+            384
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ],
+    "dinov2": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            392,
+            392
+          ],
+          "resample": 3
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {
+    "unpack_single": false,
+    "autocast_dtype": "bfloat16"
+  },
+  "postprocess": [
+    {
+      "type": "binary_sigmoid"
+    },
+    {
+      "type": "expand_binary"
+    },
+    {
+      "type": "rank_binary_threshold"
+    }
+  ]
+}

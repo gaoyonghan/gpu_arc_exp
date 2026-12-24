@@ -1,507 +1,341 @@
-"""Detection postprocessing primitives. Tensor operations below work on one image.
-
-Box format, score activation and clipping are explicit choices. Functions never
-infer a detector family, reorder candidates implicitly, or consult ground truth.
-"""
-from collections.abc import Mapping
-
+"""Output adapters yield one set of aligned candidate columns per image."""
+from importlib import import_module
 import numpy as np
-from importlib.util import find_spec
 
-# ONNX-only environments execute the NumPy operations without installing PyTorch.
-if find_spec("torch") is not None:
-    import torch
-    from torchvision.ops import batched_nms, box_convert, clip_boxes_to_image, nms
+from ..contracts import bind
 
 
-def select_output(output, key):
-    """Gather a named field or positional output without processing its value."""
-    return output[key] if isinstance(output, Mapping) or isinstance(key, int) else getattr(output, key)
+def _array(value):
+    if hasattr(value, 'detach'):
+        value = value.detach().float().cpu().numpy()
+    value = np.asarray(value)
+    return value.astype(np.float32) if value.dtype == np.float16 else value
 
 
-def select_graph_output(values, *, rank, last_dim, equal=True):
-    """Match the MX DETR ONNX contract (first matching array in graph order)."""
-    return next(v for v in values if v.ndim == rank and (v.shape[-1] == last_dim) == equal)
+def column_outputs(raw, batch, bundle, boxes, scores, labels):
+    for box, score, label in zip(raw[boxes], raw[scores], raw[labels], strict=True):
+        yield dict(boxes=_array(box), scores=_array(score), labels=_array(label), indices=np.arange(len(box)))
 
 
-def activate_scores(logits, *, mode, dim=-1):
-    """Transform raw logits exactly once; pass probabilities through unchanged."""
+def anchor_outputs(raw, batch, bundle, offsets, scores):
+    for delta, logits in zip(raw[offsets], raw[scores], strict=True):
+        yield dict(boxes=delta[:, :4].copy(), scores=logits, indices=np.arange(len(delta)))
+
+
+def add_anchor_centers(data, context):
+    h, w = context['geometry']['input_hw']
+    anchors = context['bundle'].assets['anchors'][data['indices'], :2]
+    data['boxes'][:, :2] += anchors * np.asarray([w, h], dtype=np.float32)
+
+
+def query_outputs(raw, batch, bundle, scores, boxes, order_logits=None):
+    for i, (box, score) in enumerate(zip(_array(raw[boxes]), _array(raw[scores]), strict=True)):
+        data = dict(boxes=box, scores=score, indices=np.arange(len(box)))
+        if order_logits:
+            data['order_logits'] = _array(raw[order_logits][i])
+        yield data
+
+
+def dense_outputs(raw, batch, bundle, layout, index=None, end_to_end=False, objectness=False, class_count=None,
+                  mask_coefficients=False):
+    if index is not None:
+        path = index if isinstance(index, list) else [index]
+        for key in path:
+            if not isinstance(raw, (tuple, list, dict)):
+                raise TypeError(f"Cannot select output path {path!r} from {type(raw).__name__}")
+            raw = raw[key]
+    if layout not in ('BCN', 'BNC'):
+        raise ValueError(f'Unsupported layout: {layout}')
+    if class_count == "model":
+        class_count = len(bundle.model.names)
+    stop = None if class_count is None else 4 + int(class_count)
+    for tensor in _array(raw):
+        rows = tensor.T if layout == 'BCN' else tensor
+        data = dict(boxes=rows[:, :4], indices=np.arange(len(rows)))
+        if end_to_end:
+            data.update(scores=rows[:, 4], labels=rows[:, 5].astype(int))
+        elif objectness:
+            score_start = 5
+            score_stop = None if class_count is None else score_start + int(class_count)
+            data.update(objectness=rows[:, 4:5], scores=rows[:, score_start:score_stop])
+        else:
+            data['scores'] = rows[:, 4:stop]
+            if mask_coefficients:
+                data['coefficients'] = rows[:, stop:]
+        yield data
+
+
+def nonempty_masks(data, context, prototype_path):
+    torch = import_module("torch")
+    process_mask_native = import_module("ultralytics.utils.ops").process_mask_native
+
+    coefficients = data.pop('coefficients')
+    if len(coefficients):
+        prototypes = context['raw']
+        for key in prototype_path:
+            prototypes = prototypes[key]
+        masks = process_mask_native(prototypes[context['image_index']].float().cpu(),
+                                    torch.as_tensor(coefficients), torch.as_tensor(data['boxes']).float(),
+                                    context['geometry']['original_hw'])
+        _select(data, masks.flatten(1).any(1).numpy().astype(bool))
+
+
+def spatial_outputs(raw, batch, bundle, fields):
+    for values in zip(*(getattr(raw, attr) for attr in fields.values()), strict=True):
+        data = {key: _array(value) for key, value in zip(fields, values, strict=True)}
+        data['indices'] = np.arange(len(data['boxes']))
+        yield data
+
+
+def generated_text(raw, batch, bundle, prompt_field):
+    for ids, inputs, metadata in zip(raw, batch.inputs, batch.auxiliary, strict=True):
+        tokens = ids[0, inputs[prompt_field].shape[-1]:]
+        if not tokens.numel():
+            raise ValueError('No generated tokens')
+        yield dict(text=bundle.assets['tokenizer'].decode(tokens).strip(), metadata=metadata)
+
+
+def region_indices(data, context):
+    extract_predictions_to_indexes = import_module(
+        "vlm_fo1.mm_utils"
+    ).extract_predictions_to_indexes
+
+    metadata = data.pop('metadata')
+    pairs = extract_predictions_to_indexes(data.pop('text'))
+    indices, names = [], []
+    for label, positions in pairs.items():
+        for index in sorted(positions):
+            if not 0 <= index < len(metadata['bbox_list']):
+                raise ValueError(f'Generated region {index} is outside the supplied proposals')
+            indices.append(index)
+            names.append(label)
+    data.update(boxes=np.asarray(metadata['bbox_list'])[indices],
+                scores=np.asarray(metadata['score_list'])[indices],
+                names=np.asarray(names), indices=np.asarray(indices, dtype=int))
+
+
+def _sigmoid(values):
+    with np.errstate(over='ignore'):
+        return 1 / (1 + np.exp(-values))
+
+
+def activate(data, context, mode):
+    scores = data['scores']
     if mode == 'softmax':
-        if isinstance(logits, np.ndarray):
-            exp = np.exp(logits - logits.max(axis=dim, keepdims=True))
-            return exp / exp.sum(axis=dim, keepdims=True)
-        return logits.softmax(dim=dim)
-    if mode == 'sigmoid':
-        return logits.sigmoid()
-    if mode == 'identity':
-        return logits
-    raise ValueError(f'unknown score activation {mode}')
-
-
-def drop_background(scores, *, index=-1):
-    """Remove a score column; class IDs index the remaining vocabulary."""
-    if isinstance(scores, np.ndarray):
-        return np.delete(scores, index, axis=-1)
-    index = range(scores.shape[-1])[index]
-    return torch.cat((scores[..., :index], scores[..., index + 1:]), dim=-1)
-
-
-def best_per_query(scores):
-    """[queries, classes] -> (scores, class indices), one winner per query."""
-    if isinstance(scores, np.ndarray):
-        return scores.max(axis=-1), scores.argmax(axis=-1)
-    return scores.max(dim=-1)
-
-
-def topk_pairs(scores, k, *, sorted=True, cap_to_available=True):
-    """[queries, classes] -> scores, query indices, class indices, allowing repeats."""
-    limit = min(k, scores.numel()) if cap_to_available else k
-    values, indices = scores.flatten().topk(limit, sorted=sorted)
-    return values, indices // scores.shape[-1], indices % scores.shape[-1]
-
-
-def positive_candidates(scores, threshold, *, multi_label):
-    """Strict YOLO score cutoff. Multi-label returns every surviving pair."""
-    if multi_label and scores.shape[-1] > 1:
-        q, c = (scores > threshold).nonzero(as_tuple=True)
-        return scores[q, c], q, c
-    values, classes = best_per_query(scores)
-    q = (values > threshold).nonzero(as_tuple=True)[0]
-    return values[q], q, classes[q]
-
-
-def combine_objectness(class_probabilities, objectness):
-    """Multiply per-box objectness [..., 1] by class probabilities [..., C]."""
-    return class_probabilities * objectness
-
-
-def threshold_mask(scores, threshold, *, inclusive=False):
-    return scores >= threshold if inclusive else scores > threshold
-
-
-def limit_labels(labels, class_count):
-    """Mask padded class slots in a positive, zero-based vocabulary."""
-    return labels < class_count
-
-
-def convert_boxes(boxes, *, source, target):
-    """Convert box coordinates with torchvision. No scale/clamp is implied."""
-    if isinstance(boxes, np.ndarray) and (source, target) == ("cxcywh", "xyxy"):
-        center, half = boxes[..., :2], boxes[..., 2:] / 2
-        return np.concatenate((center - half, center + half), axis=-1)
-    return box_convert(boxes, in_fmt=source, out_fmt=target)
-
-
-def scale_normalized(boxes, original_hw):
-    """Normalized x,y coordinates -> pixels using (height,width)."""
-    h, w = original_hw
-    scale = (w, h, w, h)
-    return boxes * (np.asarray(scale, dtype=boxes.dtype) if isinstance(boxes, np.ndarray) else boxes.new_tensor(scale))
-
-
-def clip_xyxy(boxes, original_hw):
-    return clip_boxes_to_image(boxes, original_hw)
-
-
-def undo_letterbox(boxes, gain, pad_xy):
-    """Reverse the pixel transform with the publisher's gain and exact x/y pad.
-
-    Pass the scalar gain actually consumed by scale_boxes, not two resize ratios.
-    Edge clipping is a separate operation.
-    """
-    return (boxes - boxes.new_tensor((*pad_xy, *pad_xy))) / gain
-
-
-def unpad_square_cxcywh(boxes, original_hw, *, epsilon=1e-6):
-    """Correct a square padded input before corner conversion (Scenic convention)."""
-    h, w = original_hw
-    fractions = boxes.new_tensor((w,h,w,h)) / max(h,w)
-    return (boxes / (fractions + epsilon)).clamp(0, 1)
-
-
-def class_nms(boxes, scores, labels, iou_threshold, *, agnostic=False, max_wh=None, nms_fn=None):
-    """Keep indices via publisher fixed offsets (YOLO) or torchvision batched NMS."""
-    if max_wh is None:
-        return batched_nms(boxes, scores, labels*0 if agnostic else labels, iou_threshold)
-    offsets = labels.to(boxes)[:, None] * (0 if agnostic else max_wh)
-    return (nms_fn or nms)(boxes + offsets, scores, iou_threshold)
-
-
-def tensor_gather(tensor, indices):
-    return tensor[indices]
-
-
-def rank_indices(values, *, descending, stable=True):
-    return values.argsort(descending=descending, stable=stable)
-
-
-def truncate(values, limit):
-    return values[:limit]
-
-
-def mean_template_logits(logits):
-    """Sequential float32 addition matches template execution; activate afterwards."""
-    total = None
-    count = 0
-    for element in logits:
-        total = element.float() if total is None else total + element.float()
-        count += 1
-    if not count:
-        raise ValueError('at least one template is required')
-    return total / count
-
-
-def project_token_scores(token_probabilities, positive_map):
-    return token_probabilities @ positive_map.T
-
-
-def reading_order_ranks(pair_logits):
-    """Pairwise reading-order logits [Q,Q] -> inverse rank per query [Q]."""
-    p = pair_logits.sigmoid()
-    votes = p.triu(diagonal=1).sum(dim=0) + (1-p.T).tril(diagonal=-1).sum(dim=0)
-    order = votes.argsort()
-    return torch.empty_like(order).scatter_(0, order, torch.arange(order.numel(), device=order.device))
-
-
-def nonempty_mask(masks):
-    """One keep bit per instance, preserving associated detection alignment."""
-    return masks.flatten(1).bool().any(dim=1)
-
-
-def project_masks(coefficients, prototypes):
-    """Multiply mask coefficients [N,C] and protos [C,H,W] into mask logits."""
-    c,h,w = prototypes.shape
-    return (coefficients @ prototypes.float().view(c,-1)).view(-1,h,w)
-
-
-def native_mask_geometry(mask_logits, boxes_xyxy, original_hw, *, scale_masks, crop_masks):
-    """Reuse the installed publisher's native resize/crop primitives (retina mode)."""
-    return crop_masks(scale_masks(mask_logits[None], original_hw)[0], boxes_xyxy).gt_(0.0).byte()
-
-
-def polygons_from_masks(boxes, masks, scale_xy, *, extract):
-    """Use publisher polygon geometry on score-filtered, reading-order rows."""
-    return extract(boxes.detach().cpu().numpy(), masks.detach().cpu().numpy(), scale_xy)
-
-
-def minimum_box_size_mask(boxes_xyxy, minimum):
-    """Keep boxes whose width and height are strictly above minimum pixels."""
-    return ((boxes_xyxy[:, 2:] - boxes_xyxy[:, :2]) > minimum).all(dim=1)
-
-
-def valid_detections(boxes, scores, *, box_format='xyxy'):
-    """One keep bit per detection; OWL validates normalized width/height before decoding."""
-    if box_format == 'cxcywh':
-        width, height = boxes[:, 2], boxes[:, 3]
-    elif box_format == 'xyxy':
-        width, height = boxes[:, 2] - boxes[:, 0], boxes[:, 3] - boxes[:, 1]
+        exp = np.exp(scores - scores.max(axis=-1, keepdims=True))
+        data['scores'] = exp / exp.sum(axis=-1, keepdims=True)
+    elif mode == 'sigmoid':
+        data['scores'] = _sigmoid(scores)
     else:
-        raise ValueError(f'unknown box format {box_format}')
-    return (width > 0) & (height > 0) & scores.isfinite()
+        raise ValueError(f'Unknown activation: {mode}')
 
 
-def map_labels(labels, vocabulary):
-    """Map request-local class IDs (or text keys) through the supplied vocabulary."""
-    return [vocabulary[i] for i in labels]
+def drop_background(data, context):
+    data['scores'] = data['scores'][:, :-1]
 
 
-def offset_labels(labels, start):
-    return labels + start
+def combine_objectness(data, context):
+    data['scores'] = data['scores'] * data.pop('objectness')
 
 
-def round_export(boxes_xyxy, scores, *, box_decimals=3, score_decimals=5):
-    """Publisher's JSON exporter rounds top-left xywh, not corners or tensors.
-
-    Width/height are computed in input precision; Python round is applied only
-    after conversion to host values, exactly as with the publisher's JSON writer.
-    """
-    # The publisher converts to center xywh then subtracts half the width/height.
-    boxes = convert_boxes(boxes_xyxy, source='xyxy', target='cxcywh')
-    boxes[:, :2] -= boxes[:, 2:] / 2
-    rows = []
-    for box in boxes.tolist():
-        x,y,w,h = (round(float(v), box_decimals) for v in box)
-        rows.append([x,y,x+w,y+h])
-    return rows, [round(float(s),score_decimals) for s in scores.tolist()]
+def best_class(data, context):
+    data['labels'] = data['scores'].argmax(axis=-1)
+    data['scores'] = data['scores'].max(axis=-1)
 
 
-def detection_rows(boxes, scores, labels):
-    """Single-image prediction contract. Preserve order and supplied class IDs."""
-    return [{'bbox_xyxy': list(map(float,b)), 'score': float(s), 'class_id': int(c)}
-            for b,s,c in zip(boxes,scores,labels,strict=True)]
+def _select(data, indices):
+    for key in data:
+        data[key] = data[key][indices]
 
 
-def max_class_score(scores):
-    return scores.amax(dim=-1)
+def reading_order(data, context):
+    probabilities = _sigmoid(data.pop('order_logits'))
+    votes = np.triu(probabilities, 1).sum(0) + np.tril(1 - probabilities.T, -1).sum(0)
+    data['order'] = np.argsort(np.argsort(votes, kind='stable'))
 
 
-def topk_queries(scores, k):
-    return scores.topk(min(k, scores.numel())).indices
+def sort_by_order(data, context):
+    _select(data, np.argsort(data['order'], kind='stable'))
 
 
-def reorder_groups(boxes, labels, names, rules, *, decimals=2):
-    """Native grouped reading order, stable on ties. Rules give axis and direction.
+def positive_pairs(data, context, default):
+    scores = data['scores']
+    candidates, labels = np.nonzero(scores > default)
+    _select(data, candidates)
+    data.update(labels=labels, scores=scores[candidates, labels])
 
-    Input host arrays; subtract the minimum within each group before rounding.
-    Rule examples: {'column': ((0, True),(1, True))}; default y then x.
-    """
+
+def topk_pairs(data, context, k):
+    scores = data['scores']
+    flat = np.argsort(-scores.ravel(), kind='stable')[:k]
+    queries, labels = np.unravel_index(flat, scores.shape)
+    _select(data, queries)
+    data.update(labels=labels, scores=scores[queries, labels])
+
+
+def threshold(data, context, default, inclusive=False, field='scores'):
+    limit = default
+    if isinstance(limit, list):
+        limit = np.asarray(limit)[data['labels']]
+    scores = data[field]
+    _select(data, scores >= limit if inclusive else scores > limit)
+
+
+def cxcywh_to_xyxy(data, context):
+    center, extent = np.split(data['boxes'], 2, axis=-1)
+    data['boxes'] = np.concatenate((center - extent / 2, center + extent / 2), axis=-1)
+
+
+def scale_normalized(data, context):
+    h, w = context['geometry']['original_hw']
+    data['boxes'] *= [w, h, w, h]
+
+
+def undo_padding(data, context, fractional=False, uniform_height=False):
+    geometry = context['geometry']
+    sx, sy = geometry['scale']
+    left, top, right, bottom = geometry['padding_ltrb']
+    if fractional:
+        left, top = (left + right) / 2, (top + bottom) / 2
+    if uniform_height:
+        sx = sy
+    boxes = data['boxes'].copy()
+    boxes[:, ::2] = (boxes[:, ::2] - left) / sx
+    boxes[:, 1::2] = (boxes[:, 1::2] - top) / sy
+    data['boxes'] = boxes
+
+
+def clip(data, context, edges_only=False):
+    h, w = context['geometry']['original_hw']
+    if edges_only:
+        data['boxes'][:, :2] = np.maximum(data['boxes'][:, :2], 0)
+        data['boxes'][:, 2:] = np.minimum(data['boxes'][:, 2:], [w, h])
+        return
+    data['boxes'] = np.clip(data['boxes'], 0, [w, h, w, h])
+
+
+def valid_boxes(data, context, minimum=0):
+    boxes = data['boxes']
+    _select(data, ((boxes[:, 2:] - boxes[:, :2]) > minimum).all(axis=1))
+
+
+def grouped_order(data, context, rules, decimals=2):
+    h, w = context['geometry']['original_hw']
+    coords = data['boxes'][:, :2] / np.asarray([w, h], dtype=np.float32)
     order = []
-    for i,name in enumerate(names):
-        rows = np.flatnonzero(labels == i)
-        if not len(rows):
-            continue
-        coords = boxes[rows, :2]
-        coords = np.round(coords - coords.min(axis=0), decimals)
-        rule = rules.get(name, ((1,True),(0,True)))
-        keys = [coords[:,axis] if ascending else -coords[:,axis] for axis,ascending in rule]
+    for label in np.unique(data['labels']):
+        rows = np.flatnonzero(data['labels'] == label)
+        xy = coords[rows]
+        xy = np.round(xy - xy.min(axis=0), decimals)
+        axes = rules.get(context['model'].names[int(label)], ((1, True), (0, True)))
+        keys = [xy[:, axis] if ascending else -xy[:, axis] for axis, ascending in axes]
         order.extend(rows[np.lexsort(keys[::-1])])
-    return np.asarray(order, dtype=np.int64)
+    _select(data, np.asarray(order, dtype=int))
 
 
-def index_thresholds(labels, names, thresholds):
-    """Read a publisher-provided per-class threshold keyed by display name."""
-    return torch.as_tensor([thresholds[names[int(label)]] for label in labels],
-                           device=labels.device, dtype=torch.float64)
+def numpy_nms(data, context, iou, agnostic=False):
+    """Greedy NMS for graph runtimes without TorchVision, using continuous XYXY coordinates."""
+    boxes, labels = data['boxes'], data['labels']
+    areas = np.prod(np.maximum(boxes[:, 2:] - boxes[:, :2], 0), axis=1)
+    order = np.argsort(-data['scores'], kind='stable')
+    keep = []
+    while order.size:
+        current, rest = order[0], order[1:]
+        keep.append(current)
+        left = np.maximum(boxes[current, :2], boxes[rest, :2])
+        right = np.minimum(boxes[current, 2:], boxes[rest, 2:])
+        intersection = np.prod(np.maximum(right - left, 0), axis=1)
+        union = areas[current] + areas[rest] - intersection
+        overlap = np.divide(intersection, union, out=np.zeros_like(intersection), where=union > 0)
+        suppress = overlap > iou
+        if not agnostic:
+            suppress &= labels[current] == labels[rest]
+        order = rest[~suppress]
+    _select(data, np.asarray(keep, dtype=int))
 
 
-def transpose_candidates(tensor):
-    return tensor.transpose(-1, -2)
+def nms(data, context, iou, agnostic=False):
+    torch = import_module("torch")
+    batched_nms = import_module("torchvision.ops").batched_nms
+
+    labels = np.zeros_like(data['labels']) if agnostic else data['labels']
+    keep = batched_nms(torch.as_tensor(data['boxes'], dtype=torch.float32),
+                       torch.as_tensor(data['scores'], dtype=torch.float32),
+                       torch.as_tensor(labels, dtype=torch.long), iou)
+    _select(data, keep.numpy())
 
 
-OPERATIONS = {f.__name__: f for f in (
-    select_output, select_graph_output, activate_scores, drop_background, best_per_query,
-    topk_pairs, positive_candidates, combine_objectness, threshold_mask, limit_labels,
-    convert_boxes, scale_normalized, clip_xyxy, undo_letterbox, unpad_square_cxcywh,
-    class_nms, tensor_gather, rank_indices, truncate, mean_template_logits,
-    project_token_scores, reading_order_ranks, nonempty_mask, project_masks,
-    native_mask_geometry, polygons_from_masks, valid_detections, map_labels,
-    offset_labels, round_export, detection_rows, max_class_score, topk_queries,
-    reorder_groups, index_thresholds, transpose_candidates,
+def topk_candidates(data, context, k):
+    confidence = data['scores'].max(axis=-1)
+    _select(data, np.argsort(-confidence, kind='stable')[:k])
+
+
+def topk(data, context, k):
+    _select(data, np.argsort(-data['scores'], kind='stable')[:k])
+
+
+def class_names(data, context, source, names=None):
+    model = context['model']
+    if source == 'input':
+        names = context['input']['texts']
+    elif source == 'config':
+        names = model.config.id2label
+    elif source == 'module':
+        names = model.names
+    elif source == 'asset':
+        names = context['bundle'].assets['labels']
+    elif source == 'inline':
+        if not names:
+            raise ValueError('Inline labels require names')
+    else:
+        raise ValueError(f'Unknown label source: {source}')
+    data['names'] = np.asarray([names[int(label)] for label in data['labels']])
+
+
+def exclude_labels(data, context, names):
+    """Drop explicitly reserved class names while preserving candidate order."""
+    _select(data, ~np.isin(data['names'], names))
+
+
+def detection_rows(data, context):
+    rows = []
+    for i, (box, score, index) in enumerate(zip(data['boxes'], data['scores'], data['indices'], strict=True)):
+        row = dict(bbox_xyxy=box.tolist(), score=float(score), candidate_index=int(index))
+        if 'labels' in data:
+            row['category_id'] = int(data['labels'][i])
+        if 'names' in data:
+            row['category_name'] = str(data['names'][i])
+        if 'boxes3d' in data:
+            row['bbox_3d'] = data['boxes3d'][i].tolist()
+        if 'order' in data:
+            row['reading_order'] = int(data['order'][i])
+        for field in ('scores_2d', 'scores_3d'):
+            if field in data:
+                row[field] = float(data[field][i])
+        rows.append(row)
+    return rows
+
+
+OPERATIONS = {fn.__name__: fn for fn in (
+    region_indices, activate, drop_background, combine_objectness, best_class, topk_pairs,
+    positive_pairs, reading_order, sort_by_order, valid_boxes, grouped_order, nonempty_masks, add_anchor_centers,
+    threshold, cxcywh_to_xyxy, scale_normalized, undo_padding, clip, nms, numpy_nms, topk_candidates, topk, class_names, exclude_labels,
 )}
 
 
-# Runtime call contracts for configured multiscale detection postprocessing.
-_POSTPROCESS_INPUTS = {
-    'restore': 3, 'clip': 2, 'format': 3, 'select': 2, 'nms': 3,
-    'convert': 1, 'filter': 2, 'combine': 2, 'round': 2,
-    'project_masks': 2, 'mask_geometry': 3, 'mask_valid': 1,
-    'rank': 1, 'initial_filter': 1, 'class_filter': 2,
-    'request_filter': 2, 'reading_order': 3, 'size_filter': 2, 'thresholds': 3,
-}
+def build_postprocessor(steps, outputs):
+    extract = bind(outputs, steps[0], None, None, None)
+    operations = [bind(OPERATIONS, step, None, None) for step in steps[1:-1]]
+    export = bind({'detection_rows': detection_rows}, steps[-1], None, None)
 
+    def process(raw, batch, input_config, bundle):
+        results = []
+        for i, (data, geometry) in enumerate(zip(extract(raw, batch, bundle), batch.geometry, strict=True)):
+            context = dict(geometry=geometry, input=input_config, model=bundle.model, bundle=bundle,
+                           raw=raw, image_index=i)
+            for operation in operations:
+                operation(data, context)
+            results.append(export(data, context))
+        return results
 
-def _bind_postprocess_operations(config):
-    from .registry import bind_operation
-
-    specs = config.get('operations')
-    if not isinstance(specs, dict) or not specs:
-        raise ValueError('postprocess.operations must be a non-empty object')
-    unknown_slots = specs.keys() - _POSTPROCESS_INPUTS.keys()
-    if unknown_slots:
-        raise ValueError(f'unknown postprocess operation slots: {sorted(unknown_slots)}')
-    bound = {}
-    for name, spec in specs.items():
-        operation_name = spec if isinstance(spec, str) else spec.get('type')
-        input_count = _POSTPROCESS_INPUTS[name]
-        if name == 'select' and operation_name == 'best_per_query':
-            input_count = 1
-        runtime = ('scale_masks', 'crop_masks') if name == 'mask_geometry' else ()
-        bound[name] = bind_operation(
-            'postprocess', spec, inputs=range(input_count), runtime=runtime
-        )
-    return bound
-
-
-def _required_operations(operations, required):
-    missing = set(required) - operations.keys()
-    if missing:
-        raise ValueError(f'postprocess.operations missing required slots: {sorted(missing)}')
-
-
-def _as_detection_output(output, *, head):
-    if head == 'one_to_one' and isinstance(output, Mapping):
-        output = output['one2one']
-    if isinstance(output, (tuple, list)):
-        output = output[0]
-    return output
-
-
-def _decode_v10_rows(output, max_det, convert):
-    """Decode Ultralytics YOLOv10 raw tensors; decoded six-column rows pass through."""
-    if output.shape[-1] == 6:
-        return output
-    from ultralytics.utils.ops import v10postprocess
-
-    candidates = output.transpose(-1, -2)
-    boxes, scores, labels = v10postprocess(candidates, max_det, candidates.shape[-1] - 4)
-    boxes = convert(boxes)
-    return torch.cat((boxes, scores.unsqueeze(-1), labels.unsqueeze(-1)), dim=-1)
-
-
-def _decode_ultralytics(output, geometry, threshold, config, operations):
-    head = config['head']
-    prototypes = None
-    if head == 'mask_scores':
-        output, auxiliary = output
-        if isinstance(output, (tuple, list)):
-            output, prototypes = output
-        else:
-            prototypes = auxiliary[-1] if isinstance(auxiliary, (tuple, list)) else auxiliary
-    output = _as_detection_output(output, head=head)
-    if head == 'one_to_one':
-        output = _decode_v10_rows(output, config['max_det'], operations['convert'])
-
-    results = []
-    for image_index, (rows, (hw, gain, pad)) in enumerate(zip(output, geometry, strict=True)):
-        if head in ('end_to_end', 'one_to_one'):
-            if config.get('filter_by_score', True):
-                rows = rows[operations['filter'](rows[:, 4], threshold)]
-            rows = rows[:config['max_det']]
-            boxes, scores, labels = rows[:, :4], rows[:, 4], rows[:, 5]
-            candidate_indices = None
-            keep = None
-            end = None
-        else:
-            if head == 'objectness':
-                rows = rows[operations['filter'](rows[:, 4], threshold)]
-                class_scores = operations['combine'](rows[:, 5:], rows[:, 4:5])
-            else:
-                rows = rows.T
-                end = rows.shape[1] - prototypes.shape[1] if prototypes is not None else rows.shape[1]
-                class_scores = rows[:, 4:end]
-            scores, candidate_indices, labels = operations['select'](class_scores, threshold)
-            boxes = operations['convert'](rows[candidate_indices, :4])
-            boxes, scores = boxes.float(), scores.float()
-            if len(scores) > 30000:
-                limit = operations['rank'](scores)[:30000]
-                boxes, scores = boxes[limit], scores[limit]
-                labels, candidate_indices = labels[limit], candidate_indices[limit]
-            keep = operations['nms'](boxes, scores, labels)[:config['max_det']]
-            boxes, scores, labels = boxes[keep], scores[keep], labels[keep]
-        boxes = operations['clip'](operations['restore'](boxes, gain, pad), hw)
-        if prototypes is not None and len(boxes):
-            from ultralytics.utils.ops import crop_mask, scale_masks
-
-            coefficients = rows[candidate_indices[keep], end:]
-            logits = operations['project_masks'](coefficients, prototypes[image_index])
-            masks = operations['mask_geometry'](
-                logits, boxes, hw, scale_masks=scale_masks, crop_masks=crop_mask
-            )
-            valid = operations['mask_valid'](masks)
-            boxes, scores, labels = boxes[valid], scores[valid], labels[valid]
-        if config.get('integer_coordinates', False):
-            boxes = boxes.round()
-        if config['round_export']:
-            boxes, scores = operations['round'](boxes, scores)
-        else:
-            boxes, scores = boxes.tolist(), scores.tolist()
-        results.append(operations['format'](boxes, scores, labels.tolist()))
-    return results
-
-
-def _decode_rectangular(output, geometry, threshold, config, operations):
-    predictions = output[0] if isinstance(output, (tuple, list)) else output
-    results = []
-    for raw, (original, gain, pad) in zip(predictions, geometry, strict=True):
-        candidates = raw[operations['filter'](raw[:, 4], threshold)]
-        probabilities = operations['combine'](candidates[:, 5:], candidates[:, 4:5])
-        scores, ids, labels = operations['select'](probabilities, threshold)
-        boxes = operations['convert'](candidates[:, :4])[ids].float()
-        scores = scores.float()
-        ranked = operations['rank'](scores)[:config['max_candidates']]
-        boxes, scores, labels = boxes[ranked], scores[ranked], labels[ranked]
-        keep = operations['nms'](boxes, scores, labels)[:config['max_det']]
-        boxes = operations['clip'](operations['restore'](boxes[keep], gain, pad), original)
-        boxes, scores = operations['round'](boxes, scores[keep])
-        results.append(operations['format'](boxes, scores, labels[keep].tolist()))
-    return results
-
-
-def _decode_yolox(output, geometry, threshold, config, labels, operations):
-    hw, canvas_hw = geometry
-    parameters = config['parameters']
-    class_scores, class_ids = operations['select'](output[:, 5:5 + len(labels)])
-    scores = operations['combine'](class_scores, output[:, 4])
-    keep = operations['initial_filter'](scores)
-    boxes = operations['convert'](output[keep, :4])
-    scores, class_ids = scores[keep], class_ids[keep]
-    selected = operations['nms'](boxes, scores, class_ids)
-    scores, class_ids = scores[selected], class_ids[selected]
-    gain = (output.new_tensor(canvas_hw) / output.new_tensor(hw)).min()
-    boxes = operations['clip'](boxes[selected] / gain, hw)
-    keep = operations['size_filter'](boxes, parameters['min_bbox_size'])
-    cutoff = parameters[config['score_threshold']]
-    if isinstance(cutoff, dict):
-        cutoff = operations['thresholds'](class_ids, labels, cutoff)
-    keep &= operations['class_filter'](scores, cutoff)
-    boxes, scores, class_ids = boxes[keep], scores[keep], class_ids[keep]
-    if parameters['normalize_boxes']:
-        boxes = boxes / output.new_tensor((hw[1], hw[0], hw[1], hw[0]))
-    boxes, scores, class_ids = (v.detach().cpu().numpy() for v in (boxes, scores, class_ids))
-    if 'reading_order' in operations:
-        order = operations['reading_order'](boxes, class_ids, labels)
-        boxes, scores, class_ids = boxes[order], scores[order], class_ids[order]
-    if parameters['normalize_boxes']:
-        boxes *= np.asarray((hw[1], hw[0], hw[1], hw[0]))
-    keep = operations['request_filter'](scores, threshold)
-    return [operations['format'](boxes[keep], scores[keep], class_ids[keep])]
-
-
-def build_postprocessor(config, *, labels=None):
-    """Bind model-declared operations and return its configured detection decoder.
-
-    ``contract`` describes the native output and geometry data contract. It does
-    not select a model implementation; each contract executes the configured
-    primitive operations and preserves its native data dependencies.
-    """
-    contract = config.get('contract')
-    operations = _bind_postprocess_operations(config)
-    if contract == 'ultralytics_rows':
-        head = config.get('head')
-        if head not in ('class_scores', 'objectness', 'mask_scores', 'end_to_end', 'one_to_one'):
-            raise ValueError(f'unknown Ultralytics output head contract: {head!r}')
-        required = {'restore', 'clip', 'format'}
-        if head in ('end_to_end', 'one_to_one'):
-            if config.get('filter_by_score', True):
-                required.add('filter')
-            if head == 'one_to_one':
-                required.add('convert')
-        else:
-            required.update(('select', 'convert', 'nms', 'rank'))
-            if head == 'objectness':
-                required.update(('filter', 'combine'))
-            if head == 'mask_scores':
-                required.update(('project_masks', 'mask_geometry', 'mask_valid'))
-        if config.get('round_export'):
-            required.add('round')
-        _required_operations(operations, required)
-        return lambda output, geometry, threshold: _decode_ultralytics(
-            output, geometry, threshold, config, operations
-        )
-    if contract == 'rectangular_rows':
-        _required_operations(operations, {'filter', 'combine', 'select', 'convert', 'rank',
-                                          'nms', 'restore', 'clip', 'round', 'format'})
-        return lambda output, geometry, threshold: _decode_rectangular(
-            output, geometry, threshold, config, operations
-        )
-    if contract == 'yolox_rows':
-        if not labels:
-            raise ValueError('yolox_rows requires network labels')
-        _required_operations(operations, {'select', 'combine', 'initial_filter', 'convert',
-                                          'nms', 'clip', 'class_filter', 'request_filter', 'format'})
-        _required_operations(operations, {'size_filter'})
-        if isinstance(config['parameters'][config['score_threshold']], dict):
-            _required_operations(operations, {'thresholds'})
-        if 'reading_order' in config['operations']:
-            _required_operations(operations, {'reading_order'})
-        return lambda output, geometry, threshold: _decode_yolox(
-            output, geometry, threshold, config, labels, operations
-        )
-    raise ValueError(f'unknown multiscale postprocess contract: {contract!r}')
-
-
-OPERATIONS.update({
-    'select_output': select_output,
-    'decode_v10_rows': _decode_v10_rows,
-    'minimum_box_size_mask': minimum_box_size_mask,
-})
+    return process

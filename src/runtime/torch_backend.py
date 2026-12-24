@@ -1,10 +1,11 @@
-import torch
-
+from importlib import import_module
 
 class TorchBackend:
     """Runtime services delegated to the Torch build installed in the environment."""
 
     def __init__(self, device_config):
+        torch = import_module("torch")
+
         # Keep the existing single-device form while allowing an explicit device list.
         if "devices" in device_config and "device" in device_config:
             raise ValueError("Set either runtime.device or runtime.devices, not both")
@@ -38,22 +39,24 @@ class TorchBackend:
                 )
             self.device_ids = indices
         elif self.device.type == "mlu":
-                    if not torch.mlu.is_available():
-                        raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
-                    index = self.device.index
-                    if index is None:
-                        index = torch.mlu.current_device()
-                    if not 0 <= index < torch.mlu.device_count():
-                        raise RuntimeError(f"Configured MLU device {self.device} is not visible")
-                    self.device = torch.device("mlu", index)
-                    self.devices = [self.device]
-                    self.device_ids = []
-                    torch.mlu.set_device(self.device)
+            if not torch.mlu.is_available():
+                raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
+            index = self.device.index
+            if index is None:
+                index = torch.mlu.current_device()
+            if not 0 <= index < torch.mlu.device_count():
+                raise RuntimeError(f"Configured MLU device {self.device} is not visible")
+            self.device = torch.device("mlu", index)
+            self.devices = [self.device]
+            self.device_ids = []
+            torch.mlu.set_device(self.device)
         else:
             self.device_ids = []
 
     def prepare_model(self, model):
         """Place the model on the primary device and parallelize batches when requested."""
+        torch = import_module("torch")
+
         model = model.to(self.device)
         if len(self.device_ids) > 1:
             model = torch.nn.DataParallel(
@@ -66,13 +69,6 @@ class TorchBackend:
     def move_batch(self, batch):
         return batch.to(self.device)
 
-    def open_session(self, path):
-        """Run a configured ONNX graph through the matching ONNX Runtime provider."""
-        from .onnx_backend import OnnxBackend
-
-        if len(self.devices) != 1:
-            raise ValueError("ONNX Runtime requires exactly one configured device")
-        return OnnxBackend({"device": str(self.device)}).open_session(path)
-
     def inference_context(self):
+        torch = import_module("torch")
         return torch.inference_mode()

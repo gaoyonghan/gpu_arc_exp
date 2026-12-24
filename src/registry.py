@@ -11,45 +11,21 @@ LINEAGES = {
     ),
     "shared_encoder_multi_head": ("src.lineages.classification.shared_encoder_multi_head.pipeline", "SharedEncoderMultiHeadLineage"),
     "dual_branch_feature_fusion": ("src.lineages.classification.dual_branch_feature_fusion.pipeline", "DualBranchFeatureFusionLineage"),
-    "multiscale_detection": (
-        "src.lineages.detection.multiscale_detection.pipeline",
-        "MultiscaleDetection",
-    ),
-    "query_box_detection": (
-        "src.lineages.detection.query_box_detection.pipeline",
-        "QueryBoxDetectionLineage",
-    ),
-    "prompt_conditioned_detection": (
-        "src.lineages.detection.prompt_conditioned_detection.pipeline",
-        "PromptConditionedDetection",
-    ),
-    "shared_image_template_boxes": (
-        "src.lineages.detection.shared_image_template_boxes.pipeline",
-        "SharedImageTemplateBoxes",
-    ),
-    "geometry_detection": (
-        "src.lineages.detection.geometry_detection.pipeline",
-        "WildDet3DBoxes",
-    ),
+    "query_set_detection": ("src.lineages.detection.query_set_detection.pipeline", "QuerySetDetection"),
+    "dense_prediction": ("src.lineages.detection.dense_prediction.pipeline", "DensePrediction"),
+    "sequence_grounding": ("src.lineages.detection.sequence_grounding.pipeline", "SequenceGrounding"),
+    "three_d_detection": ("src.lineages.detection.three_d_detection.pipeline", "ThreeDDetection"),
 }
 
 
 def load_model_record(model_id, project_dir):
-    project_dir = Path(project_dir)
-    records = load_json(project_dir / "registry" / "model_registry.json")
+    records = load_json(Path(project_dir) / "registry" / "model_registry.json")
     try:
-        record = dict(records[model_id])
+        record = records[model_id]
     except KeyError as error:
         raise KeyError(f"Model id is not registered: {model_id}") from error
-    task = record.get("task")
-    if task not in {"classification", "detection"}:
-        raise ValueError(f"Unsupported model task for {model_id}: {task!r}")
     if "recipe" in record:
-        recipe = load_json(project_dir / "registry" / record["recipe"])
-        if task == "classification":
-            record["components"] = recipe
-        else:
-            record.update(recipe)
+        record["components"] = load_json(Path(project_dir) / "registry" / record["recipe"])
     record["model_id"] = model_id
     return record
 

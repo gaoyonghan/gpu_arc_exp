@@ -1,0 +1,183 @@
+{
+  "checkpoint": {
+    "type": "safetensors",
+    "file": "model.safetensors"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "attention_probs_dropout_prob": 0.0,
+        "encoder_stride": 16,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "hidden_size": 768,
+        "id2label": {
+          "0": "Urnula craterium",
+          "1": "Leccinum albostipitatum",
+          "2": "Lactarius deliciosus",
+          "3": "Clitocybe nebularis",
+          "4": "Hypholoma fasciculare",
+          "5": "Lactarius torminosus",
+          "6": "Lycoperdon perlatum",
+          "7": "Verpa bohemica",
+          "8": "Schizophyllum commune",
+          "9": "Leccinum aurantiacum",
+          "10": "Phellinus igniarius",
+          "11": "Suillus luteus",
+          "12": "Coltricia perennis",
+          "13": "Cetraria islandica",
+          "14": "Amanita muscaria",
+          "15": "Pholiota aurivella",
+          "16": "Trichaptum biforme",
+          "17": "Artomyces pyxidatus",
+          "18": "Calocera viscosa",
+          "19": "Sarcosoma globosum",
+          "20": "Evernia prunastri",
+          "21": "Laetiporus sulphureus",
+          "22": "Lobaria pulmonaria",
+          "23": "Bjerkandera adusta",
+          "24": "Vulpicida pinastri",
+          "25": "Imleria badia",
+          "26": "Evernia mesomorpha",
+          "27": "Physcia adscendens",
+          "28": "Coprinellus micaceus",
+          "29": "Armillaria borealis",
+          "30": "Trametes ochracea",
+          "31": "Cantharellus cibarius",
+          "32": "Pseudevernia furfuracea",
+          "33": "Tremella mesenterica",
+          "34": "Gyromitra infula",
+          "35": "Leccinum versipelle",
+          "36": "Mutinus ravenelii",
+          "37": "Pholiota squarrosa",
+          "38": "Amanita rubescens",
+          "39": "Amanita pantherina",
+          "40": "Sarcoscypha austriaca",
+          "41": "Boletus edulis",
+          "42": "Coprinus comatus",
+          "43": "Merulius tremellosus",
+          "44": "Stropharia aeruginosa",
+          "45": "Cladonia fimbriata",
+          "46": "Suillus grevillei",
+          "47": "Apioperdon pyriforme",
+          "48": "Cerioporus squamosus",
+          "49": "Leccinum scabrum",
+          "50": "Rhytisma acerinum",
+          "51": "Hypholoma lateritium",
+          "52": "Flammulina velutipes",
+          "53": "Tricholomopsis rutilans",
+          "54": "Coprinopsis atramentaria",
+          "55": "Trametes versicolor",
+          "56": "Graphis scripta",
+          "57": "Ganoderma applanatum",
+          "58": "Phellinus tremulae",
+          "59": "Peltigera aphthosa",
+          "60": "Parmelia sulcata",
+          "61": "Fomitopsis betulina",
+          "62": "Pleurotus pulmonarius",
+          "63": "Fomitopsis pinicola",
+          "64": "Daedaleopsis confragosa",
+          "65": "Hericium coralloides",
+          "66": "Trametes hirsuta",
+          "67": "Coprinellus disseminatus",
+          "68": "Kuehneromyces mutabilis",
+          "69": "Pleurotus ostreatus",
+          "70": "Phlebia radiata",
+          "71": "Boletus reticulatus",
+          "72": "Phallus impudicus",
+          "73": "Macrolepiota procera",
+          "74": "Fomes fomentarius",
+          "75": "Suillus granulatus",
+          "76": "Gyromitra esculenta",
+          "77": "Xanthoria parietina",
+          "78": "Nectria cinnabarina",
+          "79": "Sarcomyxa serotina",
+          "80": "Inonotus obliquus",
+          "81": "Panellus stipticus",
+          "82": "Hypogymnia physodes",
+          "83": "Hygrophoropsis aurantiaca",
+          "84": "Cladonia rangiferina",
+          "85": "Platismatia glauca",
+          "86": "Calycina citrina",
+          "87": "Cladonia stellaris",
+          "88": "Amanita citrina",
+          "89": "Lepista nuda",
+          "90": "Gyromitra gigas",
+          "91": "Crucibulum laeve",
+          "92": "Daedaleopsis tricolor",
+          "93": "Stereum hirsutum",
+          "94": "Paxillus involutus",
+          "95": "Lactarius turpis",
+          "96": "Chlorociboria aeruginascens",
+          "97": "Chondrostereum purpureum",
+          "98": "Phaeophyscia orbicularis",
+          "99": "Peltigera praetextata"
+        },
+        "image_size": 224,
+        "initializer_range": 0.02,
+        "intermediate_size": 3072,
+        "layer_norm_eps": 1e-12,
+        "model_type": "vit",
+        "num_attention_heads": 12,
+        "num_channels": 3,
+        "num_hidden_layers": 12,
+        "patch_size": 16,
+        "problem_type": "single_label_classification",
+        "qkv_bias": true
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "size": [
+            224,
+            224
+          ],
+          "resample": 2
+        }
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      }
+    ]
+  },
+  "forward": {
+    "input_field": "pixel_values"
+  },
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

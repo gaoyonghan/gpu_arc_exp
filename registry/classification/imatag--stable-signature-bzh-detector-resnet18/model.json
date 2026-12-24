@@ -1,0 +1,106 @@
+{
+  "checkpoint": {
+    "type": "torch",
+    "file": "pytorch_model.bin"
+  },
+  "network": {
+    "type": "hf_classifier",
+    "kwargs": {
+      "config": {
+        "depths": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "downsample_in_first_stage": false,
+        "embedding_size": 64,
+        "hidden_act": "relu",
+        "hidden_sizes": [
+          64,
+          128,
+          256,
+          512
+        ],
+        "layer_type": "basic",
+        "model_type": "resnet",
+        "num_channels": 3,
+        "num_labels": 2
+      }
+    }
+  },
+  "preprocess": {
+    "pixels": [
+      {
+        "type": "resize",
+        "kwargs": {
+          "resample": 3,
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      {
+        "type": "to_chw"
+      },
+      {
+        "type": "rescale",
+        "kwargs": {
+          "factor": 0.00392156862745098
+        }
+      },
+      {
+        "type": "normalize",
+        "kwargs": {
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "axis": 0
+        }
+      }
+    ]
+  },
+  "forward": {},
+  "postprocess": [
+    {
+      "type": "select_output",
+      "kwargs": {
+        "field": "logits"
+      }
+    },
+    {
+      "type": "reorder_class_columns",
+      "kwargs": {
+        "indices": [
+          0
+        ]
+      }
+    },
+    {
+      "type": "binary_sigmoid"
+    },
+    {
+      "type": "expand_binary"
+    },
+    {
+      "type": "reorder_class_columns",
+      "kwargs": {
+        "indices": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "type": "topk"
+    }
+  ]
+}

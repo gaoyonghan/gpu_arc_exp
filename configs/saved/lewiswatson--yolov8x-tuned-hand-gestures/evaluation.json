@@ -4,8 +4,8 @@
   "ground_truth": "outputs/lewiswatson--yolov8x-tuned-hand-gestures/ground_truth.json",
   "predictions": "outputs/lewiswatson--yolov8x-tuned-hand-gestures/predictions.jsonl",
   "metrics": [
-    "AP",
-    "AP50"
+    "bbox_ap",
+    "bbox_ap50"
   ],
   "output": "outputs/lewiswatson--yolov8x-tuned-hand-gestures/metrics.json",
   "category_mapping": {

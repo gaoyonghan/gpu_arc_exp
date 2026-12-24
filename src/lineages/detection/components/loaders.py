@@ -1,332 +1,318 @@
-"""Local loading primitives. Factories are callables supplied by the owning lineage."""
-from copy import deepcopy
-from hashlib import sha256
-from importlib.util import find_spec
+"""Local network construction, checkpoint binding and graph loading."""
+from collections import defaultdict
+from dataclasses import dataclass, field
+import hashlib
+import json
 from pathlib import Path
+from importlib import import_module
 
-# ONNX-only environments execute the NumPy operations without installing PyTorch.
-if find_spec("torch") is not None:
-    import torch
-
-
-def build_model(factory, *args, **kwargs):
-    """Construct one module; ordering several modules is the caller's job."""
-    return factory(*args, **kwargs)
+from ..contracts import bind
 
 
-def load_pretrained_local(factory, path, **options):
-    """Use a publisher's local model/config loader, retaining its binding semantics."""
-    path = Path(path).resolve(strict=True)
-    return factory.from_pretrained(str(path), local_files_only=True, **options)
+@dataclass
+class ModelBundle:
+    model: object
+    assets: dict = field(default_factory=dict)
 
 
-def build_transformers_config(parameters):
-    from transformers import AutoConfig
+def hf_detector(directory, config=None, config_dir=None, trust_remote_code=False, model_class="object_detection",
+                attention=None):
+    transformers = import_module("transformers")
+    AutoConfig = transformers.AutoConfig
+    AutoModelForObjectDetection = transformers.AutoModelForObjectDetection
 
-    options = deepcopy(parameters)
-    model_type = options.pop('model_type')
-    return AutoConfig.for_model(model_type, **options)
-
-
-def build_detection_config(parameters):
-    config = build_transformers_config(parameters)
-    # The local detector checkpoint contains the backbone parameters as well.
-    if hasattr(config, 'use_pretrained_backbone'):
-        config.use_pretrained_backbone = False
-    return config
-
-
-def hf_detector(*, config):
-    from transformers import AutoModelForObjectDetection
-
-    return AutoModelForObjectDetection.from_config(build_detection_config(config))
-
-
-def hf_detr_segmentation(*, config):
-    from transformers import DetrForSegmentation
-
-    return DetrForSegmentation(build_detection_config(config))
+    config_path = Path(directory) / config_dir if config_dir else Path(directory)
+    cfg = AutoConfig.from_pretrained(
+        config_path, local_files_only=True, trust_remote_code=trust_remote_code,
+        **(config or {}),
+    )
+    classes = {"object_detection": AutoModelForObjectDetection}
+    if model_class == "universal_segmentation":
+        AutoModelForUniversalSegmentation = import_module("transformers").AutoModelForUniversalSegmentation
+        classes[model_class] = AutoModelForUniversalSegmentation
+    try:
+        constructor = classes[model_class]
+    except KeyError as error:
+        raise ValueError(f"Unsupported Hugging Face model class: {model_class}") from error
+    options = {} if attention is None else {'attn_implementation': attention}
+    return constructor.from_config(cfg, **options)
 
 
-def assembled_detr(*, config):
-    from .detr_network import QueryDetector
+def spatial_detector(directory, depth_config, use_predicted_intrinsics, iou_threshold):
+    patch = import_module("unittest.mock").patch
+    MDMModel = import_module("mdm.model.v2").MDMModel
+    build_sam3_image_model = import_module("sam3.model_builder").build_sam3_image_model
+    LingbotDepthBackend = import_module("wilddet3d.depth").LingbotDepthBackend
+    EarlyDepthFusionLingbot = import_module("wilddet3d.depth.depth_fusion").EarlyDepthFusionLingbot
+    wilddet3d_head = import_module("wilddet3d.head")
+    Det3DCoder, RoI2Det3D = wilddet3d_head.Det3DCoder, wilddet3d_head.RoI2Det3D
+    WildDet3D = import_module("wilddet3d.model").WildDet3D
 
-    return QueryDetector(build_detection_config(config))
-
-
-def hf_prompt_detector(*, config):
-    from transformers import AutoModelForZeroShotObjectDetection
-
-    cfg = build_transformers_config(config)
-    if cfg.model_type == "omdet-turbo":
-        import timm
-        from functools import partial
-        from unittest.mock import patch
-        backbone = cfg.backbone_config
-        create = partial(timm.create_model, img_size=backbone.img_size,
-                         always_partition=backbone.always_partition)
-        with patch.object(timm, "create_model", create):
-            return AutoModelForZeroShotObjectDetection.from_config(cfg)
-    return AutoModelForZeroShotObjectDetection.from_config(cfg)
-
-
-def load_configured_network(path, network, checkpoint):
-    from .registry import bind_operation
-
-    model = bind_operation('loader', network)()
-    return bind_checkpoint(model, Path(path) / checkpoint['file'], checkpoint)
+    # The upstream constructor always downloads a second checkpoint. Supply the
+    # embedded architecture instead; the complete state is strictly bound below.
+    with patch.object(MDMModel, 'from_pretrained', lambda path: MDMModel(**depth_config)):
+        geometry = LingbotDepthBackend(target_latent_dim=256, encoder_freeze_blocks=21)
+    vision = build_sam3_image_model(checkpoint_path=None, load_from_HF=False, device='cpu',
+                                    eval_mode=False, enable_segmentation=False)
+    coder = Det3DCoder(ambiguous_rotation=False, canonical_rotation=False)
+    head = RoI2Det3D(box_coder=coder, score_threshold=0., nms=True, iou_threshold=iou_threshold)
+    return WildDet3D(sam3_model=vision, sam3_checkpoint=None, box_coder=coder,
+                     geometry_backend=geometry, roi2det3d=head, backbone_freeze_blocks=28,
+                     early_depth_fusion=EarlyDepthFusionLingbot(visual_dim=256, depth_dim=256, zero_init=True),
+                     use_depth_input_test=False, use_predicted_intrinsics=use_predicted_intrinsics)
 
 
-def read_checkpoint(path, *, mmap=False, numpy_scalar_metadata=False):
-    """Read tensors on CPU; never fall back to executing a serialized module."""
-    path = Path(path)
-    if path.suffix == '.safetensors':
-        from safetensors.torch import load_file
-        return load_file(str(path), device='cpu')
+def yaml_detector(directory, config_file):
+    DetectionModel = import_module("ultralytics.nn.tasks").DetectionModel
+
+    spec = json.loads((directory / config_file).read_text(encoding='utf-8'))
+    model = DetectionModel(spec['model'], verbose=False)
+    model.names = {int(key): value for key, value in spec['names'].items()}
+    if len(model.names) != model.model[-1].nc:
+        raise ValueError('Label count does not match the detection head')
+    return model
+
+
+def yolox_detector(directory, experiment):
+    spec = import_module(experiment).Exp()
+    model = spec.get_model()
+    model.names = spec.labels
+    return model
+
+
+def rf_detector(directory, config_file, segmentation_head=False):
+    Namespace = import_module("argparse").Namespace
+    build_model = import_module("rfdetr.models.lwdetr").build_model
+
+    config = json.loads((directory / config_file).read_text(encoding='utf-8'))
+    config.update(device='cpu', gradient_checkpointing=False, amp=False,
+                  segmentation_head=segmentation_head)
+    model = build_model(Namespace(**config))
+    model.reinitialize_detection_head(config['num_classes'])
+    return model
+
+
+def read_safetensors(path):
+    load_file = import_module("safetensors.torch").load_file
+    return load_file(str(path))
+
+
+def read_tensors(path, key=None, prefix='', numpy_scalar_metadata=False):
+    torch = import_module("torch")
+    allowed = []
     if numpy_scalar_metadata:
-        # The YOLOX publisher stores one NumPy float64 statistic in addition to its tensors.
-        import numpy as np
-        from numpy.core.multiarray import scalar
-        with torch.serialization.safe_globals([scalar, np.dtype, type(np.dtype('float64'))]):
-            return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
-    return torch.load(path, map_location='cpu', weights_only=True, mmap=mmap)
+        np = import_module("numpy")
+        scalar = import_module("numpy.core.multiarray").scalar
+        allowed = [scalar, np.dtype, type(np.dtype('float64'))]
+    with torch.serialization.safe_globals(allowed):
+        state = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
+    if key is not None:
+        state = state[key]
+    renamed = {name.removeprefix(prefix): value for name, value in state.items()}
+    if len(renamed) != len(state):
+        raise ValueError(f'Checkpoint prefix collision: {prefix}')
+    return renamed
 
 
-def build_weighted_network(factory, config, path, weights, *, dtype=None):
-    """Construct the network, then execute the declared local checkpoint recipe."""
-    model = build_model(getattr(factory, 'from_config', factory), config)
-    bind_checkpoint(model, Path(path) / weights['file'], weights)
-    return model.to(dtype=dtype) if dtype is not None else model
+def _rename_keys(state, rename):
+    converted = {rename(name): value for name, value in state.items()}
+    if len(converted) != len(state):
+        raise ValueError('Checkpoint key conversion produced duplicate names')
+    state.clear()
+    state.update(converted)
 
 
-def bind_checkpoint(model, file, recipe):
-    """Read and validate a tensor checkpoint before copying parameters to the model."""
-    from .registry import bind_operation
-
-    reader = bind_operation('loader', recipe['reader'], inputs=('file',))
-    extract = bind_operation('loader', recipe['extract'], inputs=('checkpoint',))
-    transforms = [bind_operation('loader', spec, inputs=('state',), runtime=('model',))
-                  for spec in recipe['transforms']]
-    bind = bind_operation('loader', recipe['bind'], inputs=('model', 'state'))
-    state = extract(reader(file))
-    for transform in transforms:
-        state = transform(state, model=model)
-    return bind(model, state)
+def strip_prefix(model, state, prefix):
+    _rename_keys(state, lambda name: name.removeprefix(prefix))
 
 
-def restore_tied_parameters(state, *, model):
-    """An omitted key can be filled only from the very same parameter object."""
-    target = model.state_dict(keep_vars=True)
-    sources = {}
-    result = dict(state)
-    for name in target.keys() & state.keys():
-        identity = id(target[name])
-        if identity in sources and not torch.equal(state[name], state[sources[identity]]):
-            raise ValueError(f'Conflicting values for tied parameters: {name}, {sources[identity]}')
-        sources[identity] = name
-    for name in target.keys() - state.keys():
-        source = sources.get(id(target[name]))
-        if source is not None:
-            result[name] = state[source]
-    return result
+def hf_key_renames(model, state):
+    get_checkpoint_conversion_mapping = import_module(
+        "transformers.conversion_mapping"
+    ).get_checkpoint_conversion_mapping
+    core_model_loading = import_module("transformers.core_model_loading")
+    WeightRenaming, rename_source_key = core_model_loading.WeightRenaming, core_model_loading.rename_source_key
+
+    rules = get_checkpoint_conversion_mapping(model.config.model_type)
+    if not rules or not all(isinstance(rule, WeightRenaming) for rule in rules):
+        raise ValueError('Expected a Transformers key-only checkpoint conversion')
+    _rename_keys(state, lambda name: rename_source_key(name, rules, [])[0])
 
 
-def drop_nonpersistent_buffers(state, *, model, names):
-    """Discard legacy saved buffers only when the model reconstructs the exact tensor."""
-    buffers = dict(model.named_buffers())
-    persistent = model.state_dict()
-    result = dict(state)
-    for name in names:
-        if name in result and name not in persistent:
-            if name not in buffers or not torch.equal(result[name], buffers[name]):
-                raise ValueError(f'Incompatible reconstructed buffer: {name}')
-            del result[name]
-    return result
+def frozen_bn_counters(model, state):
+    expected = model.state_dict()
+    for key in state.keys() - expected.keys():
+        if key.endswith('.num_batches_tracked') and key.removesuffix('num_batches_tracked') + 'running_mean' in expected:
+            del state[key]
 
 
-def rf_detr_state(state, *, model):
-    """Adapt original RF-DETR weights to the Transformers decoder."""
-    if 'backbone.0.encoder.encoder.embeddings.cls_token' not in state:
-        return state
-    result = {}
-    for name, value in state.items():
-        if '.self_attn.in_proj_' in name:
-            base, suffix = name.split('in_proj_')
-            for proj, tensor in zip('qkv', value.chunk(3, dim=0), strict=True):
-                result[base + proj + '_proj.' + suffix] = tensor
-        else:
-            result[name] = value
-    rules = [
-        (r'^backbone[.]0[.]encoder[.]encoder[.]', 'model.backbone.backbone.'),
-        (r'^backbone[.]0[.]projector[.]stages[.]0[.]0[.]', 'model.backbone.projector.projector_layer.'),
-        (r'^backbone[.]0[.]projector[.]stages[.]0[.]1[.]', 'model.backbone.projector.layer_norm.'),
-        (r'[.]cv1[.]', '.conv1.'), (r'[.]cv2[.]', '.conv2.'),
-        (r'[.]bn[.]', '.norm.'), (r'[.]m[.]', '.bottlenecks.'),
-        (r'^refpoint_embed[.]', 'model.reference_point_embed.'),
-        (r'^query_feat[.]', 'model.query_feat.'),
-        (r'^transformer[.]', 'model.'),
-        (r'[.]self_attn[.]out_proj[.]', '.self_attn.o_proj.'),
-        (r'[.]decoder[.]norm[.]', '.decoder.layernorm.'),
-        (r'[.]linear1[.]', '.mlp.fc1.'), (r'[.]linear2[.]', '.mlp.fc2.'),
-        (r'(?<=layers[.][0-9])[.]norm1[.]', '.self_attn_layer_norm.'),
-        (r'(?<=layers[.][0-9])[.]norm2[.]', '.cross_attn_layer_norm.'),
-        (r'[.]norm3[.]', '.layer_norm.'),
-    ]
-    return rename_state_keys(result, model=model, rules=rules)
+def restore_tied(model, state):
+    groups = defaultdict(list)
+    for name, parameter in model.named_parameters(remove_duplicate=False):
+        groups[id(parameter)].append(name)
+    for names in groups.values():
+        if len(names) < 2:
+            continue
+        present = [state[name] for name in names if name in state]
+        if present:
+            if any(not value.equal(present[0]) for value in present[1:]):
+                raise ValueError(f'Conflicting tied weights: {names}')
+            for name in names:
+                state.setdefault(name, present[0])
 
 
-def rename_state_keys(state, *, model, rules):
-    """Map old module paths only when the exact original path is absent in this runtime."""
-    import re
-
-    target = model.state_dict()
-    result = {}
-    for name, value in state.items():
-        key = name
-        if name not in target:
-            for pattern, replacement in rules:
-                key = re.sub(pattern, replacement, key)
-        if key in result:
-            raise ValueError(f'Checkpoint keys collide at {key}')
-        result[key] = value
-    return result
-
-
-def extract_state_dict(checkpoint, key=None, *, fallback_to_root=False):
-    if key is None or (fallback_to_root and key not in checkpoint):
-        return checkpoint
-    return checkpoint[key]
-
-
-def strip_state_prefix(state, prefix, *, model=None):
-    """Remove a namespace without silently overwriting a parameter."""
-    stripped = {k.removeprefix(prefix): v for k, v in state.items()}
-    if len(stripped) != len(state):
-        raise ValueError(f'Parameter names collide after stripping {prefix!r}')
-    return stripped
-
-
-def bind_state_dict(model, state):
-    """Strict binding includes each module’s own checkpoint-migration hooks."""
+def strict_bind(model, state):
     model.load_state_dict(state, strict=True)
-    return model
 
 
-def restore_serialized_module(factory, path, *, expected_sha256):
-    """Restore an explicitly trusted release using its version-matched loader.
+def hf_convert_and_bind(model, state):
+    """Use the network's registered tensor conversions (e.g. fused QKV), rejecting partial loads."""
+    get_model_conversion_mapping = import_module(
+        "transformers.conversion_mapping"
+    ).get_model_conversion_mapping
+    convert_and_load_state_dict_in_model = import_module(
+        "transformers.core_model_loading"
+    ).convert_and_load_state_dict_in_model
+    LoadStateDictConfig = import_module("transformers.modeling_utils").LoadStateDictConfig
 
-    Supply the digest from an independently trusted manifest. A digest only
-    verifies file identity; it cannot make an untrusted pickle safe.
-    """
-    return factory(str(verify_artifact(path, expected_sha256)))
+    config = LoadStateDictConfig(weight_mapping=get_model_conversion_mapping(model, None, None),
+                                 dtype=model.dtype)
+    info, _ = convert_and_load_state_dict_in_model(model=model, state_dict=state, load_config=config,
+                                                   tp_plan=model.tp_plan, disk_offload_index=None)
+    if info.missing_keys or info.unexpected_keys or info.mismatched_keys or info.error_msgs or info.conversion_errors:
+        raise ValueError(f'Checkpoint conversion failed: {info}')
 
 
-def verify_artifact(path, expected_sha256):
-    path = Path(path).resolve(strict=True)
-    digest = sha256()
+def verified_module(path, sha256, module_key):
+    torch = import_module("torch")
     with path.open('rb') as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(chunk)
-    if digest.hexdigest() != expected_sha256:
-        raise ValueError(f'Checkpoint checksum mismatch: {path}')
-    return path
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != sha256:
+            raise ValueError(f'Untrusted serialized checkpoint: {path}')
+        stream.seek(0)
+        module = torch.load(stream, weights_only=False, map_location='cpu')[module_key]
+    if not isinstance(module, torch.nn.Module):
+        raise TypeError(f'{module_key} is not a torch module')
+    return module.float()
 
 
-def prepare_module(model, runtime, *, dtype=None):
-    if dtype is not None:
-        model = model.to(dtype=dtype)
-    return runtime.prepare_model(model.eval())
+def mobile_text_features(path, names, architecture, sha256, batch_size, device):
+    mobileclip = import_module("mobileclip")
+    torch = import_module("torch")
+
+    with path.open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != sha256:
+            raise ValueError(f'Unexpected text checkpoint: {path}')
+    encoder = mobileclip.create_model_and_transforms(architecture, pretrained=str(path), device=device)[0].eval()
+    tokenize = mobileclip.get_tokenizer(architecture)
+    chunks = []
+    for start in range(0, len(names), batch_size):
+        tokens = tokenize(names[start:start + batch_size]).to(device)
+        features = encoder.encode_text(tokens).float()
+        chunks.append(features / features.norm(dim=-1, keepdim=True))
+    return torch.cat(chunks)
 
 
-def open_onnx_session(path, providers, *, required_provider=None):
-    """Use caller-ordered ORT providers and options (including device_id)."""
-    import onnxruntime as ort
-    if not providers:
-        raise ValueError('Specify at least one execution provider')
-    session = ort.InferenceSession(str(Path(path).resolve(strict=True)), providers=providers)
-    if required_provider is not None:
-        if required_provider not in session.get_providers():
-            raise RuntimeError(f'Required ONNX provider did not initialize: {required_provider}')
-        session.disable_fallback()
-    return session
+def install_vocabulary(model, directory, runtime, labels_file, encoder, projection, proposal_threshold, max_det):
+    torch = import_module("torch")
+
+    names = [line.strip() for line in (directory / labels_file).read_text(encoding='utf-8').splitlines() if line.strip()]
+    with torch.no_grad():
+        embeddings = mobile_text_features(directory / encoder['file'], names, device=runtime.device, **encoder['kwargs'])
+        projector = verified_module(directory / projection['file'], **projection['kwargs']).eval().to(runtime.device)
+        projector.set_classes(names, projector.model[-1].get_tpe(embeddings[None]))
+        projector.fuse(verbose=False)
+        vocabulary = torch.nn.ModuleList(branch[-1] for branch in projector.model[-1].cv3)
+        model.set_vocab(vocabulary, names)
+        head = model.model[-1]
+        head.is_fused = True
+        head.conf = proposal_threshold
+        head.max_det = max_det
+        model.fuse(verbose=False)
 
 
-def read_graph_signature(session):
-    def fields(nodes):
-        return {node.name: {'type': node.type, 'shape': tuple(node.shape)} for node in nodes}
-    return {'inputs': fields(session.get_inputs()), 'outputs': fields(session.get_outputs())}
+def region_language_model(directory, dtype, attention):
+    torch = import_module("torch")
+    AutoTokenizer = import_module("transformers").AutoTokenizer
+    OmChatQwen25VLForCausalLM = import_module("vlm_fo1.model").OmChatQwen25VLForCausalLM
+
+    tokenizer = AutoTokenizer.from_pretrained(directory, use_fast=False, local_files_only=True)
+    model, report = OmChatQwen25VLForCausalLM.from_pretrained(
+        directory, torch_dtype=getattr(torch, dtype), attn_implementation=attention,
+        use_safetensors=True, local_files_only=True, low_cpu_mem_usage=True, output_loading_info=True,
+    )
+    if any(report.values()):
+        raise ValueError(f'Checkpoint mismatch: {report}')
+    processors = (model.get_vision_tower().image_processor, model.get_vision_tower_aux().image_processor)
+    return ModelBundle(model, {'tokenizer': tokenizer, 'processors': processors})
 
 
-def install_vocabulary(model, vocabulary, names):
-    """Apply previously generated embeddings; does not encode or fuse the head."""
-    model.set_vocab(vocabulary, names=names)
-    return model
+def build_loader(network, checkpoint):
+    kind = network['type']
+    if kind == 'region_language_model':
+        if checkpoint != {'type': 'sharded_safetensors'}:
+            raise ValueError('Expected local sharded safetensors')
+        initialize = bind({kind: region_language_model}, network, None)
+    elif network == {'type': 'serialized_module'}:
+        if set(checkpoint) - {'file', 'reader', 'initialize'}:
+            raise ValueError('Unexpected serialized module checkpoint fields')
+        restore = bind({'verified_module': verified_module}, checkpoint['reader'], None)
+        configure = [bind({'install_vocabulary': install_vocabulary}, step, None, None, None)
+                     for step in checkpoint.get('initialize', [])]
 
+        def load_module(directory, runtime):
+            directory = Path(directory)
+            model = restore(directory / checkpoint['file']).eval()
+            if configure:
+                # Initialize device-dependent assets before optional parallel wrapping.
+                model = model.to(runtime.device)
+                for step in configure:
+                    step(model, directory, runtime)
+            return ModelBundle(runtime.prepare_model(model).eval())
 
-from .ultralytics import build_yolov10
+        return load_module
+    elif network == {'type': 'onnx_graph'}:
+        if set(checkpoint) - {'file', 'labels_file', 'anchors_file'} or 'file' not in checkpoint:
+            raise ValueError('ONNX requires a graph file and optional labels_file')
 
+        def load_graph(directory, runtime):
+            directory = Path(directory)
+            session = runtime.load_session(str(directory / checkpoint['file']))
+            assets = {}
+            if 'anchors_file' in checkpoint:
+                np = import_module("numpy")
+                assets['anchors'] = np.loadtxt(directory / checkpoint['anchors_file'], delimiter=',', dtype=np.float32)
+            if 'labels_file' in checkpoint:
+                path = directory / checkpoint['labels_file']
+                text = path.read_text(encoding='utf-8')
+                if path.suffix == '.json':
+                    assets['labels'] = {int(k): v for k, v in json.loads(text)['id2label'].items()}
+                else:
+                    assets['labels'] = text.splitlines()
+            return ModelBundle(session, assets)
 
-OPERATIONS = {f.__name__: f for f in (
-    hf_detector, hf_detr_segmentation, assembled_detr, hf_prompt_detector,
-    build_yolov10, build_model, build_transformers_config, load_pretrained_local, read_checkpoint, extract_state_dict,
-    rf_detr_state, restore_tied_parameters, drop_nonpersistent_buffers, rename_state_keys,
-    strip_state_prefix, bind_state_dict, restore_serialized_module, prepare_module,
-    open_onnx_session, read_graph_signature, install_vocabulary,
-)}
+        return load_graph
+    else:
+        construct = bind({'hf_detector': hf_detector, 'spatial_detector': spatial_detector,
+                          'yaml_detector': yaml_detector, 'yolox_detector': yolox_detector,
+                          'rf_detector': rf_detector}, network, None)
+        read = bind({'safetensors': read_safetensors, 'torch': read_tensors}, checkpoint['reader'], None)
+        apply_weights = bind({'strict_bind': strict_bind, 'hf_convert_and_bind': hf_convert_and_bind},
+                             checkpoint.get('bind', {'type': 'strict_bind'}), None, None)
+        transforms = [bind({'frozen_bn_counters': frozen_bn_counters, 'restore_tied': restore_tied,
+                            'strip_prefix': strip_prefix, 'hf_key_renames': hf_key_renames},
+                           step, None, None) for step in checkpoint.get('transforms', [])]
 
+        def initialize(directory):
+            model = construct(directory)
+            state = read(directory / checkpoint['file'])
+            for transform in transforms:
+                transform(model, state)
+            apply_weights(model, state)
+            return ModelBundle(model)
 
-def load_rect_detector(weights, device, recipe):
-    """Restore the verified YOLOv5 serialized detector with its required globals."""
-    from yolov5.models.common import DetectMultiBackend, Bottleneck, C3, Concat, Conv, SPPF
-    from yolov5.models.yolo import Detect, DetectionModel
+    def load(directory, runtime):
+        bundle = initialize(Path(directory))
+        bundle.model = runtime.prepare_model(bundle.model).eval()
+        return bundle
 
-    nn = torch.nn
-    modules = [set, nn.SiLU, nn.BatchNorm2d, nn.ModuleList, nn.Sequential, nn.Conv2d,
-               nn.MaxPool2d, nn.Upsample, Bottleneck, C3, Concat, Conv, SPPF, Detect, DetectionModel]
-
-    if recipe.get('legacy_yolo_modules'):
-        modules.extend((cls, 'models.common.' + cls.__name__)
-                       for cls in (Bottleneck, C3, Concat, Conv, SPPF))
-        modules.extend([(DetectionModel, 'models.yolo.Model'), (Detect, 'models.yolo.Detect')])
-
-    def load(path):
-        with torch.serialization.safe_globals(modules):
-            return DetectMultiBackend(path, device=device, fp16=recipe['half'] and device.type == 'cuda')
-
-    return restore_serialized_module(load, weights, expected_sha256=recipe['sha256'])
-
-
-def yolox_pafpn(package, network):
-    from importlib import import_module
-    ctor = import_module(f'{package}.yolox.yolo_pafpn').YOLOPAFPN
-    return ctor(network['depth'], network['width'], in_channels=network['in_channels'], act=network['act'])
-
-
-def yolox_head(package, network):
-    from importlib import import_module
-    ctor = import_module(f'{package}.yolox.yolo_head').YOLOXHead
-    return ctor(len(network['labels']), network['width'], in_channels=network['in_channels'], act=network['act'])
-
-
-def assemble_yolox(package, pyramid, head, *, batch_norm_eps):
-    from importlib import import_module
-    model = import_module(f'{package}.yolox.yolox').YOLOX(pyramid, head)
-    for layer in model.modules():
-        if isinstance(layer, torch.nn.BatchNorm2d):
-            layer.eps = batch_norm_eps
-    return model
-
-
-def load_yolo_graph(path, backend):
-    """Open a graph and expose its fixed input contract to preprocessing."""
-    from types import SimpleNamespace
-    import numpy as np
-
-    session = backend.open_session(path)
-    signature = read_graph_signature(session)
-    (input_name, field), = signature['inputs'].items()
-    batch, channels, height, width = field['shape']
-    if (batch, channels) != (1, 3) or not all(isinstance(s, int) for s in (height, width)):
-        raise ValueError(f'Expected a fixed 1×3×H×W graph input, got {field["shape"]}')
-    dtype = {'tensor(float16)': np.float16, 'tensor(float)': np.float32}[field['type']]
-    return SimpleNamespace(session=session, input_name=input_name, canvas=(height, width), dtype=dtype)
+    return load

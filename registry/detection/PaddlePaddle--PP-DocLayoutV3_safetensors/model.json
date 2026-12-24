@@ -1,0 +1,128 @@
+{
+  "network": {
+    "type": "hf_detector",
+    "kwargs": {
+      "config_dir": "weights/PaddlePaddle/PP-DocLayoutV3_safetensors",
+      "config": {
+        "use_pretrained_backbone": false
+      }
+    }
+  },
+  "checkpoint": {
+    "file": "weights/PaddlePaddle/PP-DocLayoutV3_safetensors/model.safetensors",
+    "reader": {
+      "type": "safetensors"
+    },
+    "transforms": [
+      {
+        "type": "hf_key_renames"
+      },
+      {
+        "type": "restore_tied"
+      }
+    ]
+  },
+  "preprocess": [
+    {
+      "type": "ensure_rgb"
+    },
+    {
+      "type": "resize_fixed",
+      "kwargs": {
+        "width": 800,
+        "height": 800,
+        "resample": 3
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "factor": 0.00392156862745098
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "mean": [
+          0,
+          0,
+          0
+        ],
+        "std": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "type": "layout",
+      "kwargs": {
+        "layout": "CHW"
+      }
+    },
+    {
+      "type": "stack",
+      "kwargs": {
+        "field": "pixel_values",
+        "mask_field": null
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "query_outputs",
+      "kwargs": {
+        "scores": "logits",
+        "boxes": "pred_boxes",
+        "order_logits": "order_logits"
+      }
+    },
+    {
+      "type": "reading_order"
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "sigmoid"
+      }
+    },
+    {
+      "type": "topk_pairs",
+      "kwargs": {
+        "k": 300
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.001,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "sort_by_order"
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "config"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ]
+}
