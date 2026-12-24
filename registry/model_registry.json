@@ -2553,5 +2553,45 @@
     "task": "classification",
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/zer0int--LongCLIP-GmP-ViT-L-14/model.json"
+  },
+  "IDEA-Research/grounding-dino-base": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/IDEA-Research--grounding-dino-base/model.json"
+  },
+  "IDEA-Research/grounding-dino-tiny": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/IDEA-Research--grounding-dino-tiny/model.json"
+  },
+  "google/owlv2-base-patch16": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-base-patch16/model.json"
+  },
+  "google/owlv2-base-patch16-ensemble": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-base-patch16-ensemble/model.json"
+  },
+  "google/owlv2-large-patch14-ensemble": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-large-patch14-ensemble/model.json"
+  },
+  "google/owlvit-base-patch32": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlvit-base-patch32/model.json"
+  },
+  "google/owlvit-large-patch14": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlvit-large-patch14/model.json"
+  },
+  "omlab/omdet-turbo-swin-tiny-hf": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/omlab--omdet-turbo-swin-tiny-hf/model.json"
   }
 }
