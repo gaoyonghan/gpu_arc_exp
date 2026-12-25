@@ -56,7 +56,7 @@ source /opt/model-envs/<环境名称>/bin/activate #模型使用的具体环境�
 ### 运行推理
 
 ```bash
-python run_inference.py --config configs/inference.json
+python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
 ```
 
 也可以在命令行覆盖图片目录：`python run_inference.py --config <配置文件> --image-dir <图片目录>`。
@@ -69,7 +69,7 @@ python run_inference.py --config configs/inference.json
 ### 运行评测
 
 ```bash
-python evaluate.py --config configs/evaluation.json
+python evaluate.py --config configs/evaluation.json 2>&1 | tee eva.log
 ```
 
 
