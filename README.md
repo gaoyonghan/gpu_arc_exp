@@ -28,14 +28,17 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 
 ### 启动运行环境
 
-C500:
+#### C500:
 拉取镜像：
+```bash
 scp -P 10002 -i <获授权的SSH私钥> \
 shuaige@180.184.148.215:/mnt/data/shuaige/model_inference_for_adaptation/deliverables/20261224-stable/mx-inference_stable-20261224-r2_docker-save.tar.zst .
 zstd -dc mx-inference_stable-20261224-r2_docker-save.tar.zst | sudo docker load
+```
 激活对应环境：
+```bash
 source /opt/model-envs/<环境名称>/bin/activate
-
+```
 ### 填写推理配置
 
 分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数。
