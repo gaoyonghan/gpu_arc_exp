@@ -10,20 +10,16 @@
 目前已接入分类与检测任务。统一模型注册表位于 [`registry/model_registry.json`](registry/model_registry.json)，每条记录通过 `task` 选择任务 Pipeline，并通过 `lineage` 选择对应谱系。检测模型配置位于 [`registry/detection/`](registry/detection/)。
 
 ## Requirement before start
-
-
-
-
-
-### Benchmark
-
-为维护统一的评测框架流程，我们要求benchmark的gt格式符合固定的格式要求。本项目已为常用的评测benchmark提供gt格式的转换脚本，如imagenet，分类具体格式要求见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/ground_truth.example.jsonl，
-imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-image-lineage/src/evaluation/classification/benchmarks/imagenet1k.py。
-若使用未注册的benchmark，应先对应该任务的gt格式要求做对应的gt格式转换脚本，然后使用我们的统一评测代码。
-
-
-
-
+对于已适配的模型，整理好模型权重和数据集
+### C500
+模型权重
+```bash
+/mnt/data/shuaige/model_inference_for_adaptation/model_weights
+```
+数据集
+```bash
+/mnt/data/shuaige/model_inference_for_adaptation/evaluation_benchmarks_20261207
+```
 ## Start
 
 ### 启动运行环境
@@ -33,11 +29,24 @@ imagenet的转换脚本见https://github.com/gaoyonghan/gpu_arc_exp/blob/single-
 ```bash
 scp -P 10002 -i <获授权的SSH私钥> \
 shuaige@180.184.148.215:/mnt/data/shuaige/model_inference_for_adaptation/deliverables/20261224-stable/mx-inference_stable-20261224-r2_docker-save.tar.zst .
-zstd -dc mx-inference_stable-20261224-r2_docker-save.tar.zst | sudo docker load
 ```
-激活对应环境：
+加载镜像：
 ```bash
-source /opt/model-envs/<环境名称>/bin/activate
+zstd -dc mx-inference_stable-20261224-r2_docker-save.tar.zst | sudo docker load
+sudo docker run --rm -it --device=/dev/mxcd \
+  --device=/dev/dri \
+  --group-add video \
+  -v /mnt/data/shuaige:/project --entrypoint /bin/bash mx-inference:stable-20261224-r2 #将权重和数据集所在的文件目录挂载到镜像中，C500挂载目录为/mnt/data/shuaige
+```
+
+### 拉取项目代码
+```bash
+git clone https://github.com/gaoyonghan/gpu_arc_exp.git
+```
+### 激活对应环境：
+#### C500
+```bash
+source /opt/model-envs/<环境名称>/bin/activate #模型使用的具体环境见‘C500模型环境索引表‘
 ```
 ### 填写推理配置
 
