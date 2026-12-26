@@ -1,0 +1,127 @@
+{
+  "network": {
+    "type": "prompt_detector",
+    "kwargs": {
+      "config_dir": "weights/omlab/omdet-turbo-swin-tiny-hf",
+      "config": {
+        "use_pretrained_backbone": false
+      }
+    }
+  },
+  "checkpoint": {
+    "file": "weights/omlab/omdet-turbo-swin-tiny-hf/model.safetensors",
+    "reader": {
+      "type": "safetensors"
+    }
+  },
+  "preprocess": [
+    {
+      "type": "ensure_rgb"
+    },
+    {
+      "type": "resize_fixed",
+      "kwargs": {
+        "width": 640,
+        "height": 640
+      }
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "mean": [
+          123.675,
+          116.28,
+          103.53
+        ],
+        "std": [
+          58.395,
+          57.12,
+          57.375
+        ]
+      }
+    },
+    {
+      "type": "layout"
+    },
+    {
+      "type": "stack"
+    },
+    {
+      "type": "task_class_tokens",
+      "kwargs": {
+        "max_length": 77
+      }
+    }
+  ],
+  "forward": {
+    "type": "forward"
+  },
+  "postprocess": [
+    {
+      "type": "tensor_query_outputs",
+      "kwargs": {
+        "scores": "decoder_class_logits",
+        "boxes": "decoder_coord_logits"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "sigmoid"
+      }
+    },
+    {
+      "type": "tensor_topk_pairs",
+      "kwargs": {
+        "k": 300,
+        "sorted": false
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0
+      }
+    },
+    {
+      "type": "nms",
+      "kwargs": {
+        "iou": 0.5
+      }
+    },
+    {
+      "type": "clip"
+    },
+    {
+      "type": "valid_boxes"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.0,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "input"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}

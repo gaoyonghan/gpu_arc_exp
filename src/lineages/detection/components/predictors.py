@@ -1,6 +1,22 @@
 """Native model calls. Output selection and decoding belong to postprocessing."""
 
 
+from importlib import import_module
+
+
+def template_forward(model, inputs):
+    torch = import_module('torch')
+    if isinstance(model, torch.nn.DataParallel):
+        raise ValueError('Template features are shared across a batch; use one device per inference process')
+    feature_map, _ = model.image_embedder(inputs['pixel_values'])
+    features = feature_map.flatten(1, 2)
+    total = None
+    for query in inputs['template_queries']:
+        logits, _ = model.class_predictor(features, query[None].expand(features.shape[0], -1, -1), query_mask=None)
+        total = logits.float() if total is None else total + logits.float()
+    return dict(logits=total / len(inputs['template_queries']), pred_boxes=model.box_predictor(features, feature_map))
+
+
 def forward(model, inputs, input_mode='kwargs'):
     if input_mode == 'kwargs':
         return model(**inputs)

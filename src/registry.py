@@ -35,5 +35,28 @@ def build_lineage(record, model_path, backend):
         module_name, class_name = LINEAGES[record["lineage"]]
     except KeyError as error:
         raise KeyError(f"No lineage registered for: {record['lineage']}") from error
+    if record["task"] == "detection":
+        spec = record["components"]
+        # Company recipes may include the HF id inside weights/. Resolve the
+        # local flat layout only for per-model directories, without changing hashes.
+        mid = record["model_id"]
+        if Path(model_path).name == mid.replace("/", "--"):
+            def local_path(value):
+                if isinstance(value, dict):
+                    return {k: local_path(v) for k, v in value.items()}
+                if isinstance(value, list):
+                    return [local_path(v) for v in value]
+                if not isinstance(value, str):
+                    return value
+                prefix = "weights/" + mid
+                if value == prefix or value.startswith(prefix + "/"):
+                    candidate = "weights" + value[len(prefix):]
+                elif mid == "ENOT-AutoDL/yolov8s_visdrone" and value == "weights/best.pt":
+                    candidate = "weights/enot_neural_architecture_selection_x2/weights/best.pt"
+                else:
+                    return value
+                root = Path(model_path)
+                return candidate if not (root / value).exists() and (root / candidate).exists() else value
+            record = dict(record, components=local_path(spec))
     lineage_type = getattr(import_module(module_name), class_name)
     return lineage_type.from_record(record, model_path, backend)

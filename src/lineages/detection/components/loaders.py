@@ -15,6 +15,25 @@ class ModelBundle:
     assets: dict = field(default_factory=dict)
 
 
+def prompt_detector(directory, config_dir, config=None):
+    hf = import_module('transformers')
+    cfg = hf.AutoConfig.from_pretrained(Path(directory) / config_dir, local_files_only=True, **(config or {}))
+    return hf.AutoModelForZeroShotObjectDetection.from_config(cfg)
+
+
+def tokenizer_asset(directory, config_dir):
+    return import_module('transformers').AutoTokenizer.from_pretrained(Path(directory) / config_dir, local_files_only=True)
+
+
+def verified_buffers(model, state, names):
+    buffers, persistent = dict(model.named_buffers()), model.state_dict()
+    for name in names:
+        if name in state and name not in persistent:
+            if name not in buffers or not state[name].equal(buffers[name]):
+                raise ValueError(f'Checkpoint buffer differs from reconstructed buffer: {name}')
+            del state[name]
+
+
 def hf_detector(directory, config=None, config_dir=None, trust_remote_code=False, model_class="object_detection",
                 attention=None):
     transformers = import_module("transformers")
@@ -292,14 +311,14 @@ def build_loader(network, checkpoint):
 
         return load_graph
     else:
-        construct = bind({'hf_detector': hf_detector, 'spatial_detector': spatial_detector,
+        construct = bind({'hf_detector': hf_detector, 'prompt_detector': prompt_detector, 'spatial_detector': spatial_detector,
                           'yaml_detector': yaml_detector, 'yolox_detector': yolox_detector,
                           'rf_detector': rf_detector}, network, None)
         read = bind({'safetensors': read_safetensors, 'torch': read_tensors}, checkpoint['reader'], None)
         apply_weights = bind({'strict_bind': strict_bind, 'hf_convert_and_bind': hf_convert_and_bind},
                              checkpoint.get('bind', {'type': 'strict_bind'}), None, None)
         transforms = [bind({'frozen_bn_counters': frozen_bn_counters, 'restore_tied': restore_tied,
-                            'strip_prefix': strip_prefix, 'hf_key_renames': hf_key_renames},
+                            'verified_buffers': verified_buffers, 'strip_prefix': strip_prefix, 'hf_key_renames': hf_key_renames},
                            step, None, None) for step in checkpoint.get('transforms', [])]
 
         def initialize(directory):
@@ -308,7 +327,10 @@ def build_loader(network, checkpoint):
             for transform in transforms:
                 transform(model, state)
             apply_weights(model, state)
-            return ModelBundle(model)
+            assets = {}
+            if kind == 'prompt_detector':
+                assets['tokenizer'] = tokenizer_asset(directory, network['kwargs']['config_dir'])
+            return ModelBundle(model, assets)
 
     def load(directory, runtime):
         bundle = initialize(Path(directory))

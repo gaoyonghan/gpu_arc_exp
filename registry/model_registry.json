@@ -1929,11 +1929,6 @@
     "lineage": "query_set_detection",
     "recipe": "detection/nickmuchi--yolos-small-finetuned-license-plate-detection/model.json"
   },
-  "yainage90/fashion-object-detection": {
-    "task": "detection",
-    "lineage": "query_set_detection",
-    "recipe": "detection/yainage90--fashion-object-detection/model.json"
-  },
   "PaddlePaddle/PP-DocLayoutV3_safetensors": {
     "task": "detection",
     "lineage": "query_set_detection",
@@ -2604,11 +2599,6 @@
     "lineage": "dense_prediction",
     "recipe": "detection/mozilla-ai--swimming-pool-detector/model.json"
   },
-  "wish44165/YOLOv12-BoT-SORT-ReID": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/wish44165--YOLOv12-BoT-SORT-ReID/model.json"
-  },
   "MidnightRunner/Ultralytics": {
     "task": "detection",
     "lineage": "dense_prediction",
@@ -2633,5 +2623,90 @@
     "task": "detection",
     "lineage": "dense_prediction",
     "recipe": "detection/Piero2411--YOLOV8s-Barcode-Detection/model.json"
+  },
+  "IDEA-Research/grounding-dino-base": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/IDEA-Research--grounding-dino-base/model.json"
+  },
+  "IDEA-Research/grounding-dino-tiny": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/IDEA-Research--grounding-dino-tiny/model.json"
+  },
+  "google/owlv2-base-patch16": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-base-patch16/model.json"
+  },
+  "google/owlv2-base-patch16-ensemble": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-base-patch16-ensemble/model.json"
+  },
+  "google/owlv2-large-patch14-ensemble": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlv2-large-patch14-ensemble/model.json"
+  },
+  "google/owlvit-base-patch32": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlvit-base-patch32/model.json"
+  },
+  "google/owlvit-large-patch14": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/google--owlvit-large-patch14/model.json"
+  },
+  "omlab/omdet-turbo-swin-tiny-hf": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/omlab--omdet-turbo-swin-tiny-hf/model.json"
+  },
+  "NTQAI/pedestrian_gender_recognition": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/NTQAI--pedestrian_gender_recognition/model.json"
+  },
+  "ProjectPersonal/GenderClassifier": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/ProjectPersonal--GenderClassifier/model.json"
+  },
+  "Sumsub/Sumsub-ffs-synthetic-1.0_sd_200": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Sumsub--Sumsub-ffs-synthetic-1.0_sd_200/model.json"
+  },
+  "Tanneru/Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/Tanneru--Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/model.json"
+  },
+  "prithivMLmods/Fire-Detection-Siglip2": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/prithivMLmods--Fire-Detection-Siglip2/model.json"
+  },
+  "snap-research/efficientformer-l1-300": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/snap-research--efficientformer-l1-300/model.json"
+  },
+  "therealcyberlord/stanford-car-vit-patch16": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/therealcyberlord--stanford-car-vit-patch16/model.json"
+  },
+  "timm/eva02_base_patch14_448.mim_in22k_ft_in1k": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/timm--eva02_base_patch14_448.mim_in22k_ft_in1k/model.json"
+  },
+  "wasmdashai/vit-face-expression-v1": {
+    "task": "classification",
+    "lineage": "direct_score_classification",
+    "recipe": "classification/wasmdashai--vit-face-expression-v1/model.json"
   }
 }

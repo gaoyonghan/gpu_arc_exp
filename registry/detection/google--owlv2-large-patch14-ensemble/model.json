@@ -1,0 +1,143 @@
+{
+  "network": {
+    "type": "prompt_detector",
+    "kwargs": {
+      "config_dir": "weights/google/owlv2-large-patch14-ensemble",
+      "config": {}
+    }
+  },
+  "checkpoint": {
+    "file": "weights/google/owlv2-large-patch14-ensemble/model.safetensors",
+    "reader": {
+      "type": "safetensors"
+    }
+  },
+  "preprocess": [
+    {
+      "type": "ensure_rgb"
+    },
+    {
+      "type": "to_array"
+    },
+    {
+      "type": "layout"
+    },
+    {
+      "type": "rescale",
+      "kwargs": {
+        "divisor": 255
+      }
+    },
+    {
+      "type": "resize_chw",
+      "kwargs": {
+        "width": 1008,
+        "height": 1008,
+        "keep_ratio": true,
+        "inverse_ratio": true
+      }
+    },
+    {
+      "type": "pad_canvas",
+      "kwargs": {
+        "width": 1008,
+        "height": 1008
+      }
+    },
+    {
+      "type": "normalize",
+      "kwargs": {
+        "axis": 0,
+        "mean": [
+          0.48145466,
+          0.4578275,
+          0.40821073
+        ],
+        "std": [
+          0.26862954,
+          0.26130258,
+          0.27577711
+        ]
+      }
+    },
+    {
+      "type": "stack"
+    },
+    {
+      "type": "template_embeddings",
+      "kwargs": {
+        "backbone": "owlv2",
+        "templates": [
+          "itap of a {}.",
+          "a bad photo of the {}.",
+          "a origami {}.",
+          "a photo of the large {}.",
+          "a {} in a video game.",
+          "art of the {}.",
+          "a photo of the small {}."
+        ],
+        "chunk_size": 256,
+        "max_length": 16
+      }
+    }
+  ],
+  "forward": {
+    "type": "template_forward"
+  },
+  "postprocess": [
+    {
+      "type": "tensor_query_outputs",
+      "kwargs": {
+        "scores": "logits",
+        "boxes": "pred_boxes"
+      }
+    },
+    {
+      "type": "activate",
+      "kwargs": {
+        "mode": "sigmoid"
+      }
+    },
+    {
+      "type": "tensor_topk_pairs",
+      "kwargs": {
+        "k": 300,
+        "sorted": true
+      }
+    },
+    {
+      "type": "unpad_square_boxes",
+      "kwargs": {
+        "epsilon": 1e-06
+      }
+    },
+    {
+      "type": "cxcywh_to_xyxy"
+    },
+    {
+      "type": "scale_normalized"
+    },
+    {
+      "type": "valid_boxes"
+    },
+    {
+      "type": "threshold",
+      "kwargs": {
+        "default": 0.0,
+        "inclusive": true
+      }
+    },
+    {
+      "type": "class_names",
+      "kwargs": {
+        "source": "input"
+      }
+    },
+    {
+      "type": "detection_rows"
+    }
+  ],
+  "batch_policy": {
+    "max_size": 1
+  }
+}
