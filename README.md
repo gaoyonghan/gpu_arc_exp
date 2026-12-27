@@ -28,15 +28,16 @@
 拉取镜像：
 ```bash
 scp -P 10002 -i <获授权的SSH私钥> \
-shuaige@180.184.148.215:/mnt/data/shuaige/model_inference_for_adaptation/deliverables/20261224-stable/mx-inference_stable-20261224-r2_docker-save.tar.zst .
+shuaige@180.184.148.215:/mnt/data/shuaige/model_inference_for_adaptation/deliverables/20261227-514/mx-inference_stable-20261227-r4_docker-save.tar.zst .
 ```
 加载镜像：
 ```bash
-zstd -dc mx-inference_stable-20261224-r2_docker-save.tar.zst | sudo docker load
+zstd -dc mx-inference_stable-20261227-r4_docker-save.tar.zst | sudo docker load
 sudo docker run --rm -it --device=/dev/mxcd \
   --device=/dev/dri \
   --group-add video \
-  -v /mnt/data/shuaige:/project --entrypoint /bin/bash mx-inference:stable-20261224-r2 #将权重和数据集所在的文件目录挂载到镜像中，C500挂载目录为/mnt/data/shuaige
+  -v /mnt/data/shuaige:/project \
+  --entrypoint /bin/bash mx-inference:stable-20261227-r4 #将权重和数据集所在的文件目录挂载到镜像中，C500挂载目录为/mnt/data/shuaige
 ```
 
 ### 拉取项目代码
