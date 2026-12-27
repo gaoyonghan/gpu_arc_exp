@@ -102,13 +102,10 @@
       }
     },
     {
-      "type": "sigmoid"
+      "type": "softmax"
     },
     {
-      "type": "multilabel_predictions",
-      "kwargs": {
-        "threshold": 0.5
-      }
+      "type": "topk"
     }
   ]
 }
