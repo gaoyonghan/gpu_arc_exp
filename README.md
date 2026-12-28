@@ -20,6 +20,17 @@
 ```bash
 /mnt/data/shuaige/model_inference_for_adaptation/evaluation_benchmarks_20261207
 ```
+
+### MLU590
+模型权重
+```text
+/data1/model inference for GPU adaptation/Project/weights
+```
+数据集
+```text
+/data1/model inference for GPU adaptation/Project/datasets
+```
+
 ## Start
 
 ### 启动运行环境
@@ -40,22 +51,72 @@ sudo docker run --rm -it --device=/dev/mxcd \
   --entrypoint /bin/bash mx-inference:stable-20261227-r4 #将权重和数据集所在的文件目录挂载到镜像中，C500挂载目录为/mnt/data/shuaige
 ```
 
+#### MLU590
+
+拉取镜像
+```bash
+scp -P 10001 -i /path/to/authorized_key \
+  "root@180.184.148.215:/data1/model inference for GPU adaptation/Project/environment/mlu590-vision-1.6.tar.gz" .
+```
+
+加载镜像
+```bash
+sudo docker load -i mlu590-vision-1.6.tar.gz
+cnmon
+```
+
+将 `CARD` 改为空闲卡号，容器内统一使用 `mlu:0`。
+
+```bash
+BASE='/data1/model inference for GPU adaptation'
+CARD=0
+sudo docker run --rm -it --shm-size=8g \
+  --device=/dev/cambricon_ctl \
+  --device="/dev/cambricon_dev${CARD}:/dev/cambricon_dev0" \
+  --device="/dev/cambricon_ipcm${CARD}:/dev/cambricon_ipcm0" \
+  -v "$BASE/mlu590_arc_exp-detection-task-shao:/workspace:ro" \
+  -v "$BASE/Project/weights:/weights:ro" \
+  -v "$BASE/Project/datasets:/datasets:ro" \
+  -v "$BASE/mlu590-results:/workspace/outputs" \
+  -e ENABLE_FALLBACK_TO_CPU=0 -e ENABLE_MLU_FAIL_FALLBACK=0 \
+  -w /workspace mlu590-vision:1.6 bash --norc
+```
+
 ### 拉取项目代码
+
+#### C500
 ```bash
 git clone https://github.com/gaoyonghan/gpu_arc_exp.git
 ```
+
+#### MLU590
+```bash
+git clone https://github.com/gaoyonghan/gpu_arc_exp.git
+```
+
 ### 激活对应环境：
 #### C500
 ```bash
 source /opt/model-envs/<环境名称>/bin/activate #模型使用的具体环境见‘C500模型环境索引表‘
 ```
+
+#### MLU590
+```bash
+cd /workspace
+```
+容器内直接使用 `python`，无需手动激活。
+
 ### 填写推理配置
 
+#### C500
 分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数。
 
+#### MLU590
+分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数。
 
 ### 运行推理
 
+#### C500
 ```bash
 python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
 ```
@@ -63,12 +124,27 @@ python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
 也可以在命令行覆盖图片目录：`python run_inference.py --config <配置文件> --image-dir <图片目录>`。
 推理结果写入 `output.predictions` 指定的位置。
 
+#### MLU590
+```bash
+python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
+```
+
 ### 填写评测配置
 
+#### C500
+分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器。
+
+#### MLU590
 分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器。
 
 ### 运行评测
 
+#### C500
+```bash
+python evaluate.py --config configs/evaluation.json 2>&1 | tee eva.log
+```
+
+#### MLU590
 ```bash
 python evaluate.py --config configs/evaluation.json 2>&1 | tee eva.log
 ```

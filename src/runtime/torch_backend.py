@@ -38,6 +38,18 @@ class TorchBackend:
                     f"Configured CUDA devices {names}, but Torch reports {device_count} device(s)"
                 )
             self.device_ids = indices
+        elif self.device.type == "mlu":
+            if not torch.mlu.is_available():
+                raise RuntimeError(f"Configured device(s) {names}, but Torch MLU is unavailable")
+            index = self.device.index
+            if index is None:
+                index = torch.mlu.current_device()
+            if not 0 <= index < torch.mlu.device_count():
+                raise RuntimeError(f"Configured MLU device {self.device} is not visible")
+            self.device = torch.device("mlu", index)
+            self.devices = [self.device]
+            self.device_ids = []
+            torch.mlu.set_device(self.device)
         else:
             self.device_ids = []
 
