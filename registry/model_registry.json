@@ -2019,11 +2019,6 @@
     "lineage": "dense_prediction",
     "recipe": "detection/keremberke--yolov8n-table-extraction/model.json"
   },
-  "mshamrai/yolov8x-visdrone": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/mshamrai--yolov8x-visdrone/model.json"
-  },
   "RyanJames/yolo12l-person-seg": {
     "task": "detection",
     "lineage": "dense_prediction",
@@ -2073,11 +2068,6 @@
     "task": "detection",
     "lineage": "dense_prediction",
     "recipe": "detection/onnx-community--yolov10m/model.json"
-  },
-  "qualcomm/Yolo-X": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/qualcomm--Yolo-X/model.json"
   },
   "julianzu9612/RFDETR-Soccernet": {
     "task": "detection",
