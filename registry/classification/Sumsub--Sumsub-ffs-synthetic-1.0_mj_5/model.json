@@ -47,10 +47,17 @@
         "type": "resize",
         "kwargs": {
           "resample": 2,
+          "shortest_edge": 256
+        }
+      },
+      {
+        "type": "center_crop",
+        "kwargs": {
           "size": [
             224,
             224
-          ]
+          ],
+          "rounding": "nearest"
         }
       },
       {

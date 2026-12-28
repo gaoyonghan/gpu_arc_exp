@@ -22,7 +22,6 @@
 ```
 
 ### MLU590
-
 模型权重
 ```text
 /data1/model inference for GPU adaptation/Project/weights
@@ -31,8 +30,6 @@
 ```text
 /data1/model inference for GPU adaptation/Project/datasets
 ```
-
-在验收机上准备上述两个目录和工程代码。以下示例将工程目录挂载到 `/workspace`，将权重和数据集分别只读挂载到 `/weights` 和 `/datasets`。如已使用合并后的工程，请将下方 `PROJECT` 改为该工程根目录。
 
 ## Start
 
@@ -53,49 +50,48 @@ sudo docker run --rm -it --device=/dev/mxcd \
   -v /mnt/data/shuaige:/project --entrypoint /bin/bash mx-inference:stable-20261224-r2 #将权重和数据集所在的文件目录挂载到镜像中，C500挂载目录为/mnt/data/shuaige
 ```
 
-#### MLU590:
+#### MLU590
 
-拉取镜像：
-
+拉取镜像
 ```bash
-KEY='/path/to/authorized_key'  # 替换为获授权的 SSH 私钥路径
-REMOTE='root@180.184.148.215:/data1/model inference for GPU adaptation/Project/environment'
-scp -P 10001 -o IdentitiesOnly=yes -i "$KEY" \
-  "$REMOTE/mlu590-vision-1.5.tar.gz" \
-  "$REMOTE/mlu590-vision-1.5.tar.gz.sha256" .
+scp -P 10001 -i /path/to/authorized_key \
+  "root@180.184.148.215:/data1/model inference for GPU adaptation/Project/environment/mlu590-vision-1.6.tar.gz" .
 ```
 
-加载镜像：
-
+加载镜像
 ```bash
-sha256sum -c mlu590-vision-1.5.tar.gz.sha256 && sudo docker load -i mlu590-vision-1.5.tar.gz
+sudo docker load -i mlu590-vision-1.6.tar.gz
 cnmon
 ```
 
-启动容器（根据 `cnmon` 选择空闲卡，修改 `CARD`）：
+将 `CARD` 改为空闲卡号，容器内统一使用 `mlu:0`。
 
 ```bash
 BASE='/data1/model inference for GPU adaptation'
-PROJECT="$BASE/mlu590_arc_exp-detection-task-shao"
 CARD=0
-sudo docker run --rm -it --pull=never --shm-size=8g \
+sudo docker run --rm -it --shm-size=8g \
   --device=/dev/cambricon_ctl \
   --device="/dev/cambricon_dev${CARD}:/dev/cambricon_dev0" \
   --device="/dev/cambricon_ipcm${CARD}:/dev/cambricon_ipcm0" \
-  --mount "type=bind,src=$PROJECT,dst=/workspace" \
-  --mount "type=bind,src=$BASE/Project/weights,dst=/weights,readonly" \
-  --mount "type=bind,src=$BASE/Project/datasets,dst=/datasets,readonly" \
+  -v "$BASE/mlu590_arc_exp-detection-task-shao:/workspace:ro" \
+  -v "$BASE/Project/weights:/weights:ro" \
+  -v "$BASE/Project/datasets:/datasets:ro" \
+  -v "$BASE/mlu590-results:/workspace/outputs" \
   -e ENABLE_FALLBACK_TO_CPU=0 -e ENABLE_MLU_FAIL_FALLBACK=0 \
-  -e YOLO_CONFIG_DIR=/tmp/yolo -e YOLO_AUTOINSTALL=false \
-  -w /workspace mlu590-vision:1.5 bash --norc
+  -w /workspace mlu590-vision:1.6 bash --norc
 ```
 
 ### 拉取项目代码
+
+#### C500
 ```bash
 git clone https://github.com/gaoyonghan/gpu_arc_exp.git
 ```
 
-MLU590 已在启动容器前准备并挂载工程，进入容器后可跳过克隆步骤。若从仓库获取代码，请先在宿主机克隆，再将 `PROJECT` 指向包含 MLU590 适配的代码目录。
+#### MLU590
+```bash
+git clone https://github.com/gaoyonghan/gpu_arc_exp.git
+```
 
 ### 激活对应环境：
 #### C500
@@ -104,20 +100,22 @@ source /opt/model-envs/<环境名称>/bin/activate #模型使用的具体环境�
 ```
 
 #### MLU590
-
-`mlu590-vision:1.5` 根据模型自动选择 Python 环境，无需手动激活。以下推理和评测命令均在容器内的工程根目录执行。
-
 ```bash
 cd /workspace
 ```
+容器内直接使用 `python`，无需手动激活。
 
 ### 填写推理配置
 
+#### C500
 分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数。
 
+#### MLU590
+分类和检测共用 [`configs/inference.json`](configs/inference.json)。填写模型 ID、权重目录、输入和运行参数。
 
 ### 运行推理
 
+#### C500
 ```bash
 python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
 ```
@@ -125,16 +123,31 @@ python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
 也可以在命令行覆盖图片目录：`python run_inference.py --config <配置文件> --image-dir <图片目录>`。
 推理结果写入 `output.predictions` 指定的位置。
 
+#### MLU590
+```bash
+python run_inference.py --config configs/inference.json 2>&1 | tee inf.log
+```
+
 ### 填写评测配置
 
+#### C500
 分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器。
 
+#### MLU590
+分类和检测共用 [`configs/evaluation.json`](configs/evaluation.json)。填写 `task`、benchmark、Ground Truth、指标及输出位置来选择对应评测器。
 
 ### 运行评测
 
+#### C500
 ```bash
 python evaluate.py --config configs/evaluation.json 2>&1 | tee eva.log
 ```
+
+#### MLU590
+```bash
+python evaluate.py --config configs/evaluation.json 2>&1 | tee eva.log
+```
+
 
 
 ## Project Development and Maintenance

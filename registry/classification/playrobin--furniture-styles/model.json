@@ -83,6 +83,16 @@
       }
     },
     {
+      "type": "reorder_class_columns",
+      "kwargs": {
+        "indices": [
+          1,
+          2,
+          4
+        ]
+      }
+    },
+    {
       "type": "topk"
     }
   ]

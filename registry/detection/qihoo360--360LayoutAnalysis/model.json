@@ -3,11 +3,11 @@
     "type": "serialized_module"
   },
   "checkpoint": {
-    "file": "weights/qihoo360/360LayoutAnalysis/publaynet-8n.pt",
+    "file": "weights/qihoo360/360LayoutAnalysis/paper-8n.pt",
     "reader": {
       "type": "verified_module",
       "kwargs": {
-        "sha256": "852bdc7af5752462fd6874d75c8bd6529d29b072443247e5285cf50d0d0701f3",
+        "sha256": "37fdbb04e49e253e427bfd34c7c4405a8763c79a25b25b42184691eeb749b064",
         "module_key": "model"
       }
     }

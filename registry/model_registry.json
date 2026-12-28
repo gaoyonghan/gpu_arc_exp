@@ -214,11 +214,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/dima806--faces_age_detection/model.json"
   },
-  "dima806/medicinal_plants_image_detection": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/dima806--medicinal_plants_image_detection/model.json"
-  },
   "dima806/traffic_sign_detection": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -319,16 +314,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/haywoodsloan--ai-image-detector-dev-deploy/model.json"
   },
-  "histai/SPIDER-colorectal-model": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/histai--SPIDER-colorectal-model/model.json"
-  },
-  "ibombonato/vit-age-classifier": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/ibombonato--vit-age-classifier/model.json"
-  },
   "itorrento/iabditorrentoModel": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -413,16 +398,6 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/mrm8488--vit-base-patch16-224_finetuned-kvasirv2-colonoscopy/model.json"
-  },
-  "nvidia/MambaVision-B-21K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-B-21K/model.json"
-  },
-  "nvidia/MambaVision-L3-256-21K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-L3-256-21K/model.json"
   },
   "nvidia/mit-b2": {
     "task": "classification",
@@ -869,16 +844,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/naver-ai--rdnet_tiny.nv_in1k/model.json"
   },
-  "nvidia/MambaVision-L-1K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-L-1K/model.json"
-  },
-  "nvidia/MambaVision-L-21K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-L-21K/model.json"
-  },
   "Ateeqq/ai-vs-human-image-detector": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -1058,11 +1023,6 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/facebook--levit-128S/model.json"
-  },
-  "microsoft/swinv2-base-patch4-window12-192-22k": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/microsoft--swinv2-base-patch4-window12-192-22k/model.json"
   },
   "SeyedAli/Remote-Sensing-UAV-image-classification": {
     "task": "classification",
@@ -1309,21 +1269,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/Marqo--nsfw-image-detection-384/model.json"
   },
-  "histai/SPIDER-breast-model": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/histai--SPIDER-breast-model/model.json"
-  },
-  "histai/SPIDER-skin-model": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/histai--SPIDER-skin-model/model.json"
-  },
-  "histai/SPIDER-thorax-model": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/histai--SPIDER-thorax-model/model.json"
-  },
   "Sumsub/Sumsub-ffs-synthetic-1.0_mj_5": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -1339,35 +1284,10 @@
     "lineage": "shared_encoder_multi_head",
     "recipe": "classification/syntheticbot--clip-face-expression/model.json"
   },
-  "Sumsub/Sumsub-ffs-synthetic-1.0_sd_5": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/Sumsub--Sumsub-ffs-synthetic-1.0_sd_5/model.json"
-  },
-  "asyafalni/arabichar-v3": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/asyafalni--arabichar-v3/model.json"
-  },
   "InfoBayAI/resnet18-mri-anatomy-classifier": {
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/InfoBayAI--resnet18-mri-anatomy-classifier/model.json"
-  },
-  "nvidia/MambaVision-L2-512-21K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-L2-512-21K/model.json"
-  },
-  "nvidia/MambaVision-L3-512-21K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-L3-512-21K/model.json"
-  },
-  "SixAILab/nepa-base-patch14-224-sft": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/SixAILab--nepa-base-patch14-224-sft/model.json"
   },
   "gtfintechlab/ipomine-yolov8-classifier": {
     "task": "classification",
@@ -1379,40 +1299,10 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/imatag--stable-signature-bzh-detector-resnet18/model.json"
   },
-  "apple/AIM-3B": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/apple--AIM-3B/model.json"
-  },
-  "jameslahm/lsnet_b": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/jameslahm--lsnet_b/model.json"
-  },
-  "apple/coreml-FastViT-MA36": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/apple--coreml-FastViT-MA36/model.json"
-  },
   "boluobobo/ItsNotAI-ai-detector-v2": {
     "task": "classification",
     "lineage": "shared_encoder_multi_head",
     "recipe": "classification/boluobobo--ItsNotAI-ai-detector-v2/model.json"
-  },
-  "fancyfeast/joytag": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/fancyfeast--joytag/model.json"
-  },
-  "Camais03/camie-tagger": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/Camais03--camie-tagger/model.json"
-  },
-  "Camais03/camie-tagger-v2": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/Camais03--camie-tagger-v2/model.json"
   },
   "apple/mobileclip_s0_timm": {
     "task": "classification",
@@ -1518,21 +1408,6 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/dima806--fairface_age_image_detection/model.json"
-  },
-  "apple/AIM-600M": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/apple--AIM-600M/model.json"
-  },
-  "apple/AIM-7B": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/apple--AIM-7B/model.json"
-  },
-  "keremberke/yolov8m-chest-xray-classification": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/keremberke--yolov8m-chest-xray-classification/model.json"
   },
   "Vishaltiwari2019/food_classifier_one": {
     "task": "classification",
@@ -1769,11 +1644,6 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/dima806--deepfake_vs_real_image_detection/model.json"
   },
-  "nvidia/MambaVision-T-1K": {
-    "task": "classification",
-    "lineage": "direct_score_classification",
-    "recipe": "classification/nvidia--MambaVision-T-1K/model.json"
-  },
   "prithivMLmods/Deep-Fake-Detector-v2-Model": {
     "task": "classification",
     "lineage": "direct_score_classification",
@@ -1864,16 +1734,6 @@
     "lineage": "dense_prediction",
     "recipe": "detection/Ultralytics--YOLOv8/model.json"
   },
-  "omlab/VLM-FO1-3B-v01": {
-    "task": "detection",
-    "lineage": "sequence_grounding",
-    "recipe": "detection/omlab--VLM-FO1-3B-v01/model.json"
-  },
-  "allenai/WildDet3D": {
-    "task": "detection",
-    "lineage": "three_d_detection",
-    "recipe": "detection/allenai--WildDet3D/model.json"
-  },
   "facebook/detr-resnet-101": {
     "task": "detection",
     "lineage": "query_set_detection",
@@ -1928,6 +1788,11 @@
     "task": "detection",
     "lineage": "query_set_detection",
     "recipe": "detection/nickmuchi--yolos-small-finetuned-license-plate-detection/model.json"
+  },
+  "yainage90/fashion-object-detection": {
+    "task": "detection",
+    "lineage": "query_set_detection",
+    "recipe": "detection/yainage90--fashion-object-detection/model.json"
   },
   "PaddlePaddle/PP-DocLayoutV3_safetensors": {
     "task": "detection",
@@ -2024,11 +1889,6 @@
     "lineage": "dense_prediction",
     "recipe": "detection/keremberke--yolov5m-license-plate/model.json"
   },
-  "kadirnar/Yolov10": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/kadirnar--Yolov10/model.json"
-  },
   "ultralyticsplus/yolov8s": {
     "task": "detection",
     "lineage": "dense_prediction",
@@ -2043,11 +1903,6 @@
     "task": "detection",
     "lineage": "dense_prediction",
     "recipe": "detection/morsetechlab--yolov11-license-plate-detection/model.json"
-  },
-  "foduucom/plant-leaf-detection-and-classification": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/foduucom--plant-leaf-detection-and-classification/model.json"
   },
   "qihoo360/360LayoutAnalysis": {
     "task": "detection",
@@ -2083,11 +1938,6 @@
     "task": "detection",
     "lineage": "dense_prediction",
     "recipe": "detection/kittendev--YOLOv8m-smoke-detection/model.json"
-  },
-  "atalaydenknalbant/Yolov13": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/atalaydenknalbant--Yolov13/model.json"
   },
   "keremberke/yolov5n-construction-safety": {
     "task": "detection",
@@ -2229,21 +2079,6 @@
     "lineage": "dense_prediction",
     "recipe": "detection/qualcomm--Yolo-X/model.json"
   },
-  "nvidia/nemotron-table-structure-v1": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/nvidia--nemotron-table-structure-v1/model.json"
-  },
-  "nvidia/nemotron-page-elements-v3": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/nvidia--nemotron-page-elements-v3/model.json"
-  },
-  "nvidia/nemotron-graphic-elements-v1": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/nvidia--nemotron-graphic-elements-v1/model.json"
-  },
   "julianzu9612/RFDETR-Soccernet": {
     "task": "detection",
     "lineage": "query_set_detection",
@@ -2258,16 +2093,6 @@
     "task": "detection",
     "lineage": "dense_prediction",
     "recipe": "detection/unity--inference-engine-blaze-face/model.json"
-  },
-  "fcakyon/yolov5s-v7.0": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/fcakyon--yolov5s-v7.0/model.json"
-  },
-  "jameslahm/yoloe": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/jameslahm--yoloe/model.json"
   },
   "philschmid/clip-zero-shot-image-classification": {
     "task": "classification",
@@ -2404,11 +2229,6 @@
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/timm--ViT-L-16-SigLIP-384/model.json"
   },
-  "facebook/PE-Core-G14-448": {
-    "task": "classification",
-    "lineage": "dual_branch_feature_fusion",
-    "recipe": "classification/facebook--PE-Core-G14-448/model.json"
-  },
   "vinid/plip": {
     "task": "classification",
     "lineage": "dual_branch_feature_fusion",
@@ -2423,11 +2243,6 @@
     "task": "classification",
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/geolocal--StreetCLIP/model.json"
-  },
-  "woweenie/open-clip-vit-h-nsfw-finetune": {
-    "task": "classification",
-    "lineage": "dual_branch_feature_fusion",
-    "recipe": "classification/woweenie--open-clip-vit-h-nsfw-finetune/model.json"
   },
   "timm/ViT-B-16-SigLIP": {
     "task": "classification",
@@ -2499,11 +2314,6 @@
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/google--siglip2-base-patch16-224/model.json"
   },
-  "facebook/PE-Core-L14-336": {
-    "task": "classification",
-    "lineage": "dual_branch_feature_fusion",
-    "recipe": "classification/facebook--PE-Core-L14-336/model.json"
-  },
   "OFA-Sys/chinese-clip-vit-large-patch14-336px": {
     "task": "classification",
     "lineage": "dual_branch_feature_fusion",
@@ -2513,11 +2323,6 @@
     "task": "classification",
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/zer0int--CLIP-GmP-ViT-L-14/model.json"
-  },
-  "qihoo360/fg-clip2-base": {
-    "task": "classification",
-    "lineage": "dual_branch_feature_fusion",
-    "recipe": "classification/qihoo360--fg-clip2-base/model.json"
   },
   "facebook/metaclip-b32-400m": {
     "task": "classification",
@@ -2549,81 +2354,6 @@
     "lineage": "dual_branch_feature_fusion",
     "recipe": "classification/zer0int--LongCLIP-GmP-ViT-L-14/model.json"
   },
-  "mosesb/best-comic-panel-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/mosesb--best-comic-panel-detection/model.json"
-  },
-  "Ultralytics/YOLOv5": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/Ultralytics--YOLOv5/model.json"
-  },
-  "keremberke/yolov5m-garbage": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov5m-garbage/model.json"
-  },
-  "keremberke/yolov8m-valorant-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8m-valorant-detection/model.json"
-  },
-  "keremberke/yolov8m-blood-cell-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8m-blood-cell-detection/model.json"
-  },
-  "keremberke/yolov5n-blood-cell": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov5n-blood-cell/model.json"
-  },
-  "keremberke/yolov8m-csgo-player-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8m-csgo-player-detection/model.json"
-  },
-  "keremberke/yolov8n-csgo-player-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8n-csgo-player-detection/model.json"
-  },
-  "keremberke/yolov8m-forklift-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8m-forklift-detection/model.json"
-  },
-  "mozilla-ai/swimming-pool-detector": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/mozilla-ai--swimming-pool-detector/model.json"
-  },
-  "MidnightRunner/Ultralytics": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/MidnightRunner--Ultralytics/model.json"
-  },
-  "underdogquality/yolo11s-pest-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/underdogquality--yolo11s-pest-detection/model.json"
-  },
-  "keremberke/yolov8m-hard-hat-detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/keremberke--yolov8m-hard-hat-detection/model.json"
-  },
-  "lewiswatson/yolov8x-tuned-hand-gestures": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/lewiswatson--yolov8x-tuned-hand-gestures/model.json"
-  },
-  "Piero2411/YOLOV8s-Barcode-Detection": {
-    "task": "detection",
-    "lineage": "dense_prediction",
-    "recipe": "detection/Piero2411--YOLOV8s-Barcode-Detection/model.json"
-  },
   "IDEA-Research/grounding-dino-base": {
     "task": "detection",
     "lineage": "query_set_detection",
@@ -2654,20 +2384,25 @@
     "lineage": "query_set_detection",
     "recipe": "detection/google--owlvit-base-patch32/model.json"
   },
-  "google/owlvit-large-patch14": {
-    "task": "detection",
-    "lineage": "query_set_detection",
-    "recipe": "detection/google--owlvit-large-patch14/model.json"
-  },
   "omlab/omdet-turbo-swin-tiny-hf": {
     "task": "detection",
     "lineage": "query_set_detection",
     "recipe": "detection/omlab--omdet-turbo-swin-tiny-hf/model.json"
   },
+  "MidnightRunner/Ultralytics": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/MidnightRunner--Ultralytics/model.json"
+  },
   "NTQAI/pedestrian_gender_recognition": {
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/NTQAI--pedestrian_gender_recognition/model.json"
+  },
+  "Piero2411/YOLOV8s-Barcode-Detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/Piero2411--YOLOV8s-Barcode-Detection/model.json"
   },
   "ProjectPersonal/GenderClassifier": {
     "task": "classification",
@@ -2683,6 +2418,61 @@
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/Tanneru--Facial-Emotion-Detection-FER-RAFDB-AffectNet-BEIT-Large/model.json"
+  },
+  "keremberke/yolov5m-garbage": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5m-garbage/model.json"
+  },
+  "keremberke/yolov5n-blood-cell": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov5n-blood-cell/model.json"
+  },
+  "keremberke/yolov8m-blood-cell-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-blood-cell-detection/model.json"
+  },
+  "keremberke/yolov8m-csgo-player-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-csgo-player-detection/model.json"
+  },
+  "keremberke/yolov8m-forklift-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-forklift-detection/model.json"
+  },
+  "keremberke/yolov8m-hard-hat-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-hard-hat-detection/model.json"
+  },
+  "keremberke/yolov8m-valorant-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8m-valorant-detection/model.json"
+  },
+  "keremberke/yolov8n-csgo-player-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/keremberke--yolov8n-csgo-player-detection/model.json"
+  },
+  "lewiswatson/yolov8x-tuned-hand-gestures": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/lewiswatson--yolov8x-tuned-hand-gestures/model.json"
+  },
+  "mosesb/best-comic-panel-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/mosesb--best-comic-panel-detection/model.json"
+  },
+  "mozilla-ai/swimming-pool-detector": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/mozilla-ai--swimming-pool-detector/model.json"
   },
   "prithivMLmods/Fire-Detection-Siglip2": {
     "task": "classification",
@@ -2704,9 +2494,79 @@
     "lineage": "direct_score_classification",
     "recipe": "classification/timm--eva02_base_patch14_448.mim_in22k_ft_in1k/model.json"
   },
+  "underdogquality/yolo11s-pest-detection": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/underdogquality--yolo11s-pest-detection/model.json"
+  },
   "wasmdashai/vit-face-expression-v1": {
     "task": "classification",
     "lineage": "direct_score_classification",
     "recipe": "classification/wasmdashai--vit-face-expression-v1/model.json"
+  },
+  "wish44165/YOLOv12-BoT-SORT-ReID": {
+    "task": "detection",
+    "lineage": "dense_prediction",
+    "recipe": "detection/wish44165--YOLOv12-BoT-SORT-ReID/model.json"
+  },
+  "patrickjohncyh/fashion-clip": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/patrickjohncyh--fashion-clip/model.json"
+  },
+  "Marqo/marqo-fashionSigLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/Marqo--marqo-fashionSigLIP/model.json"
+  },
+  "Marqo/marqo-fashionCLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/Marqo--marqo-fashionCLIP/model.json"
+  },
+  "google/siglip-so400m-patch14-224": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-so400m-patch14-224/model.json"
+  },
+  "google/siglip-base-patch16-256-multilingual": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-base-patch16-256-multilingual/model.json"
+  },
+  "google/siglip-so400m-patch16-256-i18n": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/google--siglip-so400m-patch16-256-i18n/model.json"
+  },
+  "BAAI/AltCLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/BAAI--AltCLIP/model.json"
+  },
+  "kakaobrain/align-base": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/kakaobrain--align-base/model.json"
+  },
+  "Bingsu/clip-vit-large-patch14-ko": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/Bingsu--clip-vit-large-patch14-ko/model.json"
+  },
+  "flaviagiammarino/pubmed-clip-vit-base-patch32": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/flaviagiammarino--pubmed-clip-vit-base-patch32/model.json"
+  },
+  "OysterQAQ/DanbooruCLIP": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/OysterQAQ--DanbooruCLIP/model.json"
+  },
+  "yuvalkirstain/PickScore_v1": {
+    "task": "classification",
+    "lineage": "dual_branch_feature_fusion",
+    "recipe": "classification/yuvalkirstain--PickScore_v1/model.json"
   }
 }
